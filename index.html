@@ -81,8 +81,8 @@
         border-color: #2a3347;
       }
       body.dark .modal-field input,
-      .modal-field textarea,
-      .as-textarea {
+      body.dark .modal-field textarea,
+      body.dark .as-textarea {
         background: #0d0f14 !important;
         color: var(--text);
       }
@@ -1004,7 +1004,7 @@
       .modal-title {
         font-size: 18px;
         font-weight: 800;
-        color: var(--white);
+        color: var(--text);
         margin-bottom: 6px;
       }
       .modal-sub {
@@ -4127,6 +4127,301 @@
         }
       }
     </style>
+    <style id="cab-dash-style">
+      /* ===== compact student dashboard ===== */
+      .cab-dash {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .cab-dash .cab-card {
+        margin-bottom: 0;
+      }
+      .cab-hero {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px 24px;
+        flex-wrap: wrap;
+        padding: 14px 18px;
+      }
+      .cab-hero-id {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-width: 0;
+      }
+      .cab-hero .cab-avatar-lg {
+        width: 50px;
+        height: 50px;
+        font-size: 16px;
+      }
+      .cab-hero-info {
+        min-width: 0;
+      }
+      .cab-hero-name {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .cab-hero .cab-profile-tags {
+        margin: 5px 0 0;
+      }
+      .cab-edit {
+        padding: 3px 10px;
+        font-size: 11.5px;
+      }
+      .cab-hero-stats {
+        display: flex;
+        flex: 1 1 460px;
+        justify-content: flex-end;
+        min-width: 0;
+      }
+      .cab-stat {
+        padding: 2px 22px;
+        border-left: 1px solid var(--border);
+        min-width: 0;
+      }
+      .cab-stat-progress {
+        flex: 1 1 220px;
+        max-width: 340px;
+      }
+      .cab-stat-click {
+        cursor: pointer;
+      }
+      .cab-stat-click:hover .cab-stat-num {
+        color: var(--accent2);
+      }
+      .cab-stat-label {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+      .cab-stat-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 2px 0;
+      }
+      .cab-stat-num {
+        font-size: 24px;
+        font-weight: 800;
+        color: var(--accent);
+        line-height: 1.1;
+      }
+      .cab-stat .cab-progress-track {
+        flex: 1;
+        margin-top: 0;
+        height: 7px;
+      }
+      .cab-stat-sub {
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+      .cab-hwstrip {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 16px;
+        cursor: pointer;
+        border-color: rgba(123, 92, 245, 0.35);
+        transition: border-color 0.15s;
+      }
+      .cab-hwstrip:hover {
+        border-color: var(--accent2);
+      }
+      .cab-hwstrip-ico {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: rgba(123, 92, 245, 0.12);
+        color: var(--accent2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .cab-hwstrip-main {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .cab-hwstrip-main b {
+        font-size: 13px;
+        color: var(--text);
+      }
+      .cab-hwstrip-main span {
+        font-size: 12px;
+        color: var(--muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .cab-hwstrip-go {
+        color: var(--muted);
+        display: flex;
+      }
+      .cab-dash-main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 300px;
+        gap: 14px;
+        align-items: stretch;
+      }
+      .cab-dash-left {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        min-width: 0;
+      }
+      .cab-qa-row {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .cab-qa.cab-qa-c {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 12px;
+        background: var(--surface);
+        min-width: 0;
+      }
+      .cab-qa-c svg {
+        color: var(--accent);
+        flex-shrink: 0;
+      }
+      .cab-qa-c b {
+        margin-bottom: 1px;
+      }
+      .cab-charts {
+        flex: 1;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .cab-dash .cab-mini-card {
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .cab-dash .cab-mini-card > :last-child {
+        margin-top: auto;
+        margin-bottom: auto;
+      }
+      .cab-cal-card {
+        padding: 14px 16px;
+      }
+      .cab-cal-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .cab-cal-top .cab-card-title {
+        margin: 0;
+      }
+      .cab-cal-sched {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .cab-cal-card .cab-cal-grid {
+        gap: 3px;
+      }
+      .cab-cal-card .cab-cal-cell {
+        padding: 4px 0;
+      }
+      .cab-next {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+        color: var(--accent);
+      }
+      .cab-next div {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.35;
+        color: var(--muted);
+        font-size: 11.5px;
+      }
+      .cab-next b {
+        font-size: 13px;
+        color: var(--text);
+      }
+      .cab-next-none {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .hw-att-media {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        text-decoration: none;
+        color: var(--accent);
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .hw-att-media img,
+      .hw-att-media video {
+        max-width: 100%;
+        max-height: 280px;
+        border-radius: var(--rsm);
+        border: 1px solid var(--border);
+        background: var(--bg);
+        object-fit: contain;
+        align-self: flex-start;
+      }
+      .hw-att-media span {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        word-break: break-all;
+      }
+      .hw-hint {
+        font-size: 12px;
+        color: var(--muted);
+        margin: -6px 0 14px;
+        line-height: 1.5;
+      }
+      @media (max-width: 1000px) {
+        .cab-dash-main {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      @media (max-width: 760px) {
+        .cab-hero-stats {
+          flex: 1 1 100%;
+          flex-wrap: wrap;
+          gap: 12px;
+          justify-content: flex-start;
+          padding-top: 12px;
+          border-top: 1px solid var(--border);
+        }
+        .cab-stat {
+          border-left: none;
+          padding: 0;
+          flex: 1 1 40%;
+        }
+        .cab-stat-progress {
+          flex: 1 1 100%;
+          max-width: none;
+        }
+        .cab-qa-row {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .cab-charts {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+    </style>
   </head>
   <body>
     <header>
@@ -5434,6 +5729,10 @@
           <div class="hw-attach-list" id="hwAttachList"></div>
         </div>
         <div class="hw-status" id="hwStatus"></div>
+        <div class="hw-hint">
+          Every student of the group gets a message: new homework — do it and
+          upload it before the next lesson.
+        </div>
         <div class="modal-actions hw-actions">
           <button class="primary" id="hwSaveBtn" onclick="_hwSave()">
             Send to group
@@ -5737,11 +6036,9 @@
             row = Object.assign(key, { data: dd, ts: val.time || Date.now() });
           }
           _ok(
-            await sb
-              .from("submissions")
-              .upsert(row, {
-                onConflict: "group_name,student_name,stage,lesson,hw",
-              }),
+            await sb.from("submissions").upsert(row, {
+              onConflict: "group_name,student_name,stage,lesson,hw",
+            }),
           );
         },
       };
@@ -5776,18 +6073,16 @@
           var x = await this._get(rest),
             m = mode === "update" ? Object.assign({}, x.rec || {}, val) : val;
           _ok(
-            await sb
-              .from("student_auth")
-              .upsert(
-                {
-                  group_name: x.s.g,
-                  student_name: x.st,
-                  password: m.password || DEFAULT_STUDENT_PW,
-                  photo_url: m.photoUrl || null,
-                  created_at: m.createdAt || Date.now(),
-                },
-                { onConflict: "group_name,student_name" },
-              ),
+            await sb.from("student_auth").upsert(
+              {
+                group_name: x.s.g,
+                student_name: x.st,
+                password: m.password || DEFAULT_STUDENT_PW,
+                photo_url: m.photoUrl || null,
+                created_at: m.createdAt || Date.now(),
+              },
+              { onConflict: "group_name,student_name" },
+            ),
           );
         },
       };
@@ -5808,18 +6103,16 @@
         write: async function (rest, val) {
           var s = _seg(rest);
           _ok(
-            await sb
-              .from("test_scores")
-              .upsert(
-                {
-                  group_name: val.group || _cands(s[0])[0],
-                  student_name: val.student || s[1],
-                  test_key: s[2],
-                  data: val,
-                  ts: val.time || Date.now(),
-                },
-                { onConflict: "group_name,student_name,test_key" },
-              ),
+            await sb.from("test_scores").upsert(
+              {
+                group_name: val.group || _cands(s[0])[0],
+                student_name: val.student || s[1],
+                test_key: s[2],
+                data: val,
+                ts: val.time || Date.now(),
+              },
+              { onConflict: "group_name,student_name,test_key" },
+            ),
           );
         },
       };
@@ -5865,7 +6158,16 @@
           },
           write: async function (rest, val) {
             var s = _seg(rest);
-            _ok(await sb.from(table).insert(toRow(s, val)));
+            // an array = several messages at once (one request), e.g. "new homework" for a whole group
+            _ok(
+              await sb.from(table).insert(
+                Array.isArray(val)
+                  ? val.map(function (v) {
+                      return toRow(s, v);
+                    })
+                  : toRow(s, val),
+              ),
+            );
           },
         };
       }
@@ -5933,15 +6235,13 @@
         write: async function (rest, val) {
           var s = _seg(rest);
           _ok(
-            await sb
-              .from("peer_chats")
-              .insert({
-                group_name: _cands(s[0])[0],
-                chat_key: s[1],
-                from_student: val.from,
-                message: val.text,
-                ts: val.time || Date.now(),
-              }),
+            await sb.from("peer_chats").insert({
+              group_name: _cands(s[0])[0],
+              chat_key: s[1],
+              from_student: val.from,
+              message: val.text,
+              ts: val.time || Date.now(),
+            }),
           );
         },
       };
@@ -5978,16 +6278,14 @@
             return;
           }
           _ok(
-            await sb
-              .from("assignments")
-              .insert({
-                group_name: val.group || _cands(s[0])[0],
-                topic: val.topic,
-                details: val.text || "",
-                attachments: val.attachments || [],
-                lesson_end: val.lessonEnd || null,
-                ts: val.time || Date.now(),
-              }),
+            await sb.from("assignments").insert({
+              group_name: val.group || _cands(s[0])[0],
+              topic: val.topic,
+              details: val.text || "",
+              attachments: val.attachments || [],
+              lesson_end: val.lessonEnd || null,
+              ts: val.time || Date.now(),
+            }),
           );
         },
       };
@@ -8941,6 +9239,7 @@
           notifList: notifList,
           assignList: assignList,
         };
+        _hwStartStudentSync();
       }
 
       function _cabInitials(name) {
@@ -9213,120 +9512,152 @@
         }
       }
 
+      // Student dashboard — compact: profile + key numbers in one card, quick actions in one row,
+      // charts side by side, calendar with the next class inside it.
       function _cabDashboardSection() {
-        var c = _cabCache;
-        var h = "";
-        h += '<div class="cab-grid-2">';
-        h += '<div class="cab-card cab-profile-card">';
+        var c = _cabCache,
+          h = "";
+        var photo = c.auth.photoUrl
+          ? '<img src="' +
+            c.auth.photoUrl +
+            '" style="width:100%;height:100%;border-radius:50%;object-fit:cover">'
+          : _cabInitials(c.student);
+
+        h += '<div class="cab-dash">';
+
+        // 1. who I am + the three numbers that matter
+        h += '<div class="cab-card cab-hero">';
         h +=
-          '<div class="cab-avatar-lg">' +
-          (c.auth.photoUrl
-            ? '<img src="' +
-              c.auth.photoUrl +
-              '" style="width:100%;height:100%;border-radius:50%;object-fit:cover">'
-            : _cabInitials(c.student)) +
+          '<div class="cab-hero-id"><div class="cab-avatar-lg">' +
+          photo +
           "</div>";
         h +=
-          '<div><div class="cab-profile-name">' +
+          '<div class="cab-hero-info"><div class="cab-hero-name"><span class="cab-profile-name">' +
           escapeHtml(c.student) +
-          "</div>";
+          "</span>";
+        h +=
+          '<button class="cab-btn-outline cab-edit" onclick="_cabGo(\'profile\')">Edit profile</button></div>';
         h +=
           '<div class="cab-profile-tags"><span class="cab-tag">Group: ' +
           escapeHtml(c.group) +
-          '</span><span class="cab-tag">Student</span></div>';
+          '</span><span class="cab-tag">Student</span></div></div></div>';
+        h += '<div class="cab-hero-stats">';
         h +=
-          '<button class="cab-btn-outline" onclick="_cabGo(\'profile\')">Edit Profile</button></div>';
-        h += "</div>";
-        h += '<div class="cab-card">';
-        h += '<div class="cab-card-title">Overall Progress</div>';
-        h += '<div class="cab-big-num">' + c.pct + "%</div>";
-        h +=
-          '<div class="cab-muted">' +
+          '<div class="cab-stat cab-stat-progress"><div class="cab-stat-label">Overall progress</div>' +
+          '<div class="cab-stat-row"><span class="cab-stat-num">' +
+          c.pct +
+          '%</span><div class="cab-progress-track"><div class="cab-progress-fill" style="width:' +
+          c.pct +
+          '%"></div></div></div>' +
+          '<div class="cab-stat-sub">' +
           c.doneHw +
           " of " +
           c.totalHw +
-          " homework tasks submitted</div>";
+          " homework tasks submitted</div></div>";
         h +=
-          '<div class="cab-progress-track"><div class="cab-progress-fill" style="width:' +
-          c.pct +
-          '%"></div></div>';
-        h += "</div>";
-        h += "</div>";
+          '<div class="cab-stat cab-stat-click" onclick="_cabGo(\'leaderboard\')"><div class="cab-stat-label">IELTS test points</div>' +
+          '<div class="cab-stat-row"><span class="cab-stat-num">' +
+          c.totalPoints +
+          "</span></div>" +
+          '<div class="cab-stat-sub">' +
+          c.testScoreList.length +
+          " test(s) solved · leaderboard</div></div>";
+        h +=
+          '<div class="cab-stat cab-stat-click" onclick="_cabGo(\'notifs\')"><div class="cab-stat-label">From teacher</div>' +
+          '<div class="cab-stat-row"><span class="cab-stat-num">' +
+          c.notifList.length +
+          "</span></div>" +
+          '<div class="cab-stat-sub">' +
+          (c.notifList.length
+            ? "message(s) · tap to view"
+            : "No messages yet") +
+          "</div></div>";
+        h += "</div></div>";
 
+        // 2. latest homework from the teacher (only when there is one)
         if (c.assignList && c.assignList.length) {
           var latest = c.assignList[0],
             nNew = _hwNewCount(c.assignList);
           h +=
-            '<div class="cab-card" style="cursor:pointer" onclick="_cabGo(\'classhw\')">';
-          h +=
-            '<div class="hw-row-top"><div class="cab-card-title" style="margin:0">Homework from Teacher</div>' +
-            (nNew ? '<span class="hw-pill new">' + nNew + " new</span>" : "") +
-            "</div>";
-          h +=
-            '<div class="hw-row-topic" style="margin-top:8px">' +
+            '<div class="cab-card cab-hwstrip" onclick="_cabGo(\'classhw\')">' +
+            '<span class="cab-hwstrip-ico">' +
+            _hwIcon("book", 18) +
+            "</span>" +
+            '<div class="cab-hwstrip-main"><b>' +
+            (nNew ? "New Homework" : "Homework from Teacher") +
+            "</b><span>" +
             escapeHtml(String(latest.topic || "")) +
-            "</div>";
-          h +=
-            '<div class="hw-row-meta">' +
+            " · " +
             (latest.lessonEnd
               ? "Lesson of " + _hwDay(latest.lessonEnd)
               : "Added " + _hwDay(latest.time || Date.now())) +
-            " · tap to open" +
             (c.assignList.length > 1
               ? " · " + c.assignList.length + " in total"
               : "") +
-            "</div>";
-          h += "</div>";
+            "</span></div>" +
+            (nNew ? '<span class="hw-pill new">' + nNew + " new</span>" : "") +
+            '<span class="cab-hwstrip-go">' +
+            _hwIcon("chevron", 18) +
+            "</span></div>";
         }
 
-        h += '<div class="cab-grid-4">';
+        // 3. quick actions + charts (left) | calendar with next class (right)
+        var qa = function (icon, title, sub, js) {
+          return (
+            '<div class="cab-qa cab-qa-c" onclick="' +
+            js +
+            '">' +
+            _hwIcon(icon, 20) +
+            "<div><b>" +
+            title +
+            "</b><span>" +
+            sub +
+            "</span></div></div>"
+          );
+        };
+        h += '<div class="cab-dash-main"><div class="cab-dash-left">';
         h +=
+          '<div class="cab-qa-row">' +
+          qa(
+            "book",
+            "My Homework",
+            "View and submit tasks",
+            "_cabGo('homework')",
+          ) +
+          qa(
+            "edit",
+            "Solve a Test",
+            "Listening, Reading, Writing",
+            "_cabGoTests('listening')",
+          ) +
+          qa(
+            "award",
+            "Leaderboard",
+            "See how you rank",
+            "_cabGo('leaderboard')",
+          ) +
+          qa(
+            "message",
+            "Messages",
+            "Classmates &amp; teacher",
+            "_cabGo('messages')",
+          ) +
+          "</div>";
+        h +=
+          '<div class="cab-charts">' +
           '<div class="cab-mini-card" onclick="_cabGo(\'band\')"><div class="cab-mini-title">Homework Completed Over Time</div><div class="cab-mini-sub">Consistent submission</div>' +
           renderLineChart(c.hwPoints) +
-          "</div>";
-        h +=
+          "</div>" +
           '<div class="cab-mini-card" onclick="_cabGo(\'band\')"><div class="cab-mini-title">Test Score Progress</div><div class="cab-mini-sub">Percentage correct per test</div>' +
           renderLineChart(c.bandPoints) +
-          "</div>";
+          "</div>" +
+          "</div></div>";
         h +=
-          '<div class="cab-mini-card" onclick="_cabGo(\'leaderboard\')"><div class="cab-mini-title">IELTS Test Points</div><div class="cab-big-num" style="font-size:26px;margin:2px 0">' +
-          c.totalPoints +
-          '</div><div class="cab-mini-sub">' +
-          c.testScoreList.length +
-          " test(s) solved — tap for leaderboard</div></div>";
-        h +=
-          '<div class="cab-mini-card" onclick="_cabGo(\'notifs\')"><div class="cab-mini-title">Notifications from Teacher</div>' +
-          (c.notifList.length
-            ? '<div class="cab-mini-sub">' +
-              c.notifList.length +
-              " message(s) — tap to view</div>"
-            : '<div class="cab-mini-sub">No messages yet.</div>') +
-          "</div>";
-        h += "</div>";
-
-        h += '<div class="cab-grid-3">';
-        h += '<div class="cab-card">';
-        h += '<div class="cab-card-title">Quick Actions</div>';
-        h += '<div class="cab-qa-grid">';
-        h +=
-          '<div class="cab-qa" onclick="_cabGo(\'homework\')"><b>Go to My Homework</b><span>View and submit your homework tasks</span></div>';
-        h +=
-          '<div class="cab-qa" onclick="_cabGoTests(\'listening\')"><b>Solve a Test</b><span>Listening, Reading, Speaking, Writing</span></div>';
-        h +=
-          '<div class="cab-qa" onclick="_cabGo(\'leaderboard\')"><b>Leaderboard</b><span>See how you rank against everyone</span></div>';
-        h +=
-          '<div class="cab-qa" onclick="_cabGo(\'messages\')"><b>Messages</b><span>Chat with classmates or your teacher</span></div>';
-        h += "</div>";
-        h += "</div>";
-        h += '<div class="cab-card">' + _cabCalendarHtml() + "</div>";
-        h +=
-          '<div class="cab-card"><div class="cab-card-title">Upcoming</div>' +
+          '<div class="cab-card cab-cal-card">' +
+          _cabCalendarHtml() +
           _cabUpcomingHtml() +
           "</div>";
-        h += "</div>";
-
-        h +=
-          '<div class="cab-banner"><div><div class="cab-banner-title">Practice Tests</div><div class="cab-banner-sub">Listening, Reading, Speaking & Writing tasks in one place</div></div><button class="cab-btn-primary" onclick="_cabGoTests(\'listening\')">Open Tests →</button></div>';
+        h += "</div></div>";
         return h;
       }
 
@@ -9351,13 +9682,19 @@
           "November",
           "December",
         ];
-        var sched = SCHEDULE[_cabCache.group];
+        var sched = _hwSchedule(_cabCache.group);
         var lessonDays = sched ? sched.days : [];
         var h =
-          '<div class="cab-card-title">' +
+          '<div class="cab-cal-top"><div class="cab-card-title">' +
           monthNames[month] +
           " " +
           year +
+          "</div>" +
+          (sched
+            ? '<div class="cab-cal-sched">' +
+              escapeHtml(_admSchedText(_cabCache.group)) +
+              "</div>"
+            : "") +
           "</div>";
         h +=
           '<div class="cab-cal-grid cab-cal-head"><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div></div>';
@@ -9376,38 +9713,27 @@
             d +
             "</div>";
         }
-        h += "</div>";
-        return h;
+        return h + "</div>";
       }
 
+      // one-line "next class" strip shown under the calendar
       function _cabUpcomingHtml() {
-        var sched = SCHEDULE[_cabCache.group];
-        if (!sched)
-          return '<div class="cab-muted" style="text-align:center;padding:20px 0">No upcoming lessons scheduled.</div>';
         var now = new Date(),
-          best = null;
-        for (var offset = 0; offset < 8; offset++) {
-          var d = new Date(now);
-          d.setDate(now.getDate() + offset);
-          if (sched.days.indexOf(d.getDay()) === -1) continue;
-          var target = new Date(
-            d.getFullYear(),
-            d.getMonth(),
-            d.getDate(),
-            sched.hour,
-            sched.minute,
-            0,
-          );
-          if (target.getTime() > now.getTime() - 60000) {
-            best = target;
-            break;
-          }
-        }
+          best = _hwNextLesson(_cabCache.group);
         if (!best)
-          return '<div class="cab-muted" style="text-align:center;padding:20px 0">No upcoming lessons scheduled.</div>';
-        var diffMs = best - now;
-        var diffH = Math.max(0, Math.floor(diffMs / 3600000)),
-          diffM = Math.max(0, Math.floor((diffMs % 3600000) / 60000));
+          return (
+            '<div class="cab-next cab-next-none">' +
+            _hwIcon("clock", 16) +
+            "<span>No upcoming lessons scheduled</span></div>"
+          );
+        var mins = Math.max(0, Math.floor((best - now) / 60000));
+        var left =
+          mins >= 1440
+            ? Math.floor(mins / 1440) +
+              "d " +
+              Math.floor((mins % 1440) / 60) +
+              "h"
+            : Math.floor(mins / 60) + "h " + (mins % 60) + "m";
         var dayNames = [
           "Sunday",
           "Monday",
@@ -9417,25 +9743,20 @@
           "Friday",
           "Saturday",
         ];
-        var h = '<div style="text-align:center;padding:8px 0">';
-        h +=
-          '<div style="font-weight:800;font-size:16px;margin-bottom:4px;color:var(--text)">' +
+        return (
+          '<div class="cab-next">' +
+          _hwIcon("clock", 18) +
+          "<div><b>Next class: " +
           dayNames[best.getDay()] +
           ", " +
           String(best.getHours()).padStart(2, "0") +
           ":" +
           String(best.getMinutes()).padStart(2, "0") +
-          "</div>";
-        h +=
-          '<div class="cab-muted">Next class in ' +
-          diffH +
-          "h " +
-          diffM +
-          "m</div>";
-        h +=
-          '<div class="cab-muted" style="margin-top:8px;font-size:11px">Make sure homework is submitted before class starts.</div>';
-        h += "</div>";
-        return h;
+          "</b>" +
+          "<span>in " +
+          left +
+          " · submit homework before it starts</span></div></div>"
+        );
       }
 
       function _cabOpenLesson(stage, lesson) {
@@ -12480,6 +12801,12 @@
         clock:
           '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
         x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+        book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+        edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
+        award:
+          '<circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>',
+        message:
+          '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
       };
       function _hwIcon(name, size) {
         size = size || 16;
@@ -12537,8 +12864,72 @@
           : /\bT\W*T\W*S\b/i.test(g)
             ? [2, 4, 6]
             : null;
-        return days ? { days: days, hour: +t[1], minute: +t[2] } : null;
+        // custom group names are often written in 12-hour style ("MWF 2:00", "MWF 5:00");
+        // no lesson starts before 8:00, so hours 1–7 mean the afternoon
+        var hour = +t[1];
+        if (hour >= 1 && hour <= 7) hour += 12;
+        return days ? { days: days, hour: hour, minute: +t[2] } : null;
       }
+      // Start of the next lesson of group g (a Date), or null when the group has no known schedule.
+      function _hwNextLesson(g) {
+        var sc = _hwSchedule(g);
+        if (!sc) return null;
+        var now = new Date();
+        for (var off = 0; off < 8; off++) {
+          var d = new Date(now);
+          d.setDate(now.getDate() + off);
+          if (sc.days.indexOf(d.getDay()) === -1) continue;
+          var t = new Date(
+            d.getFullYear(),
+            d.getMonth(),
+            d.getDate(),
+            sc.hour,
+            sc.minute,
+            0,
+          );
+          if (t.getTime() > now.getTime()) return t;
+        }
+        return null;
+      }
+      // Message to every student of the group: new homework → do it and upload it before the next lesson.
+      // Lands in the student's Notifications. Returns how many students were messaged.
+      async function _hwNotifyGroup(group, topic) {
+        var students = GROUPS[group] || [];
+        if (!students.length) return 0;
+        var next = _hwNextLesson(group);
+        var days = [
+          "Sunday",
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday",
+        ];
+        var when = next
+          ? " (" + days[next.getDay()] + ", " + _hwTime(next.getTime()) + ")"
+          : "";
+        var body =
+          'New homework has appeared: "' +
+          topic +
+          '". Complete it and upload your work before the next lesson' +
+          when +
+          ".";
+        var now = Date.now();
+        await db.ref("studentNotifs/" + safe(group)).push(
+          students.map(function (stu) {
+            return {
+              group: group,
+              student: stu,
+              title: "New homework",
+              body: body,
+              time: now,
+            };
+          }),
+        );
+        return students.length;
+      }
+
       // Lessons of group g that already ended within the last `hours` hours, most recent first.
       function _hwRecentLessons(g, hours) {
         var s = _hwSchedule(g);
@@ -13152,16 +13543,14 @@
             atts.push(a);
           }
           _hwStatus("Saving…", "busy");
-          await db
-            .ref("assignments/" + safe(g))
-            .push({
-              group: g,
-              topic: topic,
-              text: text,
-              attachments: atts,
-              lessonEnd: (_hwCur && _hwCur.end) || null,
-              time: Date.now(),
-            });
+          await db.ref("assignments/" + safe(g)).push({
+            group: g,
+            topic: topic,
+            text: text,
+            attachments: atts,
+            lessonEnd: (_hwCur && _hwCur.end) || null,
+            time: Date.now(),
+          });
         } catch (e) {
           var msg = (e && e.message) || String(e);
           _hwStatus(
@@ -13176,10 +13565,28 @@
         }
         pushNotif("Homework Added", g + " — " + topic, "success");
         _hwDropReminders(g); // homework is in → stop reminding about this group
-        _hwStatus("✓ Sent to " + g, "ok");
+        // tell every student of the group: new homework → do it and upload it before the next lesson
+        var told = -1;
+        try {
+          told = await _hwNotifyGroup(g, topic);
+        } catch (e) {
+          console.warn("Student messages failed:", e);
+        }
+        _hwStatus(
+          told >= 0
+            ? "✓ Sent to " +
+                g +
+                " · " +
+                told +
+                " student" +
+                (told === 1 ? "" : "s") +
+                " notified"
+            : "✓ Homework saved, but the message to the students could not be sent",
+          told >= 0 ? "ok" : "",
+        );
         btn.textContent = "✓ Sent";
         await new Promise(function (r) {
-          setTimeout(r, 700);
+          setTimeout(r, told >= 0 ? 700 : 2200);
         });
         _hwBusy = false;
         _admAssignCache = null;
@@ -13650,29 +14057,58 @@
         if (atts.length) {
           h += '<div class="hw-atts">';
           atts.forEach(function (x) {
-            if (x.kind === "audio")
+            var url = _hwUrl(x.url),
+              name = escapeHtml(String(x.name || "File")),
+              type = String(x.type || "");
+            var size = x.size
+              ? ' <span style="color:var(--muted);font-weight:500">(' +
+                _hwSize(x.size) +
+                ")</span>"
+              : "";
+            if (x.kind === "audio") {
               h +=
                 '<div class="hw-att-audio"><span>' +
                 _hwIcon("music", 14) +
                 " " +
                 escapeHtml(String(x.name || "Audio")) +
-                '</span><audio controls preload="none" src="' +
-                _hwUrl(x.url) +
+                '</span><audio controls preload="metadata" src="' +
+                url +
                 '"></audio></div>';
-            else
+            } else if (type.indexOf("image/") === 0) {
+              h +=
+                '<a class="hw-att-media" href="' +
+                url +
+                '" target="_blank" rel="noopener"><img src="' +
+                url +
+                '" alt="' +
+                _hwAttr(x.name || "") +
+                '" loading="lazy"><span>' +
+                _hwIcon("clip", 14) +
+                " " +
+                name +
+                size +
+                "</span></a>";
+            } else if (type.indexOf("video/") === 0) {
+              h +=
+                '<div class="hw-att-media"><video controls preload="metadata" src="' +
+                url +
+                '"></video><span>' +
+                _hwIcon("clip", 14) +
+                " " +
+                name +
+                size +
+                "</span></div>";
+            } else {
               h +=
                 '<a class="hw-att" href="' +
-                _hwUrl(x.url) +
+                url +
                 '" target="_blank" rel="noopener">' +
                 _hwIcon("clip", 15) +
                 " " +
-                escapeHtml(String(x.name || "File")) +
-                (x.size
-                  ? ' <span style="color:var(--muted);font-weight:500">(' +
-                    _hwSize(x.size) +
-                    ")</span>"
-                  : "") +
+                name +
+                size +
                 "</a>";
+            }
           });
           h += "</div>";
         }
@@ -13701,6 +14137,97 @@
           if (_cabCache === c && _cabView === "classhw") _cabRender();
         } catch (e) {}
       }
+
+      // ----- student: pick up homework the teacher adds while the cabinet is open -----
+      var HW_SYNC_SEC = 30;
+      var _hwStuTimer = null,
+        _hwSyncBusy = false;
+      function _hwStartStudentSync() {
+        if (!_hwStuTimer)
+          _hwStuTimer = setInterval(_hwStudentSyncTick, HW_SYNC_SEC * 1000);
+      }
+      async function _hwStudentSyncTick() {
+        var c = _cabCache;
+        if (!_currentStudent || !c) {
+          // student logged out → stop polling
+          if (_hwStuTimer) {
+            clearInterval(_hwStuTimer);
+            _hwStuTimer = null;
+          }
+          return;
+        }
+        if (_hwSyncBusy) return;
+        _hwSyncBusy = true;
+        try {
+          var snap = await db.ref("assignments/" + safe(c.group)).once("value");
+          // the "new homework" message is in student_notifs → keep that list fresh too (the bell already announces the homework)
+          var nsnap = await db
+            .ref("studentNotifs/" + safe(c.group) + "/" + safe(c.student))
+            .once("value")
+            .catch(function () {
+              return null;
+            });
+          if (_cabCache !== c) return;
+          var d = snap.val() || {};
+          var list = Object.keys(d)
+            .map(function (k) {
+              return d[k];
+            })
+            .sort(function (a, b) {
+              return (b.time || 0) - (a.time || 0);
+            });
+          var known = {};
+          (c.assignList || []).forEach(function (a) {
+            known[a.id] = 1;
+          });
+          var fresh = list.filter(function (a) {
+            return !known[a.id];
+          });
+          var changed =
+            fresh.length > 0 || list.length !== (c.assignList || []).length; // new homework, or one was deleted
+          c.assignList = list;
+          if (nsnap) {
+            var nd = nsnap.val() || {};
+            var nlist = Object.keys(nd)
+              .map(function (k) {
+                return nd[k];
+              })
+              .sort(function (a, b) {
+                return (b.time || 0) - (a.time || 0);
+              });
+            if (nlist.length !== (c.notifList || []).length) changed = true;
+            c.notifList = nlist;
+          }
+          if (fresh.length)
+            pushNotif(
+              "New homework",
+              escapeHtml(String(fresh[0].topic || "")) +
+                (fresh.length > 1
+                  ? " (+" + (fresh.length - 1) + " more)"
+                  : "") +
+                " — complete it and upload your work before the next lesson",
+              "reminder",
+            );
+          if (
+            changed &&
+            document.body.classList.contains("cabinet-mode") &&
+            (_cabView === "dashboard" ||
+              _cabView === "classhw" ||
+              _cabView === "notifs")
+          ) {
+            var y = window.scrollY;
+            _cabRender();
+            window.scrollTo(0, y);
+          }
+        } catch (e) {
+        } finally {
+          _hwSyncBusy = false;
+        }
+      }
+      // coming back to the tab → check right away instead of waiting for the next tick
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden && _hwStuTimer) _hwStudentSyncTick();
+      });
 
       // ===== NOTIFICATIONS =====
       var _notifs = [];
