@@ -1,47 +1,71 @@
-# Statista IELTS — React birlashgan loyiha
+# Statista IELTS - React and existing databases
 
-## Tuzilma
+The app uses Vite/React and the existing Statista Supabase project for groups, student login, homework, submissions, and test scores. Online lesson metadata is stored in Supabase. Live video rooms use the Study project's PostgreSQL API.
+
+## Project structure
 
 ```text
-src/
-  main.jsx          # dashboard, role switch, guruh bo‘yicha dars filtri va yaratish oynasi
-  style.css         # responsive light theme, #4f8ef7 accent
-public/
-  legacy/           # asl Statista homework ilovasi va media fayllari
-  classroom.html    # Study WebRTC xonasi (asl interaktiv whiteboard/PDF/chat bilan)
-api/                # Study mavjud Vercel/Neon API yo‘llari
-index.html          # Vite kirish sahifasi
+src/main.jsx                 Login and Dashboard, Live Lessons, Homework,
+                             Progress, Leaderboard, My Groups, Settings
+src/lib/db.js                Supabase queries and login
+src/style.css                Responsive light theme
+api/                         Existing WebRTC room and signaling functions
+public/classroom.html        Live classroom, WebRTC, whiteboard, PDF, chat
+public/legacy/               Original working homework tracker and media
+supabase/migrations/         Online lessons and database login functions
 ```
 
-### Asosiy komponentlar
+## One time setup
 
-- **App** — role, tanlangan guruh, navigatsiya va umumiy dashboard holati.
-- **Sidebar / Header** — bo‘lim navigatsiyasi, qidiruv va rol tanlash.
-- **LessonList** — o‘qituvchi uchun barcha guruh darslari, o‘quvchi uchun faqat tanlangan guruh darslari.
-- **CreateLessonModal** — faqat ustoz rolida ko‘rinadi, guruh tanlashni talab qiladi.
-- **Homework / Progress summary** — mavjud trackerdagi vazifa, ball va progress ma’lumotlar yuzasi.
-- **Classroom** — Study loyihasidagi WebRTC, whiteboard, PDF va chat sahifasi.
+1. Extract the ZIP and open a terminal in the project folder.
+2. Install Node.js 20 or newer, then run:
 
-## Loyihalarni birlashtirish
+   ```bash
+   npm install
+   ```
 
-React/Vite dashboard birinchi ZIP’dagi o‘quvchi/ustoz ko‘rinishini yangi komponentli interfeysga olib chiqadi. Asl Supabase asosidagi tracker kodi `public/legacy` ichida saqlanadi. Study loyihasining serverless dars, xona, autentifikatsiya va signal API’lari `api/` ichida; classroom’ning amaldagi WebRTC, whiteboard, PDF va chat interfeysi `public/classroom.html` orqali saqlangan.
+3. In Supabase Dashboard > SQL Editor, run the SQL files in this order:
+   - If the `assignments` table does not exist yet, run `public/legacy/supabase-assignments.sql`.
+   - Run `supabase/migrations/001_platform.sql`.
 
-Guruhlar `id` bo‘yicha ajratilgan: bir xil ko‘rinadigan nomli parallel guruhlar alohida identifikatorga ega bo‘lishi mumkin. Demo dashboardning guruh tanlovi va yaratilgan darslari hozircha brauzer `localStorage`ida saqlanadi. Real foydalanuvchi va darslararo ruxsatni backendda yakunlash uchun mavjud ma’lumotlar bazasidagi ustoz/ro‘yxatga olish jadvali bilan API tekshiruvini ulash kerak; UI filtrining o‘zi xavfsizlik chegarasi emas.
+4. In the migration, edit the final teacher account INSERT with your own login, display name, and strong password, then run it in SQL Editor. The password is stored as a hash.
 
-## Ishga tushirish
+5. Copy `.env.example` to `.env.local` and set the PostgreSQL connection string and a long random secret. The existing Statista Supabase URL and publishable key are already in the client; optional overrides are supported in the example file.
 
-Node.js 20+ talab qilinadi.
+   ```env
+   DATABASE_URL=postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require
+   SESSION_SECRET=replace-with-a-long-random-secret
+   SUPABASE_URL=https://ycsnautlqikzldoyzqgc.supabase.co
+   SUPABASE_ANON_KEY=your-supabase-publishable-key
+   VITE_SUPABASE_URL=https://ycsnautlqikzldoyzqgc.supabase.co
+   VITE_SUPABASE_ANON_KEY=your-supabase-publishable-key
+   ```
+
+   Do not place a Supabase service-role secret in browser code.
+
+## Run the app
+
+To run the React pages and read existing Supabase data:
 
 ```bash
-npm install
 npm run dev
 ```
 
-Production build:
+To also run room creation and WebRTC API functions locally, configure `.env.local` and run:
 
 ```bash
-npm run build
-npm run preview
+npx vercel dev
 ```
 
-Vercel API’larini ishga tushirish uchun mavjud `DATABASE_URL` (Neon/PostgreSQL) va `SESSION_SECRET` environment variable’larini sozlang. Homework tracker’dagi Supabase loyihasi va jadval siyosatlari mavjud holicha saqlanadi. `api/` ichidagi endpointlar Vercel funksiyalaridir; oddiy Vite preview ularni ishga tushirmaydi.
+Open the localhost address printed by the terminal. Vite's `npm run dev` does not run the Vercel `/api` functions.
+
+## Sign-in and data
+
+- Students sign in with a full name in their selected group and the password already used in the tracker. The existing first-login default is `student123`.
+- Teachers sign in with the account inserted into `teacher_accounts`.
+- The teacher must select a group when scheduling a lesson. Student lesson lists are returned through a database function that checks the student's password and group roster.
+- Homework, progress, points, and leaderboard pages read the existing Supabase tables. The original full tracker remains available at `/legacy/tracker.html`.
+
+## Deployment
+
+Set `DATABASE_URL`, `SESSION_SECRET`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `VITE_SUPABASE_URL`, and `VITE_SUPABASE_ANON_KEY` in Vercel project environment variables. Use the same Supabase project values for both key pairs. Run the Supabase migration before deploying. Build command: `npm run build`.

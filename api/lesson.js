@@ -1,9 +1,11 @@
 /** api/lesson.js — POST ?action=create | access */
 import pkg from 'pg';
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'crypto';
+import { createClient } from '@supabase/supabase-js';
 import { signRoomToken, generateRoomId } from './auth.js';
 
 const pool = new pkg.Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } });
+const sb = createClient(process.env.SUPABASE_URL || 'https://ycsnautlqikzldoyzqgc.supabase.co', process.env.SUPABASE_ANON_KEY || 'sb_publishable_jtRiPApacXKmET9FUOtriQ_6q2_IoKp');
 const sha = s => createHash('sha256').update(s).digest('hex');
 const hashPass = (p, salt = randomBytes(16).toString('hex')) => `${salt}:${scryptSync(p, salt, 32).toString('hex')}`;
 const checkPass = (p, stored) => timingSafeEqual(Buffer.from(hashPass(p, stored.split(':')[0])), Buffer.from(stored));
@@ -30,22 +32,26 @@ export default async function handler(req, res) {
     await db.query(SCHEMA);
 
     if (req.query.action === 'create') {
+      const { data: teacherAuth, error: teacherError } = await sb.rpc('teacher_login', { p_login: String(b.teacherLogin || ''), p_password: String(b.teacherPassword || '') });
+      if (teacherError || !teacherAuth?.length) return fail(403, 'Faqat tasdiqlangan ustoz dars yarata oladi');
       const { rows: [{ n }] } = await db.query("SELECT count(*)::int AS n FROM rooms WHERE created_at > now() - interval '1 hour'");
       if (n >= 30) return fail(429, "Juda ko'p dars yaratildi. Keyinroq urinib ko'ring");
       const title = String(b.title || '').replace(/[<>]/g, '').trim().slice(0, 120) || 'Dars';
       const hours = Number(b.hours);
+      const scheduledAt = b.scheduledAt ? new Date(b.scheduledAt) : new Date();
       const password = String(b.password || '');
       if (![2, 4, 8, 24].includes(hours)) return fail(400, "Ma'lumot noto'g'ri");
+      if (Number.isNaN(scheduledAt.getTime()) || scheduledAt.getTime() < Date.now() - 60000) return fail(400, "Dars sanasi noto'g'ri");
       if (password && (password.length < 4 || password.length > 64)) return fail(400, 'Parol: 4–64 belgi');
 
       const id = generateRoomId();
-      const teacher = randomBytes(24).toString('base64url');
+      const teacherToken = randomBytes(24).toString('base64url');
       const student = randomBytes(24).toString('base64url');
       const r = await db.query(
         `INSERT INTO rooms(id,title,teacher_name,teacher_token,student_token,peer_room_id,pass_hash,expires_at)
-         VALUES($1,$2,'Ustoz',$3,$4,$5,$6, now() + make_interval(hours => $7)) RETURNING expires_at`,
-        [id, title, sha(teacher), sha(student), 'peer-' + id, password ? hashPass(password) : null, hours]);
-      return res.json({ ok: true, roomId: id, teacher, student, expiresAt: r.rows[0].expires_at });
+         VALUES($1,$2,$9,$3,$4,$5,$6, GREATEST(now(),$8::timestamptz) + make_interval(hours => $7)) RETURNING expires_at`,
+        [id, title, sha(teacherToken), sha(student), 'peer-' + id, password ? hashPass(password) : null, hours, scheduledAt.toISOString(), teacherAuth[0].display_name]);
+      return res.json({ ok: true, roomId: id, teacher: teacherToken, student, expiresAt: r.rows[0].expires_at });
     }
 
     if (req.query.action === 'access') {
