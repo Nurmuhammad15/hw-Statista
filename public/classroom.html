@@ -1,0 +1,2854 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study — Onlayn Dars</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root {
+  --bg:       #ffffff;
+  --bg2:      #f4f6fb;
+  --card:     #ffffff;
+  --card2:    #f0f4ff;
+  --border:   #dde3f0;
+  --border2:  #c8d2e8;
+  --text:     #1a2035;
+  --text2:    #4a5878;
+  --text3:    #8896b3;
+  --accent:   #4f6ef7;
+  --accent2:  #6b82f8;
+  --accent3:  #3451d1;
+  --green:    #10b981;
+  --red:      #ef4444;
+  --yellow:   #f59e0b;
+  --purple:   #8b5cf6;
+  --radius:   14px;
+  --shadow:   0 8px 32px rgba(79,110,247,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow:hidden;}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+
+/* LOADING */
+#loading{position:fixed;inset:0;background:#f4f6fb;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;z-index:9999;}
+.loader-ring{width:48px;height:48px;border-radius:50%;border:3px solid var(--border2);border-top-color:var(--accent);animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-size:13px;color:var(--text3);letter-spacing:.5px}
+
+/* LOGIN */
+#login-page{display:none;position:fixed;inset:0;z-index:9000;background:#f4f6fb;align-items:center;justify-content:center;}
+#login-page::before{content:'';position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:50px 50px;opacity:.5;mask-image:radial-gradient(ellipse at center,black 30%,transparent 80%);}
+.login-wrap{position:relative;z-index:1;width:100%;max-width:440px;padding:16px;}
+.login-logo-area{text-align:center;margin-bottom:36px}
+.login-brand{font-size:30px;font-weight:800;letter-spacing:-.5px;color:var(--text);}
+.login-brand-sub{font-size:13px;color:var(--text3);margin-top:4px}
+.login-card{background:var(--card);border:1px solid var(--border2);border-radius:22px;padding:32px;box-shadow:0 8px 40px rgba(79,110,247,.10);}
+.login-card-title{font-size:16px;font-weight:700;margin-bottom:6px}
+.login-card-sub{font-size:13px;color:var(--text2);margin-bottom:24px;line-height:1.5}
+.input-group{position:relative;margin-bottom:8px}
+.input-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:16px;pointer-events:none;}
+#link-input{width:100%;padding:14px 16px 14px 42px;border-radius:12px;border:1.5px solid var(--border2);background:#f8faff;color:var(--text);font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s;font-family:inherit;}
+#link-input::placeholder{color:var(--text3)}
+#link-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,110,247,.10)}
+.login-err{font-size:12px;color:#fb7185;min-height:20px;padding:0 4px;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.login-btn{width:100%;padding:14px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent3));color:#fff;border:none;font-size:15px;font-weight:700;cursor:pointer;transition:opacity .15s,transform .1s;box-shadow:0 4px 20px rgba(79,110,247,.4);display:flex;align-items:center;justify-content:center;gap:8px;}
+.login-btn:hover{opacity:.92;transform:translateY(-1px)}
+.login-btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.login-divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--text3);font-size:12px;}
+.login-divider::before,.login-divider::after{content:'';flex:1;height:1px;background:var(--border2);}
+.login-hint-card{background:rgba(79,110,247,.05);border:1px solid rgba(79,110,247,.15);border-radius:10px;padding:12px 14px;font-size:12px;color:var(--text2);line-height:1.6;}
+.login-hint-card strong{color:var(--text)}
+/* Name input screen */
+#name-page{display:none;position:fixed;inset:0;z-index:9000;background:#f4f6fb;align-items:center;justify-content:center;}
+#name-page::before{content:'';position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:50px 50px;opacity:.5;mask-image:radial-gradient(ellipse at center,black 30%,transparent 80%);}
+.name-card{position:relative;z-index:1;background:#fff;border:1px solid var(--border2);border-radius:22px;padding:32px;max-width:400px;width:90%;box-shadow:0 8px 40px rgba(79,110,247,.10);}
+.name-card-title{font-size:20px;font-weight:800;margin-bottom:6px;color:var(--text)}
+.name-card-sub{font-size:13px;color:var(--text2);margin-bottom:24px;line-height:1.5}
+.name-room-badge{display:inline-block;background:rgba(79,110,247,.08);border:1px solid rgba(79,110,247,.15);color:var(--accent);font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;margin-bottom:20px;}
+#name-input{width:100%;padding:14px 16px;border-radius:12px;border:1.5px solid var(--border2);background:#f8faff;color:var(--text);font-size:15px;outline:none;font-family:inherit;transition:border-color .2s,box-shadow .2s;}
+#name-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,110,247,.10)}
+#name-input::placeholder{color:var(--text3)}
+#name-err{font-size:12px;color:#fb7185;min-height:18px;padding:0 4px;margin:6px 0;}
+.name-btn{width:100%;padding:14px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent3));color:#fff;border:none;font-size:15px;font-weight:700;cursor:pointer;transition:.15s;margin-top:8px;}
+.name-btn:hover{opacity:.92}
+@media(max-width:480px){.login-card{padding:24px 20px;border-radius:18px}.login-brand{font-size:26px}}
+
+/* ERROR */
+#error-page{display:none;position:fixed;inset:0;background:#f4f6fb;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:32px;text-align:center;}
+.error-icon{font-size:64px;line-height:1;margin-bottom:8px}
+.error-title{font-size:22px;font-weight:800}
+.error-sub{font-size:14px;color:var(--text2);max-width:380px;line-height:1.7}
+.error-btn{margin-top:12px;padding:12px 28px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:.15s;}
+.error-btn:hover{background:var(--accent2)}
+
+/* WAITING */
+#waiting{display:none;position:fixed;inset:0;background:#f4f6fb;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;padding:32px;}
+.waiting-av{width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--purple));display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;color:#fff;animation:pulse-ring 2s ease-in-out infinite;}
+@keyframes pulse-ring{0%,100%{box-shadow:0 0 0 12px rgba(79,110,247,.1),0 0 0 24px rgba(79,110,247,.05)}50%{box-shadow:0 0 0 16px rgba(79,110,247,.07),0 0 0 32px rgba(79,110,247,.03)}}
+.waiting-title{font-size:22px;font-weight:700}
+.waiting-sub{font-size:14px;color:var(--text2);line-height:1.7;max-width:360px}
+.waiting-dots{display:flex;gap:7px}
+.wdot{width:9px;height:9px;border-radius:50%;background:var(--accent);animation:wbounce .9s ease-in-out infinite}
+.wdot:nth-child(2){animation-delay:.18s}
+.wdot:nth-child(3){animation-delay:.36s}
+@keyframes wbounce{0%,80%,100%{transform:scale(.35);opacity:.4}40%{transform:scale(1);opacity:1}}
+
+/* ROOM */
+#room{display:none;flex-direction:column;height:100vh;height:100dvh}
+
+/* Header */
+.room-header{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;background:rgba(255,255,255,.97);border-bottom:1px solid var(--border);flex-shrink:0;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
+.room-title-area{display:flex;align-items:center;gap:12px}
+.room-logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent3));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;flex-shrink:0;letter-spacing:-.5px;}
+.room-title-text{font-size:14px;font-weight:700;line-height:1.2;color:var(--text)}
+.room-title-sub{font-size:11px;color:var(--text3);margin-top:1px}
+.live-chip{display:inline-flex;align-items:center;gap:5px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);color:#ef4444;font-size:10px;font-weight:700;letter-spacing:.8px;padding:3px 8px;border-radius:20px;flex-shrink:0;}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--red);animation:blink 1.2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.header-center{display:flex;align-items:center;gap:8px}
+.room-timer{font-size:13px;color:var(--text2);font-variant-numeric:tabular-nums;letter-spacing:.5px;background:var(--card2);padding:5px 12px;border-radius:20px;border:1px solid var(--border);}
+.header-right{display:flex;align-items:center;gap:6px}
+.hdr-btn{display:flex;align-items:center;gap:6px;background:rgba(79,110,247,.08);border:1px solid rgba(79,110,247,.18);color:var(--accent);padding:7px 14px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;transition:.15s;white-space:nowrap;}
+.hdr-btn:hover{background:rgba(79,110,247,.15)}
+.hdr-btn.active{background:rgba(79,110,247,.18);border-color:var(--accent)}
+
+/* View tabs in header */
+.view-tabs{display:flex;gap:4px;background:var(--bg2);border-radius:10px;padding:3px;}
+.view-tab{padding:5px 12px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;color:var(--text3);border:none;background:transparent;transition:.15s;}
+.view-tab.active{background:#fff;color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.08);}
+
+/* Body */
+.room-body{flex:1;display:flex;min-height:0;position:relative;}
+
+/* Video Area */
+.video-area{flex:1;background:#181c2a;position:relative;overflow:hidden;display:flex;flex-direction:column;}
+.video-grid{width:100%;height:100%;display:grid;gap:4px;padding:4px;box-sizing:border-box;}
+.video-grid.g1{grid-template-columns:1fr}
+.video-grid.g2{grid-template-columns:1fr 1fr}
+.video-grid.g3,.video-grid.g4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.video-grid.g5,.video-grid.g6{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr}
+.video-grid.g7,.video-grid.g8,.video-grid.g9{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
+
+.participant-strip-wrap{position:relative;display:flex;align-items:center;gap:6px;background:#12141f;padding:8px 6px;flex-shrink:0;}
+.participant-strip{flex:1;display:flex;gap:8px;overflow-x:auto;scroll-behavior:smooth;padding:2px;}
+.participant-strip::-webkit-scrollbar{height:0}
+.strip-arrow{flex-shrink:0;width:26px;height:26px;border-radius:50%;border:none;background:rgba(255,255,255,.08);color:#fff;font-size:15px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;}
+.strip-arrow:hover{background:rgba(255,255,255,.2)}
+.stile{width:150px;height:96px;flex-shrink:0;cursor:pointer;}
+.stile.spotlighted{outline:2px solid #22c55e !important;outline-offset:-2px;}
+.stile.speaking:not(.spotlighted){outline:2px solid #3b82f6;outline-offset:-2px;box-shadow:0 0 0 2px rgba(59,130,246,.25);}
+.vtile.speaking:not(.stile){outline:2px solid #3b82f6;outline-offset:-2px;}
+.stile .vtile-av{font-size:20px}
+.main-stage{flex:1;position:relative;background:#181c2a;overflow:hidden;min-height:0;}
+.main-stage .vtile{position:absolute;inset:0;border-radius:0;}
+@media(max-width:768px){
+  .stile{width:110px;height:74px}
+  .participant-strip-wrap{padding:6px 4px}
+}
+
+/* Video Tile */
+.vtile{position:relative;border-radius:12px;overflow:hidden;background:#2a2f42;display:flex;align-items:center;justify-content:center;transition:outline .15s;min-height:0;min-width:0;}
+.vtile video{width:100%;height:100%;object-fit:cover;display:block;min-height:0;}
+.vtile.screen-tile{background:#000;}
+.vtile.screen-tile video{object-fit:contain;}
+.vtile.no-cam video{display:none}
+.vtile-av{width:clamp(48px,14%,88px);aspect-ratio:1;border-radius:50%;display:none;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:clamp(20px,5%,36px);position:relative;}
+.vtile.no-cam .vtile-av{display:flex;}
+.vtile-label{position:absolute;bottom:10px;left:10px;display:flex;align-items:center;gap:5px;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:600;color:#fff;max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.vtile.self-tile{outline:2px solid var(--accent);outline-offset:-2px}
+.vtile.teacher-tile{outline:2px solid var(--yellow);outline-offset:-2px}
+
+/* WHITEBOARD AREA */
+#board-area{display:none;flex:1;flex-direction:column;background:#fff;overflow:hidden;}
+/* O'quvchi doskani faqat ko'radi - toolbar yashirin */
+#board-area.student-board .board-toolbar{display:none !important;}
+#board-area.student-board #board-canvas{ pointer-events:none;cursor:default; }
+#board-area.student-board{position:relative;}
+.board-toolbar{position:relative;}
+#board-area.active{display:flex;}
+.board-toolbar{display:flex;align-items:center;gap:4px;padding:8px 12px;background:#fff;border-bottom:1px solid var(--border);flex-wrap:wrap;flex-shrink:0;}
+.board-toolbar .tb-group{display:flex;align-items:center;gap:2px;padding:2px;background:var(--bg2);border-radius:8px;}
+.tb-btn{width:34px;height:34px;border:none;border-radius:6px;cursor:pointer;background:transparent;display:flex;align-items:center;justify-content:center;color:var(--text2);transition:.15s;font-size:14px;position:relative;}
+.tb-btn:hover{background:var(--border)}
+.tb-btn.active{background:var(--accent);color:#fff;}
+.tb-btn svg{width:16px;height:16px;pointer-events:none}
+.tb-sep{width:1px;height:28px;background:var(--border);margin:0 4px;}
+.tb-color{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;transition:.1s;flex-shrink:0;}
+.tb-color.active{border-color:var(--text);transform:scale(1.15);}
+.tb-size{display:flex;align-items:center;gap:6px;padding:0 6px;}
+.tb-size label{font-size:11px;color:var(--text3)}
+.tb-size input[type=range]{width:70px;accent-color:var(--accent);}
+.tb-size span{font-size:11px;color:var(--text2);min-width:20px}
+.tb-label{font-size:10px;font-weight:700;color:var(--text3);padding:0 4px;letter-spacing:.5px;text-transform:uppercase;}
+#board-canvas{display:block;cursor:crosshair;touch-action:none;flex:1;width:100%;height:100%;min-height:0;object-fit:contain;margin:auto;}
+.board-actions{display:flex;align-items:center;gap:6px;margin-left:auto;}
+.board-action-btn{padding:6px 12px;border-radius:7px;border:1px solid var(--border);background:#fff;font-size:12px;font-weight:600;color:var(--text2);cursor:pointer;transition:.15s;}
+.board-action-btn:hover{background:var(--bg2)}
+.board-action-btn.danger{color:var(--red);border-color:rgba(239,68,68,.2);}
+.board-action-btn.danger:hover{background:rgba(239,68,68,.05)}
+
+/* Sidebar */
+.room-sidebar{width:260px;background:var(--card);border-left:1px solid var(--border);display:none;flex-direction:column;flex-shrink:0;overflow:hidden;}
+.room-sidebar.open{display:flex;}
+.sidebar-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;position:relative;padding-right:30px;}
+.sidebar-close-btn{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:26px;height:26px;border:none;background:transparent;color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1;border-radius:50%;}
+.sidebar-close-btn:hover{background:var(--bg2);}
+.chat-badge{position:absolute;top:2px;right:6px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#ef4444;color:#fff;font-size:10px;font-weight:700;display:none;align-items:center;justify-content:center;}
+.chat-badge.show{display:flex;}
+.stab{flex:1;padding:11px 0;font-size:12px;font-weight:600;text-align:center;cursor:pointer;color:var(--text3);border-bottom:2px solid transparent;transition:.15s;}
+.stab:hover{color:var(--text2)}
+.stab.active{color:var(--accent);border-color:var(--accent)}
+.stab-panel{flex:1;overflow-y:auto;display:none;flex-direction:column}
+.stab-panel.active{display:flex}
+.chat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.chat-empty{padding:32px 20px;text-align:center;color:var(--text3);font-size:13px}
+.chat-empty-icon{font-size:32px;margin-bottom:8px}
+.msg-wrap{display:flex;flex-direction:column;gap:2px}
+.msg-wrap.mine{align-items:flex-end}
+.msg-wrap.theirs{align-items:flex-start}
+.msg-sender{font-size:10px;color:var(--text3);padding:0 4px}
+.msg{max-width:88%;padding:9px 13px;font-size:13px;line-height:1.5;word-break:break-word;border-radius:12px;}
+.msg.mine{background:linear-gradient(135deg,var(--accent),var(--accent3));color:#fff;border-bottom-right-radius:4px}
+.msg.theirs{background:#f0f4ff;color:var(--text);border-bottom-left-radius:4px;border:1px solid var(--border)}
+.msg-time{font-size:10px;opacity:.55;margin-top:3px;text-align:right}
+.chat-input-row{display:flex;gap:8px;padding:10px;border-top:1px solid var(--border);flex-shrink:0;background:#fff;}
+.chat-inp{flex:1;background:#f8faff;border:1px solid var(--border2);border-radius:10px;padding:9px 13px;font-size:13px;color:var(--text);outline:none;font-family:inherit;resize:none;max-height:80px;transition:border-color .15s;}
+.chat-inp:focus{border-color:var(--accent)}
+.chat-inp::placeholder{color:var(--text3)}
+.chat-send{width:38px;height:38px;border-radius:10px;background:var(--accent);color:#fff;border:none;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:.15s;align-self:flex-end;}
+.chat-send:hover{background:var(--accent2)}
+.chat-send svg{width:15px;height:15px}
+.part-list{padding:10px;display:flex;flex-direction:column;gap:4px}
+.part-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--card2);border:1px solid transparent;transition:.15s;}
+.part-item:hover{border-color:var(--border2)}
+.part-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;flex-shrink:0;}
+.part-info{flex:1;min-width:0}
+.part-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.part-role-txt{font-size:11px;color:var(--text3);margin-top:1px}
+.part-badge{font-size:9px;font-weight:800;letter-spacing:.5px;padding:3px 7px;border-radius:6px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.2);color:#d97706;flex-shrink:0;}
+.part-self{font-size:10px;color:var(--text3)}
+.part-actions{display:flex;gap:4px;flex-shrink:0;}
+.part-action-btn{padding:3px 8px;border-radius:6px;border:none;font-size:10px;font-weight:700;cursor:pointer;transition:.15s;}
+.part-action-promote{background:rgba(79,110,247,.1);color:var(--accent);border:1px solid rgba(79,110,247,.2);}
+.part-action-promote:hover{background:rgba(79,110,247,.2);}
+.part-action-kick{background:rgba(239,68,68,.08);color:#ef4444;border:1px solid rgba(239,68,68,.15);}
+.part-action-kick:hover{background:rgba(239,68,68,.15);}
+/* Confirm kick dialog */
+.kick-confirm{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99999;display:flex;align-items:center;justify-content:center;}
+.kick-confirm-box{background:#fff;border-radius:16px;padding:24px 28px;max-width:320px;width:90%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.2);}
+.kick-confirm-box h3{font-size:16px;font-weight:700;margin-bottom:8px}
+.kick-confirm-box p{font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.5}
+.kick-confirm-actions{display:flex;gap:10px;justify-content:center;}
+.kick-confirm-yes{padding:10px 22px;background:#ef4444;color:#fff;border:none;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;}
+.kick-confirm-no{padding:10px 22px;background:var(--bg2);color:var(--text2);border:1px solid var(--border);border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;}
+
+/* Controls */
+.room-controls{display:flex;align-items:center;justify-content:center;gap:20px;padding:12px 20px;background:rgba(255,255,255,.97);border-top:1px solid var(--border);flex-shrink:0;backdrop-filter:blur(8px);}
+.ctrl-col{display:flex;flex-direction:column;align-items:center;gap:5px;position:relative}
+.ctrl-btn{width:52px;height:52px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;flex-shrink:0;}
+.ctrl-btn svg{width:20px;height:20px;pointer-events:none}
+.ctrl-btn.on{background:#f0f4ff;color:var(--text);border:1.5px solid var(--border2)}
+.ctrl-btn.on:hover{background:var(--border)}
+.ctrl-btn.off{background:rgba(239,68,68,.1);color:#ef4444;border:1.5px solid rgba(239,68,68,.2)}
+.ctrl-btn.off:hover{background:rgba(239,68,68,.18)}
+.ctrl-btn.screen-on{background:rgba(79,110,247,.15);color:var(--accent);border:1.5px solid rgba(79,110,247,.25)}
+.ctrl-btn.end{background:var(--red);color:#fff;border:none}
+.ctrl-btn.end:hover{background:#dc2626}
+.ctrl-btn.rec{background:rgba(239,68,68,.1);color:#ef4444;border:1.5px solid rgba(239,68,68,.2);}
+.ctrl-btn.rec-active{background:#ef4444;color:#fff;border:none;animation:rec-pulse 1.5s infinite;}
+@keyframes rec-pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.4)}50%{box-shadow:0 0 0 8px rgba(239,68,68,0)}}
+.rec-dot{width:10px;height:10px;border-radius:50%;background:#fff;display:inline-block;}
+/* Student audio indicator */
+.student-audio-bar{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:rgba(26,32,53,.9);color:#fff;padding:6px 16px;border-radius:20px;font-size:12px;display:none;align-items:center;gap:8px;z-index:100;}
+.student-audio-bar.show{display:flex;}
+.audio-wave{display:flex;gap:2px;align-items:center;}
+.audio-wave span{width:3px;background:#4f6ef7;border-radius:2px;animation:wave 1s ease-in-out infinite;}
+.audio-wave span:nth-child(1){height:8px;animation-delay:0s}
+.audio-wave span:nth-child(2){height:14px;animation-delay:.1s}
+.audio-wave span:nth-child(3){height:10px;animation-delay:.2s}
+.audio-wave span:nth-child(4){height:16px;animation-delay:.3s}
+.audio-wave span:nth-child(5){height:8px;animation-delay:.4s}
+@keyframes wave{0%,100%{transform:scaleY(.5)}50%{transform:scaleY(1)}}
+.ctrl-lbl{font-size:10px;color:var(--text3);white-space:nowrap}
+
+/* Cam permission overlay */
+#cam-perm-overlay{display:none;position:absolute;inset:0;background:rgba(0,0,0,.7);z-index:50;align-items:center;justify-content:center;border-radius:10px;}
+#cam-perm-overlay.show{display:flex;}
+.cam-perm-box{background:#fff;border-radius:16px;padding:28px 32px;text-align:center;max-width:320px;}
+.cam-perm-box h3{font-size:16px;font-weight:700;margin-bottom:8px}
+.cam-perm-box p{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:16px}
+.cam-perm-btn{padding:10px 24px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;}
+
+/* Toast */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(8px);background:#1a2035;color:#fff;padding:11px 20px;border-radius:10px;font-size:13px;z-index:99999;box-shadow:var(--shadow);display:none;max-width:90vw;text-align:center;pointer-events:none;opacity:0;transition:opacity .2s,transform .2s;}
+.toast.show{display:block;opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Cam request toast */
+.cam-request-toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px 20px;font-size:13px;box-shadow:0 8px 32px rgba(0,0,0,.12);z-index:99998;display:flex;align-items:center;gap:12px;min-width:280px;}
+.cam-request-toast button{padding:6px 14px;border-radius:7px;border:none;font-size:12px;font-weight:600;cursor:pointer;}
+.cam-request-toast .allow-btn{background:var(--accent);color:#fff;}
+.cam-request-toast .deny-btn{background:var(--bg2);color:var(--text2);}
+
+@media(max-width:720px){
+  .room-sidebar.open{position:fixed;left:0;right:0;bottom:78px;height:58vh;width:100%;z-index:60;border-left:none;border-top:1px solid var(--border);box-shadow:0 -8px 28px rgba(0,0,0,.18);border-radius:16px 16px 0 0;}
+  .ctrl-btn{width:46px;height:46px}
+  .room-controls{gap:12px;padding:10px}
+  .board-toolbar{gap:2px;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;padding:6px 8px;}
+  .tb-size input[type=range]{width:50px}
+  .tb-label{display:none}
+  .tb-sep{margin:0 2px}
+  /* Mobile: room body full height */
+  .room-body{flex:1;min-height:0;}
+  #video-view{height:100%;}
+  .video-grid{height:100%;}
+  /* Mobile: board fills full area */
+  #board-area{flex:1 !important;position:relative;}
+
+}
+@media(max-width:480px){
+  .room-header{padding:8px 10px;}
+  .room-logo{width:28px;height:28px;font-size:11px;}
+  .room-title-text{font-size:12px;}
+  .room-sub{display:none;}
+  .room-timer{font-size:11px;padding:4px 8px;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="login-page">
+  <div class="login-wrap">
+    <div class="login-logo-area">
+      <div class="login-brand">Study</div>
+      <div class="login-brand-sub">Onlayn dars platformasi</div>
+    </div>
+    <div class="login-card">
+      <div class="login-card-title">Darsga kirish</div>
+      <div class="login-card-sub">Telegram botdan olgan havolangizni pastga kiriting</div>
+      <div class="input-group">
+        <span class="input-icon" style="font-style:normal;font-size:13px;color:var(--text3);">@</span>
+        <input id="link-input" type="text" placeholder="https://study-zeta-neon.vercel.app/?s=..." autocomplete="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter')doEnter()"/>
+      </div>
+      <div id="login-err" class="login-err"></div>
+      <button class="login-btn" onclick="doEnter()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        Darsga kirish
+      </button>
+      <div class="login-divider">yoki</div>
+      <div class="login-hint-card">
+        <strong>Qanday kirish mumkin?</strong><br>
+        Telegram botga yozing va <strong>/newlesson</strong> buyrug'ini yuboring. Bot sizga kirish havolasini yuboradi.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NAME INPUT (o'quvchi uchun) -->
+<div id="name-page">
+  <div class="name-card">
+    <div class="name-card-title">Darsga kirish</div>
+    <div class="name-card-sub">Ismingizni kiriting. U boshqa ishtirokchilarga ko'rinadi.</div>
+    <div class="name-room-badge" id="name-room-badge">Dars yuklanmoqda...</div>
+    <input id="name-input" type="text" placeholder="Ism Familiya" maxlength="40" autocomplete="off"
+      onkeydown="if(event.key==='Enter') confirmName()">
+    <div id="name-err"></div>
+    <button class="name-btn" onclick="confirmName()">Darsga kirish →</button>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div id="loading">
+  <div class="loader-ring"></div>
+  <div class="loading-text">Dars xonasi yuklanmoqda...</div>
+</div>
+
+<!-- ERROR -->
+<div id="error-page">
+  <div class="error-icon" id="err-icon"></div>
+  <div class="error-title" id="err-title">Kirish mumkin emas</div>
+  <div class="error-sub" id="err-sub">Havola noto'g'ri yoki muddati o'tgan.</div>
+  <button class="error-btn" onclick="location.reload()">← Qaytish</button>
+</div>
+
+<!-- WAITING -->
+<div id="waiting">
+  <div class="waiting-av" id="waiting-av">?</div>
+  <div class="waiting-title" id="waiting-title">Dars boshlanishini kutmoqdasiz</div>
+  <div class="waiting-sub" id="waiting-sub">Ustoz darsni boshlaguncha biroz kuting.</div>
+  <div class="waiting-dots"><div class="wdot"></div><div class="wdot"></div><div class="wdot"></div></div>
+</div>
+
+<!-- ROOM -->
+<div id="room">
+
+  <!-- Header -->
+  <div class="room-header">
+    <div class="room-title-area">
+      <div class="room-logo">S</div>
+      <div>
+        <div class="room-title-text" id="room-title-text">Dars xonasi</div>
+        <div class="room-title-sub" id="room-sub">Ulanmoqda...</div>
+      </div>
+      <div class="live-chip" id="live-chip" style="display:none">
+        <div class="live-dot"></div>JONLI
+      </div>
+    </div>
+
+    <div class="header-center">
+      <div class="room-timer" id="room-timer" style="display:none">00:00</div>
+      <div class="view-tabs" id="view-tabs-wrap">
+        <button class="view-tab active" id="tab-video-btn" onclick="teacherSwitchView('video')"> Video</button>
+        <button class="view-tab" id="tab-board-btn" onclick="teacherSwitchView('board')"> Doska</button>
+      </div>
+      <!-- O'quvchi uchun ko'rsatkish (faqat read-only) -->
+      <div id="student-view-label" style="display:none;font-size:12px;color:var(--text3);background:var(--bg2);padding:5px 12px;border-radius:8px;border:1px solid var(--border);">
+        <span id="student-view-text">Video</span>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <button class="hdr-btn" id="copy-link-btn" style="display:none" onclick="copyStudentLink()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <span>Ulashish</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div class="room-body">
+
+    <!-- Video view -->
+    <div class="video-area" id="video-view">
+      <div class="participant-strip-wrap" id="participant-strip-wrap">
+        <button class="strip-arrow" type="button" onclick="scrollStrip(-1)">&#8249;</button>
+        <div class="participant-strip" id="participant-strip"></div>
+        <button class="strip-arrow" type="button" onclick="scrollStrip(1)">&#8250;</button>
+      </div>
+      <div class="main-stage" id="main-stage"></div>
+    </div>
+
+    <!-- Whiteboard view -->
+    <div id="board-area">
+      <!-- Toolbar -->
+      <div class="board-toolbar">
+        <span class="tb-label">Asbob</span>
+        <div class="tb-group">
+          <button class="tb-btn active" id="tool-pen" onclick="setTool('pen')" title="Qalem">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          </button>
+          <button class="tb-btn" id="tool-eraser" onclick="setTool('eraser')" title="O'chirg'ich">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 20H7L3 16l10-10 7 7-4.5 4.5"/><path d="M6.0 11.0 L13 18"/></svg>
+          </button>
+          <button class="tb-btn" id="tool-line" onclick="setTool('line')" title="Chiziq">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="19" x2="19" y2="5"/></svg>
+          </button>
+          <button class="tb-btn" id="tool-rect" onclick="setTool('rect')" title="To'rtburchak">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+          </button>
+          <button class="tb-btn" id="tool-circle" onclick="setTool('circle')" title="Doira">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>
+          </button>
+          <button class="tb-btn" id="tool-arrow" onclick="setTool('arrow')" title="O'q">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="19" x2="19" y2="5"/><polyline points="9 5 19 5 19 15"/></svg>
+          </button>
+          <button class="tb-btn" id="tool-text" onclick="setTool('text')" title="Matn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+          </button>
+          <button class="tb-btn" id="tool-select" onclick="setTool('select')" title="Tanlash">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 9-7 1-3 6z"/></svg>
+          </button>
+        </div>
+
+        <div class="tb-sep"></div>
+        <span class="tb-label">Rang</span>
+        <div class="tb-group" id="color-group" style="gap:5px;padding:4px 6px;">
+          <div class="tb-color active" style="background:#1a1a1a" data-color="#1a1a1a" onclick="setColor(this)" title="Qora"></div>
+          <div class="tb-color" style="background:#ef4444" data-color="#ef4444" onclick="setColor(this)" title="Qizil"></div>
+          <div class="tb-color" style="background:#f59e0b" data-color="#f59e0b" onclick="setColor(this)" title="Sariq"></div>
+          <div class="tb-color" style="background:#10b981" data-color="#10b981" onclick="setColor(this)" title="Yashil"></div>
+          <div class="tb-color" style="background:#4f6ef7" data-color="#4f6ef7" onclick="setColor(this)" title="Ko'k"></div>
+          <div class="tb-color" style="background:#8b5cf6" data-color="#8b5cf6" onclick="setColor(this)" title="Binafsha"></div>
+          <div class="tb-color" style="background:#ec4899" data-color="#ec4899" onclick="setColor(this)" title="Pushti"></div>
+          <div class="tb-color" style="background:#ffffff;border:2px solid #dde3f0" data-color="#ffffff" onclick="setColor(this)" title="Oq"></div>
+          <input type="color" id="custom-color" value="#1a1a1a" oninput="setCustomColor(this.value)" title="Rang tanlash" style="width:26px;height:26px;border-radius:50%;border:2px solid var(--border);cursor:pointer;padding:0;overflow:hidden;">
+        </div>
+
+        <div class="tb-sep"></div>
+        <span class="tb-label">O'lcham</span>
+        <div class="tb-size">
+          <input type="range" id="brush-size" min="1" max="40" value="3" oninput="setBrushSize(this.value)">
+          <span id="brush-size-val">3</span>
+        </div>
+
+        <div class="tb-sep"></div>
+        <span class="tb-label">Fon</span>
+        <div class="tb-group" style="gap:5px;padding:4px 6px;">
+          <div class="tb-color active" id="bg-white" style="background:#ffffff;border:2px solid #dde3f0" onclick="setBg('#ffffff')" title="Oq"></div>
+          <div class="tb-color" id="bg-black" style="background:#0f1117" onclick="setBg('#0f1117')" title="Qora"></div>
+          <div class="tb-color" id="bg-cream" style="background:#fefce8" onclick="setBg('#fefce8')" title="Sarg'ish"></div>
+          <div class="tb-color" id="bg-blue" style="background:#eff6ff" onclick="setBg('#eff6ff')" title="Ko'kish"></div>
+        </div>
+
+        <div class="tb-sep"></div>
+        <div class="tb-group">
+          <button class="tb-btn" onclick="undoBoard()" title="Ortga (Ctrl+Z)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+          </button>
+          <button class="tb-btn" onclick="redoBoard()" title="Oldinga (Ctrl+Y)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+          </button>
+        </div>
+
+        <div class="tb-sep"></div>
+        <div class="tb-group">
+          <input type="file" id="book-file-input" accept="application/pdf,image/*" style="display:none" onchange="handleBookFile(event)">
+          <button class="tb-btn" onclick="document.getElementById('book-file-input').click()" title="Kitob / PDF ochish">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </button>
+        </div>
+        <div class="tb-group" id="book-nav-group" style="display:none;padding:2px 8px;gap:8px;">
+          <button class="tb-btn" onclick="bookPrevPage()" title="Oldingi sahifa">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <span id="book-page-label" style="font-size:12px;color:var(--text2);white-space:nowrap;">1 / 1</span>
+          <button class="tb-btn" onclick="bookNextPage()" title="Keyingi sahifa">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+
+        <div class="board-actions">
+          <button class="board-action-btn" onclick="downloadBoard()">Saqlash</button>
+          <button class="board-action-btn danger" onclick="clearBoard()">Tozalash</button>
+        </div>
+      </div>
+      <canvas id="board-canvas"></canvas>
+      <!-- Text input overlay -->
+      <textarea id="board-text-input" style="display:none;position:absolute;border:2px dashed var(--accent);border-radius:4px;background:transparent;font-size:16px;color:#1a1a1a;outline:none;resize:none;padding:4px;min-width:100px;min-height:30px;z-index:10;font-family:inherit;" onkeydown="handleTextInput(event)"></textarea>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="room-sidebar" id="room-sidebar">
+      <div class="sidebar-tabs" id="sidebar-tabs">
+        <div class="stab active" id="tab-btn-participants" onclick="switchTab('participants')"> Ishtirokchilar</div>
+        <div class="stab" onclick="switchTab('chat')"> Chat</div>
+        <button class="sidebar-close-btn" onclick="toggleChatPanel()" aria-label="Yopish">&times;</button>
+      </div>
+      <div class="stab-panel active" id="tab-participants">
+        <div class="part-list" id="part-list">
+          <div class="chat-empty">Yuklanmoqda...</div>
+        </div>
+      </div>
+      <div class="stab-panel" id="tab-chat">
+        <div class="chat-msgs" id="chat-msgs">
+          <div class="chat-empty">Hali xabar yo'q</div>
+        </div>
+        <div class="chat-input-row">
+          <textarea class="chat-inp" id="chat-inp" placeholder="Xabar yozing..." rows="1" maxlength="500" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,80)+'px'"></textarea>
+          <button class="chat-send" onclick="sendChat()">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="room-controls">
+    <!-- Ustoz controls -->
+    <div class="ctrl-col" id="ctrl-cam-col">
+      <button class="ctrl-btn on" id="btn-cam" onclick="toggleCam()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+      </button>
+      <span class="ctrl-lbl">Video</span>
+    </div>
+    <div class="ctrl-col" id="ctrl-mic-col">
+      <button class="ctrl-btn on" id="btn-mic" onclick="toggleMic()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+      </button>
+      <span class="ctrl-lbl">Mikrofon</span>
+    </div>
+    <div class="ctrl-col" id="ctrl-chat-col">
+      <button class="ctrl-btn on" id="btn-chat" onclick="toggleChatPanel()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        <span class="chat-badge" id="chat-badge">0</span>
+      </button>
+      <span class="ctrl-lbl">Chat</span>
+    </div>
+    <div class="ctrl-col" id="screen-ctrl" style="display:none">
+      <button class="ctrl-btn on" id="btn-screen" onclick="toggleScreen()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      </button>
+      <span class="ctrl-lbl">Ekran</span>
+    </div>
+    <!-- Yozib olish (faqat ustoz) -->
+    <div class="ctrl-col" id="ctrl-rec-col" style="display:none">
+      <button class="ctrl-btn rec" id="btn-rec" onclick="toggleRecording()">
+        <span class="rec-dot" id="rec-dot" style="background:#ef4444;width:14px;height:14px;border-radius:50%;display:inline-block;"></span>
+      </button>
+      <span class="ctrl-lbl" id="rec-lbl">Yozish</span>
+    </div>
+    <!-- Ustoz: dars yakunlash tugmasi -->
+    <div class="ctrl-col" id="ctrl-end-teacher" style="display:none">
+      <button class="ctrl-btn end" onclick="leaveRoom()">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 15.46l-5.27-.61a2 2 0 0 0-1.69.55l-2.2 2.2a15 15 0 0 1-6.59-6.59l2.2-2.2a2 2 0 0 0 .55-1.69L7.4 1.18A2 2 0 0 0 5.21.06L1.08.96A2 2 0 0 0 0 2.96C0 13.13 8.87 22 19.04 22a2 2 0 0 0 1.96-1.06l.9-4.13a2 2 0 0 0-1.1-2.21z"/></svg>
+      </button>
+      <span class="ctrl-lbl">Tugatish</span>
+    </div>
+    <!-- O'quvchi: faqat chiqish -->
+    <div class="ctrl-col" id="ctrl-end-student" style="display:none">
+      <button class="ctrl-btn end" onclick="leaveRoom()">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 15.46l-5.27-.61a2 2 0 0 0-1.69.55l-2.2 2.2a15 15 0 0 1-6.59-6.59l2.2-2.2a2 2 0 0 0 .55-1.69L7.4 1.18A2 2 0 0 0 5.21.06L1.08.96A2 2 0 0 0 0 2.96C0 13.13 8.87 22 19.04 22a2 2 0 0 0 1.96-1.06l.9-4.13a2 2 0 0 0-1.1-2.21z"/></svg>
+      </button>
+      <span class="ctrl-lbl">Chiqish</span>
+    </div>
+  </div>
+</div>
+
+<!-- Student audio indicator -->
+<div class="student-audio-bar" id="student-audio-bar">
+  <div class="audio-wave"><span></span><span></span><span></span><span></span><span></span></div>
+  Ustoz gapirmoqda...
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════════
+let roomToken = null, myRole = null, myName = null;
+let roomId = null, peerRoomId = null, roomInfo = null;
+let localStream = null, myPeer = null, myPeerId = null;
+let camOn = true, micOn = true, screenSharing = false, screenStream = null;
+let screenSharingPeers = new Set();
+let peers = {}, participantsList = [];
+let chatMessages = [];
+let unreadChatCount = 0;
+let timerInterval = null, startTime = null, syncInterval = null;
+// Recording
+let mediaRecorder = null, recordedChunks = [], isRecording = false;
+let recordingStream = null;
+
+// ══════════════════════════════════════════════════════════════
+// VIEW SWITCH (Video / Board)
+// ══════════════════════════════════════════════════════════════
+function switchView(view) {
+  const vv  = document.getElementById('video-view');
+  const ba  = document.getElementById('board-area');
+  const tvb = document.getElementById('tab-video-btn');
+  const tbb = document.getElementById('tab-board-btn');
+  if (view === 'board') {
+    vv.style.display = 'none';
+    ba.style.display = 'flex';
+    ba.classList.add('active');
+    if (tvb) tvb.classList.remove('active');
+    if (tbb) tbb.classList.add('active');
+    const lbl = document.getElementById('student-view-text');
+    if (lbl) lbl.textContent = 'Doska';
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => resizeCanvas());
+      });
+    });
+  } else {
+    vv.style.display = '';
+    ba.style.display = 'none';
+    ba.classList.remove('active');
+    if (tvb) tvb.classList.add('active');
+    if (tbb) tbb.classList.remove('active');
+    const lbl = document.getElementById('student-view-text');
+    if (lbl) lbl.textContent = 'Video';
+  }
+}
+
+function teacherSwitchView(view) {
+  if (myRole !== 'teacher') return;
+  switchView(view);
+  broadcastBoard({ type: 'view_switch', view });
+  if (view === 'board' && canvasReady && canvas.width > 0) {
+    setTimeout(() => {
+      try {
+        const snap = canvas.toDataURL('image/jpeg', 0.7);
+        broadcastBoard({ type: 'snapshot', data: snap });
+      } catch(e) {}
+    }, 300);
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// WHITEBOARD
+// ══════════════════════════════════════════════════════════════
+let tool = 'pen';
+let brushColor = '#1a1a1a';
+let brushSize = 3;
+let drawing = false;
+let startX = 0, startY = 0;
+let snapshot = null;
+let history = [];
+let redoStack = [];
+let boardBg = '#ffffff';
+let canvasReady = false;
+
+const canvas = document.getElementById('board-canvas');
+const ctx = canvas.getContext('2d');
+
+// Doska uchun barcha ishtirokchilarda BIR XIL ichki o'lcham (piksellar soni emas,
+// balki "mantiqiy" koordinata maydoni). Shu tufayli chizilgan chiziqlar va
+// skrinshotlar telefon yoki kompyuterda har doim bir xil joyda va bir xil
+// nisbatlarda ko'rinadi — cho'zilib yoki qirqilib qolmaydi.
+const BOARD_W = 1280, BOARD_H = 720;
+
+function resizeCanvas() {
+  const area = document.getElementById('board-area');
+  if (!area || area.style.display === 'none') return;
+  if (canvas.width !== BOARD_W || canvas.height !== BOARD_H) {
+    canvas.width  = BOARD_W;
+    canvas.height = BOARD_H;
+    ctx.fillStyle = boardBg;
+    ctx.fillRect(0, 0, BOARD_W, BOARD_H);
+  }
+  canvasReady = true;
+}
+
+function saveHistory() {
+  history.push(canvas.toDataURL());
+  if (history.length > 50) history.shift();
+  redoStack = [];
+}
+
+// ══════════════════════════════════════════════════════════════
+// KITOB / PDF OCHISH (faqat ustoz)
+// ══════════════════════════════════════════════════════════════
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+let currentBookPdf = null, currentBookPage = 1, currentBookNumPages = 1;
+
+async function handleBookFile(e) {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  if (myRole !== 'teacher') return;
+
+  if (myRole === 'teacher') teacherSwitchView('board');
+
+  if (file.type === 'application/pdf') {
+    if (!window.pdfjsLib) { showToast("PDF kutubxonasi yuklanmadi, internetni tekshiring"); return; }
+    showToast('Kitob yuklanmoqda...');
+    try {
+      const buf = await file.arrayBuffer();
+      currentBookPdf = await pdfjsLib.getDocument({ data: buf }).promise;
+      currentBookNumPages = currentBookPdf.numPages;
+      currentBookPage = 1;
+      document.getElementById('book-nav-group').style.display = currentBookNumPages > 1 ? 'flex' : 'none';
+      await renderBookPage(1);
+    } catch (err) {
+      showToast('Kitobni ochib bo\'lmadi: ' + err.message);
+    }
+  } else if (file.type.startsWith('image/')) {
+    currentBookPdf = null;
+    document.getElementById('book-nav-group').style.display = 'none';
+    const img = new Image();
+    img.onload = () => {
+      drawBookImageToBoard(img);
+    };
+    img.src = URL.createObjectURL(file);
+  } else {
+    showToast('Faqat PDF yoki rasm fayllarni ochish mumkin');
+  }
+}
+
+// Berilgan rasmni doskaga (BOARD_W x BOARD_H) markazlashtirib, nisbatini
+// buzmasdan chizadi va barcha o'quvchilarga skrinshot sifatida yuboradi.
+function drawBookImageToBoard(imgOrCanvas, srcW, srcH) {
+  if (!canvasReady) resizeCanvas();
+  const sw = srcW || imgOrCanvas.width, sh = srcH || imgOrCanvas.height;
+  const scale = Math.min(BOARD_W / sw, BOARD_H / sh);
+  const dw = sw * scale, dh = sh * scale;
+  const dx = (BOARD_W - dw) / 2, dy = (BOARD_H - dh) / 2;
+  saveHistory();
+  ctx.fillStyle = boardBg;
+  ctx.fillRect(0, 0, BOARD_W, BOARD_H);
+  ctx.drawImage(imgOrCanvas, dx, dy, dw, dh);
+  try { broadcastBoard({ type: 'snapshot', data: canvas.toDataURL('image/jpeg', 0.8) }); } catch(e) {}
+}
+
+async function renderBookPage(n) {
+  if (!currentBookPdf) return;
+  n = Math.min(Math.max(1, n), currentBookNumPages);
+  currentBookPage = n;
+  const page = await currentBookPdf.getPage(n);
+  const base = page.getViewport({ scale: 1 });
+  const scale = Math.min(BOARD_W / base.width, BOARD_H / base.height) * 2; // 2x - aniqroq (Retina) chizish uchun
+  const viewport = page.getViewport({ scale });
+  const off = document.createElement('canvas');
+  off.width = viewport.width;
+  off.height = viewport.height;
+  await page.render({ canvasContext: off.getContext('2d'), viewport }).promise;
+  drawBookImageToBoard(off);
+  const lbl = document.getElementById('book-page-label');
+  if (lbl) lbl.textContent = currentBookPage + ' / ' + currentBookNumPages;
+}
+
+function bookPrevPage() { if (currentBookPdf) renderBookPage(currentBookPage - 1); }
+function bookNextPage() { if (currentBookPdf) renderBookPage(currentBookPage + 1); }
+
+function undoBoard() {
+  if (!history.length) return;
+  redoStack.push(canvas.toDataURL());
+  const img = new Image();
+  img.onload = () => { ctx.clearRect(0,0,canvas.width,canvas.height); ctx.drawImage(img,0,0); };
+  img.src = history.pop();
+}
+
+function redoBoard() {
+  if (!redoStack.length) return;
+  history.push(canvas.toDataURL());
+  const img = new Image();
+  img.onload = () => { ctx.clearRect(0,0,canvas.width,canvas.height); ctx.drawImage(img,0,0); };
+  img.src = redoStack.pop();
+}
+
+function clearBoard() {
+  saveHistory();
+  ctx.fillStyle = boardBg;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  broadcastBoard({type:'clear'});
+}
+
+function downloadBoard() {
+  const a = document.createElement('a');
+  a.download = 'doska-' + Date.now() + '.png';
+  a.href = canvas.toDataURL();
+  a.click();
+}
+
+function setTool(t) {
+  tool = t;
+  document.querySelectorAll('.tb-btn[id^="tool-"]').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('tool-' + t);
+  if (btn) btn.classList.add('active');
+  canvas.style.cursor = t === 'eraser' ? 'cell' : t === 'text' ? 'text' : t === 'select' ? 'default' : 'crosshair';
+}
+
+function setColor(el) {
+  brushColor = el.dataset.color;
+  document.querySelectorAll('.tb-color').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('custom-color').value = brushColor;
+}
+
+function setCustomColor(val) {
+  brushColor = val;
+  document.querySelectorAll('.tb-color').forEach(c => c.classList.remove('active'));
+}
+
+function setBrushSize(v) {
+  brushSize = parseInt(v);
+  document.getElementById('brush-size-val').textContent = v;
+}
+
+function setBg(color) {
+  boardBg = color;
+  document.querySelectorAll('#bg-white,#bg-black,#bg-cream,#bg-blue').forEach(el => el.classList.remove('active'));
+  const map = {'#ffffff':'bg-white','#0f1117':'bg-black','#fefce8':'bg-cream','#eff6ff':'bg-blue'};
+  if (map[color]) document.getElementById(map[color]).classList.add('active');
+  document.getElementById('board-area').style.background = color;
+  if (!canvasReady) return;
+  saveHistory();
+  const tmp = document.createElement('canvas');
+  tmp.width = canvas.width; tmp.height = canvas.height;
+  tmp.getContext('2d').drawImage(canvas, 0, 0);
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(tmp, 0, 0);
+  broadcastBoard({ type: 'board_bg', color });
+}
+
+function getPos(e) {
+  const r = canvas.getBoundingClientRect();
+  // object-fit:contain markazlashtirilgan holda ko'rsatilgani uchun,
+  // haqiqiy "rasm" maydoni r dan kichikroq bo'lishi mumkin (letterbox).
+  const scale = Math.min(r.width / canvas.width, r.height / canvas.height) || 1;
+  const dispW = canvas.width  * scale;
+  const dispH = canvas.height * scale;
+  const offX  = r.left + (r.width  - dispW) / 2;
+  const offY  = r.top  + (r.height - dispH) / 2;
+  const cx = (e.touches && e.touches.length > 0) ? e.touches[0].clientX : e.clientX;
+  const cy = (e.touches && e.touches.length > 0) ? e.touches[0].clientY : e.clientY;
+  return {
+    x: (cx - offX) / scale,
+    y: (cy - offY) / scale
+  };
+}
+
+function drawShape(x, y) {
+  ctx.putImageData(snapshot, 0, 0);
+  ctx.strokeStyle = brushColor;
+  ctx.lineWidth = brushSize;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  if (tool === 'line') {
+    ctx.moveTo(startX, startY);
+    ctx.lineTo(x, y);
+    ctx.stroke();
+  } else if (tool === 'rect') {
+    ctx.strokeRect(startX, startY, x - startX, y - startY);
+  } else if (tool === 'circle') {
+    const rx = Math.abs(x - startX) / 2;
+    const ry = Math.abs(y - startY) / 2;
+    const cx = startX + (x - startX) / 2;
+    const cy = startY + (y - startY) / 2;
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  } else if (tool === 'arrow') {
+    const dx = x - startX, dy = y - startY;
+    const angle = Math.atan2(dy, dx);
+    const len = 14 + brushSize * 1.5;
+    ctx.moveTo(startX, startY);
+    ctx.lineTo(x, y);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - len * Math.cos(angle - 0.4), y - len * Math.sin(angle - 0.4));
+    ctx.lineTo(x - len * Math.cos(angle + 0.4), y - len * Math.sin(angle + 0.4));
+    ctx.closePath();
+    ctx.fillStyle = brushColor;
+    ctx.fill();
+  }
+}
+
+let textActive = false;
+function placeTextInput(x, y) {
+  const ti = document.getElementById('board-text-input');
+  const area = document.getElementById('board-area');
+  const tb = area.querySelector('.board-toolbar');
+  ti.style.display = 'block';
+  // doska koordinatasini ekrandagi nuqtaga o'tkazamiz
+  const r = canvas.getBoundingClientRect(), a = area.getBoundingClientRect();
+  const k = Math.min(r.width / BOARD_W, r.height / BOARD_H) || 1;
+  ti.style.left = (r.left - a.left + (r.width - BOARD_W * k) / 2 + x * k) + 'px';
+  ti.style.top  = (r.top - a.top + (r.height - BOARD_H * k) / 2 + y * k) + 'px';
+  ti.dataset.x = x;
+  ti.dataset.y = y;
+  ti.style.fontSize = Math.max(14, brushSize * 4) + 'px';
+  ti.style.color = brushColor;
+  ti.value = '';
+  ti.focus();
+  textActive = true;
+}
+function commitText() {
+  const ti = document.getElementById('board-text-input');
+  if (!ti.value.trim()) { ti.style.display = 'none'; textActive = false; return; }
+  const area = document.getElementById('board-area');
+  const tb = area.querySelector('.board-toolbar');
+  const x = Number(ti.dataset.x);
+  const y = Number(ti.dataset.y);
+  saveHistory();
+  ctx.fillStyle = brushColor;
+  ctx.font = `${Math.max(14, brushSize * 4)}px -apple-system, sans-serif`;
+  const lines = ti.value.split('\n');
+  const lh = Math.max(14, brushSize * 4) * 1.3;
+  lines.forEach((line, i) => ctx.fillText(line, x, y + lh * (i + 1)));
+  broadcastBoard({type:'text', text:ti.value, x, y, color:brushColor, fontSize:Math.max(14,brushSize*4)});
+  ti.style.display = 'none';
+  ti.value = '';
+  textActive = false;
+}
+function handleTextInput(e) {
+  if (e.key === 'Escape') { document.getElementById('board-text-input').style.display = 'none'; textActive = false; }
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); commitText(); }
+}
+
+canvas.addEventListener('mousedown', e => {
+  if (!canvasReady) return;
+  e.preventDefault();
+  if (tool === 'text') { placeTextInput(...Object.values(getPos(e))); return; }
+  if (textActive) commitText();
+  saveHistory();
+  drawing = true;
+  const {x, y} = getPos(e);
+  startX = x; startY = y;
+  snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  if (tool === 'pen' || tool === 'eraser') {
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    queueStroke({op:'begin',x,y,color:brushColor,size:brushSize});
+  }
+});
+
+canvas.addEventListener('mousemove', e => {
+  if (!drawing) return;
+  const {x, y} = getPos(e);
+  if (tool === 'pen') {
+    ctx.strokeStyle = brushColor;
+    ctx.lineWidth = brushSize;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineTo(x, y);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    queueStroke({op:'move',x,y,color:brushColor,size:brushSize});
+  } else if (tool === 'eraser') {
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.lineWidth = brushSize * 3;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineTo(x, y);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.globalCompositeOperation = 'source-over';
+    queueStroke({op:'move',x,y,color:brushColor,size:brushSize*3,eraser:true});
+  } else {
+    drawShape(x, y);
+  }
+});
+
+canvas.addEventListener('mouseup', e => {
+  if (!drawing) return;
+  drawing = false;
+  if (tool !== 'pen' && tool !== 'eraser') {
+    drawShape(...Object.values(getPos(e)));
+    queueStroke({op:'shape', patch: canvas.toDataURL('image/jpeg',0.6)});
+  }
+});
+canvas.addEventListener('mouseleave', () => { drawing = false; });
+
+canvas.addEventListener('touchstart', e => { e.preventDefault(); canvas.dispatchEvent(new MouseEvent('mousedown', {clientX: e.touches[0].clientX, clientY: e.touches[0].clientY})); }, {passive:false});
+canvas.addEventListener('touchmove',  e => { e.preventDefault(); canvas.dispatchEvent(new MouseEvent('mousemove',  {clientX: e.touches[0].clientX, clientY: e.touches[0].clientY})); }, {passive:false});
+canvas.addEventListener('touchend',   e => { e.preventDefault(); canvas.dispatchEvent(new MouseEvent('mouseup',   {})); }, {passive:false});
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); undoBoard(); }
+  if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.shiftKey && e.key === 'z'))) { e.preventDefault(); redoBoard(); }
+  if (e.key === 'p') setTool('pen');
+  if (e.key === 'e') setTool('eraser');
+  if (e.key === 'l') setTool('line');
+  if (e.key === 'r') setTool('rect');
+  if (e.key === 'c') setTool('circle');
+  if (e.key === 't') setTool('text');
+  if (e.key === 'a') setTool('arrow');
+});
+
+window.addEventListener('resize', () => {
+  const ba = document.getElementById('board-area');
+  if (ba.classList.contains('active') && ba.style.display !== 'none') {
+    canvasReady = false;
+    resizeCanvas();
+  }
+});
+
+function initCanvas() {
+  canvasReady = false;
+  resizeCanvas();
+}
+
+// ══════════════════════════════════════════════════════════════
+// LOGIN
+// ══════════════════════════════════════════════════════════════
+function extractToken(input) {
+  input = (input || '').trim();
+  if (!input) return { token: null, role: null };
+  try {
+    const url = new URL(input);
+    const t = url.searchParams.get('t');
+    const s = url.searchParams.get('s');
+    if (t) return { token: t, role: 'teacher' };
+    if (s) return { token: s, role: 'student' };
+  } catch {}
+  if (input.includes('.')) return { token: input, role: null };
+  return { token: null, role: null };
+}
+
+async function doEnter() {
+  const input = document.getElementById('link-input').value;
+  const errEl = document.getElementById('login-err');
+  const btn   = document.querySelector('.login-btn');
+  errEl.textContent = '';
+  const { token, role } = extractToken(input);
+  if (!token) {
+    errEl.innerHTML = "Havola noto'g'ri. Botdan kelgan to'liq havolani kiriting.";
+    document.getElementById('link-input').focus();
+    return;
+  }
+  btn.innerHTML = '<div class="loader-ring" style="width:18px;height:18px;border-width:2px"></div> Tekshirilmoqda...';
+  btn.disabled = true;
+  try {
+    const r = await fetch('/api/room?action=info', { headers: { 'X-Room-Token': token } });
+    const d = await r.json();
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg> Darsga kirish';
+    btn.disabled = false;
+    if (!d.ok) { errEl.innerHTML = esc(d.msg || "Havola noto'g'ri yoki muddati o'tgan"); return; }
+    roomToken = token;
+    myRole    = role || d.user.role || 'student';
+    document.getElementById('login-page').style.display = 'none';
+    document.getElementById('loading').style.display = 'flex';
+    await enterRoom(d);
+  } catch(e) {
+    btn.innerHTML = 'Darsga kirish';
+    btn.disabled = false;
+    errEl.innerHTML = "Server bilan aloqa yo'q. Qayta urinib ko'ring.";
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════
+async function init() {
+  const params = new URLSearchParams(window.location.search);
+  const tToken = params.get('t');
+  const sToken = params.get('s');
+  roomToken = tToken || sToken || null;
+  myRole    = tToken ? 'teacher' : 'student';
+
+  if (!roomToken) {
+    document.getElementById('login-page').style.display = 'flex';
+    setTimeout(() => {
+      const inp = document.getElementById('link-input');
+      if (inp) inp.focus();
+    }, 150);
+    return;
+  }
+
+  window.history.replaceState({}, '', window.location.pathname);
+  document.getElementById('loading').style.display = 'flex';
+  try {
+    const r = await fetch('/api/room?action=info', { headers: { 'X-Room-Token': roomToken } });
+    const d = await r.json();
+    if (!d.ok) { showError('', 'Kirish rad etildi', d.msg || "Token noto'g'ri"); return; }
+    await enterRoom(d);
+  } catch(e) {
+    showError('', 'Ulanish xatosi', "Server bilan ulanib bo'lmadi. Qayta urinib ko'ring.");
+  }
+}
+
+async function enterRoom(d) {
+  roomInfo   = d.room;
+  myRole     = myRole || d.user.role;
+  roomId     = d.room.id;
+  peerRoomId = d.room.peer_room_id;
+
+  // Endi ustoz ham, o'quvchi ham darsga kirishdan oldin ismini
+  // yozib tasdiqlaydi (avval ustoz uchun bu qadam o'tkazib yuborilardi).
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('name-room-badge').textContent = d.room.title || 'Dars';
+  document.getElementById('name-page').style.display = 'flex';
+  const inp = document.getElementById('name-input');
+  // Agar tokenda allaqachon ism bo'lsa (masalan, bot orqali kiritilgan
+  // ustoz ismi), uni tayyor holda ko'rsatamiz — xohlasa o'zgartiradi.
+  inp.value = (d.user.name && d.user.name !== 'Oquvchi') ? d.user.name : '';
+  setTimeout(() => { inp.focus(); inp.select(); }, 150);
+}
+
+async function confirmName() {
+  const inp = document.getElementById('name-input');
+  const err = document.getElementById('name-err');
+  const name = inp.value.trim();
+  if (name.length < 2) {
+    err.textContent = "Ism kamida 2 ta harf bo'lsin";
+    inp.focus(); return;
+  }
+  err.textContent = '';
+  myName = name;
+  document.getElementById('name-page').style.display = 'none';
+  document.getElementById('loading').style.display = 'flex';
+  document.getElementById('room-title-text').textContent = roomInfo.title;
+  if (myRole === 'teacher') {
+    document.getElementById('screen-ctrl').style.display = '';
+    document.getElementById('copy-link-btn').style.display = '';
+  }
+  await getMedia();
+}
+
+// ══════════════════════════════════════════════════════════════
+// MEDIA
+// ══════════════════════════════════════════════════════════════
+async function getMedia() {
+  // 🔥 HAR DOIM KAMERA VA MIKROFON SO'RAYMIZ (o'quvchi uchun ham)
+  try {
+    localStream = await navigator.mediaDevices.getUserMedia({
+      video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: { ideal: 'user' } },
+      audio: {
+        echoCancellation: { ideal: true },
+        noiseSuppression: { ideal: true },
+        autoGainControl: { ideal: true },
+        channelCount: { ideal: 1 }
+      }
+    });
+    camOn = true;
+    micOn = true;
+    localStream.getAudioTracks().forEach(t => { t.enabled = true; });
+  } catch(e1) {
+    console.warn('Video+audio failed:', e1.name, e1.message);
+    try {
+      // 🔥 Fallback #1: eng oddiy so'rov — hech qanday qattiq (exact) cheklovsiz,
+      // chunki ba'zi kompyuter kamera/mikrofonlari facingMode yoki AEC o'chirishni
+      // qo'llab-quvvatlamaydi va "exact" cheklov butun so'rovni yiqitadi.
+      localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      camOn = localStream.getVideoTracks().length > 0;
+      micOn = localStream.getAudioTracks().length > 0;
+      if (!camOn) showToast('Kamera ruxsat berilmagan — faqat mikrofon');
+    } catch(e1b) {
+      console.warn('Simple video+audio failed:', e1b.name, e1b.message);
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({ video: false, audio: true });
+        camOn = false;
+        micOn = true;
+        showToast('Kamera ruxsat berilmagan — faqat mikrofon');
+      } catch(e2) {
+        console.warn('Audio only failed:', e2.name);
+        localStream = new MediaStream();
+        camOn = false;
+        micOn = false;
+        showToast('Kamera va mikrofon topilmadi yoki ruxsat berilmagan');
+      }
+    }
+  }
+  updateBtnState();
+  setupSpeakingDetection('local', localStream);
+  startPeer();
+}
+
+async function requestCamAccess() {
+  try {
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: { ideal: 'user' } }
+      });
+    } catch(eInner) {
+      // Ba'zi kompyuter kameralari facingMode'ni umuman qo'llab-quvvatlamaydi
+      stream = await navigator.mediaDevices.getUserMedia({ video: true });
+    }
+    const vTrack = stream.getVideoTracks()[0];
+    if (!vTrack) return;
+
+    localStream.getVideoTracks().forEach(t => { t.stop(); localStream.removeTrack(t); });
+    localStream.addTrack(vTrack);
+
+    for (const p of Object.values(peers)) {
+      if (!p.pc) continue;
+      const pc = p.pc;
+      const sender = pc.getSenders().find(s => s.track?.kind === 'video');
+      try {
+        if (sender) { await sender.replaceTrack(vTrack); limitVideoBitrate(sender); }
+        else        { limitVideoBitrate(pc.addTrack(vTrack, localStream)); }
+      } catch(e) { console.warn('cam track replace:', e); }
+    }
+
+    camOn = true;
+    broadcastBoard({ type: 'cam_changed', peerId: myPeerId, camOn: true });
+    updateBtnState();
+    rebuildGrid();
+    showToast('Kamera yoqildi');
+  } catch(e) {
+    showToast('Kamera ruxsati berilmadi: ' + e.message);
+  }
+}
+
+async function toggleCam() {
+  if (!camOn && localStream.getVideoTracks().length === 0) {
+    await requestCamAccess();
+    return;
+  }
+  camOn = !camOn;
+  localStream.getVideoTracks().forEach(t => { t.enabled = camOn; });
+
+  const updateSenders = async () => {
+    for (const p of Object.values(peers)) {
+      if (!p.pc) continue;
+      const pc = p.pc;
+      const sender = pc.getSenders().find(s => s.track?.kind === 'video');
+      if (sender) {
+        const vTrack = localStream.getVideoTracks()[0];
+        if (vTrack) {
+          try {
+            if (sender.track !== vTrack) await sender.replaceTrack(vTrack);
+            sender.track.enabled = camOn;
+          } catch(e) { console.warn('replaceTrack error:', e); }
+        }
+      } else if (camOn) {
+        const vTrack = localStream.getVideoTracks()[0];
+        if (vTrack) {
+          try { pc.addTrack(vTrack, localStream); } catch(e) {}
+        }
+      }
+    }
+  };
+  await updateSenders();
+
+  broadcastBoard({ type: 'cam_changed', peerId: myPeerId, camOn });
+
+  updateBtnState();
+  rebuildGrid();
+  showToast(camOn ? 'Kamera yoqildi' : "Kamera o'chirildi");
+}
+
+async function requestMicAccess() {
+  try {
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: { ideal: true }, noiseSuppression: { ideal: true }, autoGainControl: { ideal: true } }
+      });
+    } catch(eInner) {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    }
+    const aTrack = stream.getAudioTracks()[0];
+    if (!aTrack) return;
+    aTrack.enabled = true;
+
+    localStream.getAudioTracks().forEach(t => { t.stop(); localStream.removeTrack(t); });
+    localStream.addTrack(aTrack);
+
+    for (const p of Object.values(peers)) {
+      if (!p.pc) continue;
+      const pc = p.pc;
+      const sender = pc.getSenders().find(s => s.track?.kind === 'audio');
+      try {
+        if (sender) { await sender.replaceTrack(aTrack); }
+        else        { pc.addTrack(aTrack, localStream); }
+      } catch(e) { console.warn('mic track add:', e); }
+    }
+
+    micOn = true;
+    broadcastBoard({ type: 'mic_changed', peerId: myPeerId, micOn: true });
+    updateBtnState();
+    rebuildGrid();
+    showToast('Mikrofon yoqildi');
+  } catch(e) {
+    showToast('Mikrofon ruxsati berilmadi: ' + e.message);
+  }
+}
+
+async function toggleMic() {
+  if (!localStream || localStream.getAudioTracks().length === 0) {
+    await requestMicAccess();
+    return;
+  }
+  micOn = !micOn;
+  localStream.getAudioTracks().forEach(t => { t.enabled = micOn; });
+  updateBtnState();
+  showToast(micOn ? 'Mikrofon yoqildi' : 'Mikrofon o\'chirildi');
+}
+
+async function toggleScreen() {
+  if (screenSharing) { stopScreen(); return; }
+  try {
+    screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+    const track = screenStream.getVideoTracks()[0];
+    Object.values(peers).forEach(p => {
+      const sender = p.pc?.getSenders().find(s => s.track?.kind === 'video');
+      if (sender) { sender.replaceTrack(track); limitVideoBitrate(sender, videoKbps(true)); }
+    });
+    track.onended = stopScreen;
+    screenSharing = true;
+    document.getElementById('btn-screen').className = 'ctrl-btn screen-on';
+    broadcastBoard({ type: 'screen_share', active: true, peer: myPeerId });
+    rebuildGrid();
+    showToast('Ekran ulashish boshlandi');
+  } catch { showToast('Ekran ulashish bekor qilindi'); }
+}
+
+function stopScreen() {
+  screenSharing = false;
+  if (screenStream) { screenStream.getTracks().forEach(t => t.stop()); screenStream = null; }
+  if (localStream) {
+    const camTrack = localStream.getVideoTracks()[0];
+    if (camTrack) {
+      Object.values(peers).forEach(p => {
+        const sender = p.pc?.getSenders().find(s => s.track?.kind === 'video');
+        if (sender) { sender.replaceTrack(camTrack); limitVideoBitrate(sender); }
+      });
+    }
+  }
+  broadcastBoard({ type: 'screen_share', active: false, peer: myPeerId });
+  rebuildGrid();
+  const sb = document.getElementById('btn-screen');
+  if (sb) sb.className = 'ctrl-btn on';
+  showToast("Ekran ulashish to'xtatildi");
+}
+
+function updateBtnState() {
+  document.getElementById('btn-cam').className = 'ctrl-btn ' + (camOn ? 'on' : 'off');
+  document.getElementById('btn-mic').className = 'ctrl-btn ' + (micOn ? 'on' : 'off');
+}
+
+// ══════════════════════════════════════════════════════════════
+// PEER (endi alohida PeerJS serveriga ehtiyoj yo'q — signalizatsiya
+// saytning o'z /api/signal orqali, "short polling" bilan ishlaydi)
+// ══════════════════════════════════════════════════════════════
+const ICE_SERVERS = [
+  { urls: 'stun:stun.l.google.com:19302' },
+  { urls: 'stun:stun1.l.google.com:19302' },
+  { urls: 'stun:stun2.l.google.com:19302' },
+  { urls: 'stun:stun3.l.google.com:19302' },
+  { urls: 'stun:stun4.l.google.com:19302' },
+];
+
+let signalSince = 0;
+let signalPollTimer = null;
+let signalFails = 0;
+const pendingCandidates = {};
+
+async function sendSignal(to, type, data) {
+  try {
+    await fetch('/api/signal?action=send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Room-Token': roomToken },
+      body: JSON.stringify({ from: myPeerId, to, type, data: JSON.stringify(data) })
+    });
+  } catch(e) {}
+}
+
+async function pollSignals() {
+  if (!myPeerId || !roomToken) return;
+  try {
+    const r = await fetch(`/api/signal?action=poll&peer_id=${encodeURIComponent(myPeerId)}&since=${signalSince}`, {
+      headers: { 'X-Room-Token': roomToken }
+    });
+    if (!r.ok) { signalFails++; return; }
+    const d = await r.json();
+    signalFails = 0;
+    if (!d.ok || !d.messages) return;
+    for (const m of d.messages) {
+      if (m.id > signalSince) signalSince = m.id;
+      let payload = null;
+      try { payload = typeof m.data === 'string' ? JSON.parse(m.data) : m.data; } catch(e) { continue; }
+      handleSignal(m.from_peer, m.type, payload);
+    }
+  } catch(e) {
+    signalFails++;
+  }
+  if (signalFails === 4) showToast("Ulanish beqaror, qayta urinilmoqda...");
+}
+
+function startSignalPolling() {
+  if (signalPollTimer) return;
+  pollSignals();
+  signalPollTimer = setInterval(pollSignals, 1200);
+}
+
+// RTCDataChannel'ni eski PeerJS DataConnection kabi ko'rinishga
+// keltiradi (.on('open'/'data'/'close'/'error'), .send(obj), .open)
+// — shu tufayli chat/doska/ishtirokchilar kodi o'zgarmasdan ishlayveradi.
+class DCAdapter {
+  constructor(channel) {
+    this.channel = channel;
+    this.open = channel.readyState === 'open';
+    this._h = { open: [], data: [], close: [], error: [] };
+    channel.onopen = () => { this.open = true; this._emit('open'); };
+    channel.onmessage = (e) => {
+      let msg = null;
+      try { msg = JSON.parse(e.data); } catch(err) { return; }
+      this._emit('data', msg);
+    };
+    channel.onclose = () => { this.open = false; this._emit('close'); };
+    channel.onerror = (e) => { this._emit('error', e); };
+    if (this.open) setTimeout(() => this._emit('open'), 0);
+  }
+  on(evt, cb) { (this._h[evt] = this._h[evt] || []).push(cb); }
+  _emit(evt, arg) { (this._h[evt] || []).forEach(cb => { try { cb(arg); } catch(e) {} }); }
+  send(obj) {
+    if (this.channel.readyState === 'open') {
+      try { this.channel.send(JSON.stringify(obj)); } catch(e) {}
+    }
+  }
+}
+
+async function loadIce() {
+  try {
+    const r = await fetch('/api/ice', { headers: { 'X-Room-Token': roomToken } });
+    const d = await r.json();
+    if (d.ok) ICE_SERVERS.push(...d.ice);
+  } catch(e) {}
+}
+
+async function startPeer() {
+  await loadIce();
+  // Peer ID hech qanday tashqi serverga bog'liq bo'lmagan holda,
+  // shu yerning o'zida generatsiya qilinadi.
+  myPeerId = (myRole === 'teacher' ? 'tr-' : 'st-') + peerRoomId + '-' + Math.random().toString(36).slice(2,8);
+  showRoom();
+  joinRoomServer();
+  startSignalPolling();
+  syncInterval = setInterval(syncParticipants, 4000);
+  startTimer();
+}
+
+// Video oqimi uchun maksimal bitreytni cheklaydi — sekin internet yoki
+// TURN orqali o'tayotgan aloqada tasvir "laguvchi" bo'lib qolmasligi uchun.
+function videoKbps(screen) {
+  // Har kimga alohida oqim ketadi, shuning uchun umumiy tezlik bo'linadi
+  const n = Math.max(1, Object.values(peers).filter(p => p.pc).length);
+  return screen ? Math.max(600, Math.min(2500, 4000 / n)) : Math.max(350, Math.min(1500, 3000 / n));
+}
+
+function limitVideoBitrate(sender, kbps = videoKbps(!!screenStream)) {
+  if (!sender) return;
+  try {
+    const params = sender.getParameters();
+    if (!params.encodings || !params.encodings.length) params.encodings = [{}];
+    params.encodings[0].maxBitrate   = Math.round(kbps * 1000);
+    params.encodings[0].maxFramerate = 30;
+    sender.setParameters(params).catch(() => {});
+  } catch(e) {}
+}
+
+function applyBitrates() {
+  Object.values(peers).forEach(p => p.pc?.getSenders()
+    .filter(x => x.track?.kind === 'video').forEach(x => limitVideoBitrate(x)));
+}
+
+// Har bir hamkasb (peer) uchun RTCPeerConnection yaratadi yoki
+// mavjudini qaytaradi. isInitiator=true bo'lsa — ma'lumot kanali
+// (data channel) shu tomondan ochiladi, aks holda kutib turadi.
+function getOrCreatePC(peerId, isInitiator) {
+  if (peers[peerId] && peers[peerId].pc) return peers[peerId].pc;
+
+  const pc = new RTCPeerConnection({
+    iceServers: ICE_SERVERS,
+    iceTransportPolicy: 'all',
+    bundlePolicy: 'max-bundle'
+  });
+
+  const theirInfo = participantsList.find(p => p.peer_id === peerId) || {};
+  const ex = peers[peerId] || {};
+  peers[peerId] = {
+    pc,
+    stream:  ex.stream || null,
+    name:    ex.name   || theirInfo.name || '...',
+    role:    ex.role   || theirInfo.role || 'student',
+    calling: false
+  };
+
+  const baseStream = localStream || new MediaStream();
+  baseStream.getTracks().forEach(t => {
+    try {
+      const sender = pc.addTrack(t, baseStream);
+      if (t.kind === 'video') limitVideoBitrate(sender);
+    } catch(e) {}
+  });
+
+  pc.onicecandidate = (e) => {
+    if (e.candidate) sendSignal(peerId, 'candidate', e.candidate);
+  };
+  pc.ontrack = (e) => {
+    if (e.streams?.[0]) handleRemoteStream(peerId, e.streams[0]);
+  };
+
+  let stuckSince = null;
+  pc.onconnectionstatechange = () => {
+    const cs = pc.connectionState;
+    console.log('[PC]', peerId, 'connectionState =', cs);
+    if (cs === 'connected') {
+      // Qaysi turdagi ICE kandidat orqali ulanganini aniqlaymiz —
+      // bu diagnostika uchun juda muhim (host = to'g'ridan-to'g'ri,
+      // srflx = STUN orqali, relay = TURN orqali).
+      pc.getStats().then(stats => {
+        stats.forEach(r => {
+          if (r.type === 'candidate-pair' && r.state === 'succeeded') {
+            const local  = stats.get(r.localCandidateId);
+            const remote = stats.get(r.remoteCandidateId);
+            console.log('[ICE]', peerId, 'ulanish turi -> local:', local?.candidateType, 'remote:', remote?.candidateType);
+            if (local?.candidateType === 'relay' || remote?.candidateType === 'relay') {
+              console.log('[ICE]', peerId, 'TURN (relay) orqali ulandi');
+            } else {
+              console.log('[ICE]', peerId, 'to\'g\'ridan-to\'g\'ri (P2P) ulandi');
+            }
+          }
+        });
+      }).catch(() => {});
+    }
+    if (cs === 'failed' || cs === 'disconnected') {
+      console.warn('[PC]', peerId, cs, '-> ICE candidates yig\'ilishi:', pc.iceGatheringState, ', ICE holati:', pc.iceConnectionState);
+      if (!stuckSince) stuckSince = Date.now();
+      setTimeout(() => {
+        if (!stuckSince || pc.connectionState === 'connected') return;
+        if (Date.now() - stuckSince < 3000) return;
+        stuckSince = null;
+        console.warn('[RETRY] reconnecting to', peerId, 'after', cs);
+        closePeer(peerId);
+        if (myPeerId < peerId) connectToPeer(peerId);
+      }, 3100);
+    } else {
+      stuckSince = null;
+    }
+  };
+  pc.oniceconnectionstatechange = () => {
+    console.log('[ICE]', peerId, 'iceConnectionState =', pc.iceConnectionState);
+  };
+  pc.onicegatheringstatechange = () => {
+    console.log('[ICE]', peerId, 'iceGatheringState =', pc.iceGatheringState);
+  };
+
+  if (isInitiator) {
+    const channel = pc.createDataChannel('data');
+    setupDataConn(new DCAdapter(channel), peerId);
+  } else {
+    pc.ondatachannel = (e) => setupDataConn(new DCAdapter(e.channel), peerId);
+  }
+
+  return pc;
+}
+
+function closePeer(peerId) {
+  const p = peers[peerId];
+  if (p?.pc) { try { p.pc.close(); } catch(e) {} }
+  delete peers[peerId];
+  delete dataConns[peerId];
+  delete pendingCandidates[peerId];
+}
+
+function flushPendingCandidates(peerId) {
+  const list = pendingCandidates[peerId];
+  if (!list || !list.length) return;
+  delete pendingCandidates[peerId];
+  const pc = peers[peerId]?.pc;
+  if (!pc) return;
+  list.forEach(c => { pc.addIceCandidate(c).catch(() => {}); });
+}
+
+async function handleSignal(fromId, type, payload) {
+  if (type === 'offer') {
+    // 🔥 O'QUVCHI: Agar localStream bo'sh bo'lsa, kamera/mikrofon so'raydi
+    if (!localStream || localStream.getTracks().length === 0) {
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: { ideal: 'user' } },
+          audio: true
+        });
+        camOn = true; micOn = true;
+      } catch(e) {
+        try {
+          localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          camOn = false; micOn = true;
+        } catch(e2) {
+          localStream = new MediaStream();
+        }
+      }
+      updateBtnState();
+      rebuildGrid();
+    }
+    const pc = getOrCreatePC(fromId, false);
+    try {
+      await pc.setRemoteDescription(new RTCSessionDescription(payload));
+      flushPendingCandidates(fromId);
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      sendSignal(fromId, 'answer', pc.localDescription);
+    } catch(e) { console.warn('offer handling error:', e); }
+    return;
+  }
+
+  if (type === 'answer') {
+    const pc = peers[fromId]?.pc;
+    if (!pc) return;
+    try {
+      await pc.setRemoteDescription(new RTCSessionDescription(payload));
+      flushPendingCandidates(fromId);
+    } catch(e) { console.warn('answer handling error:', e); }
+    return;
+  }
+
+  if (type === 'candidate') {
+    const pc = peers[fromId]?.pc;
+    if (pc && pc.remoteDescription) {
+      try { await pc.addIceCandidate(payload); } catch(e) {}
+    } else {
+      (pendingCandidates[fromId] = pendingCandidates[fromId] || []).push(payload);
+    }
+    return;
+  }
+
+  if (type === 'bye') {
+    closePeer(fromId);
+    rebuildGrid();
+    updateParticipants();
+  }
+}
+
+async function connectToPeer(peerId) {
+  if (!myPeerId || peerId === myPeerId) return;
+
+  // 🔥 O'QUVCHI: Agar localStream bo'sh bo'lsa, avtomatik kamera/mikrofon so'raydi
+  if (myRole === 'student' && (!localStream || localStream.getTracks().length === 0)) {
+    try {
+      localStream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: { ideal: 'user' } },
+        audio: true
+      });
+      camOn = true;
+      micOn = true;
+      updateBtnState();
+      rebuildGrid();
+    } catch(e) {
+      console.warn('Can\'t get video+audio in connectToPeer, trying audio only:', e);
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        camOn = false;
+        micOn = true;
+        updateBtnState();
+        rebuildGrid();
+      } catch(e2) {
+        console.warn('Can\'t get any media in connectToPeer:', e2);
+      }
+    }
+  }
+
+  const ex = peers[peerId];
+  const state = ex?.pc?.connectionState;
+  if (state === 'connected' || state === 'connecting') return;
+  if (ex?.calling) return;
+
+  const pc = getOrCreatePC(peerId, true);
+  peers[peerId].calling = true;
+
+  try {
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    await sendSignal(peerId, 'offer', pc.localDescription);
+  } catch(e) {
+    console.warn('connectToPeer:', e);
+  }
+  if (peers[peerId]) peers[peerId].calling = false;
+}
+
+function handleRemoteStream(peerId, s) {
+  if (!s) return;
+  peers[peerId] = peers[peerId] || { call: null, stream: null, name: '...', role: 'student' };
+
+  if (peers[peerId].stream === s) return;
+  peers[peerId].stream = s;
+  setupSpeakingDetection(peerId, s);
+
+  s.onaddtrack    = () => { rebuildGrid(); playVideoTile(peerId, s); };
+  s.onremovetrack = () => { rebuildGrid(); };
+
+  rebuildGrid();
+  playVideoTile(peerId, s);
+
+  s.getAudioTracks().forEach(t => { t.enabled = true; });
+
+  [300, 800, 1500].forEach(delay => {
+    setTimeout(() => {
+      if (peers[peerId]?.stream === s) {
+        rebuildGrid();
+        playVideoTile(peerId, s);
+      }
+    }, delay);
+  });
+
+  const info = participantsList.find(x => x.peer_id === peerId);
+  if (myRole === 'student' && (info?.role === 'teacher' || peerId.startsWith('tr-'))) {
+    startAudioMonitor(s);
+  }
+}
+
+function playVideoTile(peerId, stream) {
+  let tries = 0;
+  const isSelf = peerId === myPeerId;
+  const tryPlay = () => {
+    const el = document.querySelector('#tile-' + peerId.replace(/[^a-z0-9]/gi,'_') + ' video');
+    if (el) {
+      if (el.srcObject !== stream) el.srcObject = stream;
+      el.muted  = isSelf;
+      el.volume = isSelf ? 0 : 1;
+      el.play().catch(() => {
+        document.addEventListener('click', () => el.play().catch(()=>{}), { once: true });
+      });
+    } else if (tries++ < 10) {
+      setTimeout(tryPlay, 250);
+    }
+  };
+  setTimeout(tryPlay, 100);
+}
+
+// ══════════════════════════════════════════════════════════════
+// SERVER SIGNALING
+// ══════════════════════════════════════════════════════════════
+async function joinRoomServer() {
+  try {
+    const r = await fetch('/api/room?action=join', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Room-Token': roomToken },
+      body: JSON.stringify({ peer_id: myPeerId, name: myName })
+    });
+    const d = await r.json();
+    if (d.ok) handleParticipants(d.participants || []);
+  } catch {}
+}
+
+function onNewDataConnOpen(dc) {
+  if (myRole !== 'teacher') return;
+  const currentView = document.getElementById('board-area').classList.contains('active') ? 'board' : 'video';
+  try { dc.send({ type: 'view_switch', view: currentView }); } catch(e) {}
+  if (currentView === 'board' && canvasReady && canvas.width > 0) {
+    setTimeout(() => {
+      try {
+        dc.send({ type: 'snapshot', data: canvas.toDataURL('image/jpeg', 0.7) });
+      } catch(e) {}
+    }, 500);
+  }
+}
+
+let lastParticipantCount = 0;
+let heartbeatFails = 0;
+let syncTick = 0;
+
+async function syncParticipants() {
+  if (!roomToken || !myPeerId) return;
+  syncTick++;
+
+  // har 3 tick (12s) da full join — DB 15s timeout dan kichik bo'lishi shart
+  const doFullJoin = syncTick % 3 === 0 || lastParticipantCount === 0;
+
+  try {
+    if (doFullJoin) {
+      const r = await fetch('/api/room?action=join', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Room-Token': roomToken },
+        body: JSON.stringify({ peer_id: myPeerId, name: myName })
+      });
+      if (r.status === 404 || r.status === 401 || r.status === 403) {
+        if (myRole !== 'teacher') { clearInterval(syncInterval); syncInterval = null; showRoomClosed(); }
+        return;
+      }
+      const d = await r.json();
+      if (d.ok) {
+        heartbeatFails = 0;
+        lastParticipantCount = (d.participants || []).length;
+        handleParticipants(d.participants || []);
+      }
+    } else {
+      const r = await fetch('/api/room?action=heartbeat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Room-Token': roomToken },
+        body: JSON.stringify({ peer_id: myPeerId })
+      });
+      if (r.status === 404 || r.status === 401 || r.status === 403) {
+        if (myRole !== 'teacher') { clearInterval(syncInterval); syncInterval = null; showRoomClosed(); }
+        return;
+      }
+      heartbeatFails = 0;
+    }
+  } catch {
+    heartbeatFails++;
+    if (heartbeatFails >= 3) { syncTick = 0; heartbeatFails = 0; }
+  }
+}
+
+function showRoomClosed() {
+  stopAllMedia();
+  document.getElementById('room').style.display = 'none';
+  document.getElementById('err-icon').textContent  = '';
+  document.getElementById('err-title').textContent = 'Dars yakunlandi';
+  document.getElementById('err-sub').textContent   = 'Ustoz darsni tugatdi. Ushbu havola endi ishlamaydi.';
+  document.querySelector('#error-page .error-btn').style.display = 'none';
+  document.getElementById('error-page').style.display = 'flex';
+}
+
+function showKickedScreen(reason) {
+  stopAllMedia();
+  document.getElementById('room').style.display = 'none';
+  document.getElementById('err-icon').textContent  = '';
+  document.getElementById('err-title').textContent = 'Darsdan chiqarildingiz';
+  document.getElementById('err-sub').textContent   = reason || 'Ustoz sizi darsdan chiqardi.';
+  document.querySelector('#error-page .error-btn').style.display = 'none';
+  document.getElementById('error-page').style.display = 'flex';
+}
+
+function stopAllMedia() {
+  if (isRecording && mediaRecorder) {
+    try { mediaRecorder.stop(); } catch(e) {}
+    isRecording = false;
+  }
+  if (audioCheckInterval) { clearInterval(audioCheckInterval); audioCheckInterval = null; }
+  if (audioCtx) { try { audioCtx.close(); } catch(e) {} audioCtx = null; }
+  if (localStream)  { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+  if (screenStream) { screenStream.getTracks().forEach(t => t.stop()); screenStream = null; }
+  Object.values(peers).forEach(p => { try { p.pc?.close(); } catch(e) {} });
+  peers = {};
+  dataConns = {};
+  if (signalPollTimer) { clearInterval(signalPollTimer); signalPollTimer = null; }
+  if (syncInterval)  { clearInterval(syncInterval);  syncInterval  = null; }
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+}
+
+function handleParticipants(list) {
+  participantsList = list;
+
+  list.forEach(p => {
+    if (p.peer_id === myPeerId) return;
+
+    if (peers[p.peer_id]) {
+      peers[p.peer_id].name = p.name || peers[p.peer_id].name;
+      peers[p.peer_id].role = p.role || peers[p.peer_id].role;
+    }
+
+    const ex  = peers[p.peer_id];
+    const pc  = ex?.pc;
+    const state = pc?.connectionState || pc?.iceConnectionState || 'none';
+    const isConnected  = state === 'connected' || state === 'completed';
+    const isConnecting = state === 'connecting' || state === 'new';
+    const isFailed     = state === 'failed' || state === 'closed' || state === 'disconnected';
+
+    // Ulanish jarayonida — hech narsa qilma
+    if (ex?.calling || isConnecting) return;
+
+    const needsConnect = !ex || !ex.pc || isFailed || (!isConnected && !ex.pc);
+
+    const iShouldInitiate = myPeerId < p.peer_id;
+
+    if (needsConnect && iShouldInitiate) {
+      connectToPeer(p.peer_id);
+    } else if (needsConnect && !iShouldInitiate) {
+      // Kichik peer kutadi, lekin 8 soniyadan keyin o'zi boshlaydi
+      if (!ex || !ex._waitingSince) {
+        peers[p.peer_id] = peers[p.peer_id] || { pc: null, stream: null, name: p.name, role: p.role };
+        peers[p.peer_id]._waitingSince = Date.now();
+      } else if (Date.now() - ex._waitingSince > 8000) {
+        peers[p.peer_id]._waitingSince = Date.now(); // reset — qayta 8s kutadi
+        connectToPeer(p.peer_id);
+      }
+    }
+  });
+
+  // Ro'yxatda yo'q peerlarni o'chirish
+  Object.keys(peers).forEach(pid => {
+    if (!list.find(p => p.peer_id === pid)) {
+      try { peers[pid]?.pc?.close(); } catch(e) {}
+      delete peers[pid];
+    }
+  });
+
+  applyBitrates();
+  updateParticipants();
+  rebuildGrid();
+}
+
+let spotlightId = null;
+let manualPinUntil = 0; // shu vaqtgacha avtomatik "kim gapiryapti" almashtirmaydi
+
+// ── Faol so'zlovchini aniqlash (mikrofon ovoz balandligi bo'yicha) ──
+let sharedAudioCtx = null;
+let localAnalyser = null;
+const remoteAnalysers = {}; // peerId -> AnalyserNode
+let speakingLoopStarted = false;
+
+function getAudioCtx() {
+  if (!sharedAudioCtx) {
+    try { sharedAudioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+    catch(e) { return null; }
+  }
+  if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume().catch(() => {});
+  return sharedAudioCtx;
+}
+
+function attachAnalyser(stream) {
+  if (!stream || !stream.getAudioTracks().length) return null;
+  const ctx = getAudioCtx();
+  if (!ctx) return null;
+  try {
+    const src = ctx.createMediaStreamSource(stream);
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 512;
+    analyser.smoothingTimeConstant = 0.6;
+    src.connect(analyser);
+    return analyser;
+  } catch(e) { return null; }
+}
+
+function setupSpeakingDetection(peerId, stream) {
+  const analyser = attachAnalyser(stream);
+  if (!analyser) return;
+  if (peerId === 'local') localAnalyser = analyser;
+  else remoteAnalysers[peerId] = analyser;
+  startSpeakingLoop();
+}
+
+function startSpeakingLoop() {
+  if (speakingLoopStarted) return;
+  speakingLoopStarted = true;
+  const buf = new Uint8Array(256);
+  const SPEAK_THRESHOLD = 0.045;
+
+  function levelOf(analyser) {
+    if (!analyser) return 0;
+    analyser.getByteTimeDomainData(buf);
+    let sum = 0;
+    for (let i = 0; i < buf.length; i++) {
+      const v = (buf[i] - 128) / 128;
+      sum += v * v;
+    }
+    return Math.sqrt(sum / buf.length);
+  }
+
+  setInterval(() => {
+    const levels = {};
+    if (myPeerId) levels[myPeerId] = micOn ? levelOf(localAnalyser) : 0;
+    Object.keys(remoteAnalysers).forEach(pid => {
+      const off = peers[pid] && peers[pid].micOn === false;
+      levels[pid] = off ? 0 : levelOf(remoteAnalysers[pid]);
+    });
+
+    let loudestId = null, loudestVal = SPEAK_THRESHOLD;
+    Object.entries(levels).forEach(([pid, v]) => {
+      if (v > loudestVal) { loudestVal = v; loudestId = pid; }
+    });
+
+    document.querySelectorAll('[data-pid]').forEach(el => {
+      const pid = el.dataset.pid;
+      el.classList.toggle('speaking', !!pid && (levels[pid] || 0) > SPEAK_THRESHOLD);
+    });
+
+    if (loudestId && Date.now() > manualPinUntil && loudestId !== spotlightId) {
+      spotlightId = loudestId;
+      rebuildGrid();
+    }
+  }, 600);
+}
+
+function scrollStrip(dir) {
+  const el = document.getElementById('participant-strip');
+  if (el) el.scrollBy({ left: dir * 170, behavior: 'smooth' });
+}
+
+function setSpotlight(pid) {
+  spotlightId = pid;
+  manualPinUntil = Date.now() + 10000;
+  rebuildGrid();
+}
+
+function rebuildGrid() {
+  const strip = document.getElementById('participant-strip');
+  const stage = document.getElementById('main-stage');
+  if (!strip || !stage) return;
+
+  const wanted = [
+    { pid: myPeerId, name: myName, role: myRole, stream: localStream, isSelf: true, hasCam: camOn, hasMic: micOn, isScreen: screenSharing }
+  ];
+  Object.entries(peers).forEach(([pid, p]) => {
+    const info = participantsList.find(x => x.peer_id === pid) || {};
+    wanted.push({ pid, name: info.name||p.name||'Ishtirokchi', role: info.role||p.role||'student', stream: p.stream, isSelf: false, hasCam: !!p.stream, hasMic: p.micOn !== false, isScreen: screenSharingPeers.has(pid) });
+  });
+
+  // Spotlightda ko'rsatiladigan ishtirokchini tanlash:
+  // avval joriy tanlov hali xonada bormi tekshiramiz, aks holda ustozni,
+  // aks holda birinchi boshqa ishtirokchini, aks holda o'zimizni tanlaymiz.
+  if (!spotlightId || !wanted.some(w => w.pid === spotlightId)) {
+    const teacher = wanted.find(w => w.role === 'teacher' && !w.isSelf);
+    const otherAny = wanted.find(w => !w.isSelf);
+    spotlightId = teacher ? teacher.pid : (otherAny ? otherAny.pid : wanted[0].pid);
+  }
+
+  // ── Yuqoridagi ishtirokchilar tasmasi (kichik tilelar) ──
+  const wantedStripIds = new Set(wanted.map(w => 'stile-' + w.pid.replace(/[^a-z0-9]/gi,'_')));
+  Array.from(strip.children).forEach(el => { if (!wantedStripIds.has(el.id)) el.remove(); });
+
+  wanted.forEach(w => {
+    const tileId = 'stile-' + w.pid.replace(/[^a-z0-9]/gi,'_');
+    let tile = document.getElementById(tileId);
+    if (!tile) {
+      tile = makeTile(w.pid, w.name, w.role, w.stream, w.isSelf, w.hasCam, w.hasMic, w.isScreen);
+      tile.id = tileId;
+      tile.classList.add('stile');
+      tile.onclick = () => setSpotlight(w.pid);
+      strip.appendChild(tile);
+    } else {
+      patchTile(tile, w);
+    }
+    tile.classList.toggle('spotlighted', w.pid === spotlightId);
+  });
+
+  // ── Pastdagi katta sahna (spotlight qilingan ishtirokchi) ──
+  const stageW = wanted.find(w => w.pid === spotlightId) || wanted[0];
+  const stageTileId = 'stage-' + stageW.pid.replace(/[^a-z0-9]/gi,'_');
+  let stageTile = document.getElementById(stageTileId);
+  if (!stageTile) {
+    stage.innerHTML = '';
+    stageTile = makeTile(stageW.pid, stageW.name, stageW.role, stageW.stream, stageW.isSelf, stageW.hasCam, stageW.hasMic, stageW.isScreen);
+    stageTile.id = stageTileId;
+    stage.appendChild(stageTile);
+  } else {
+    patchTile(stageTile, stageW);
+  }
+}
+
+function patchTile(tile, w) {
+  const video = tile.querySelector('video');
+  if (video) {
+    const needsReattach =
+      w.stream && (
+        video.srcObject !== w.stream ||
+        !video.srcObject ||
+        video.readyState === 0
+      );
+    if (needsReattach) {
+      video.srcObject = w.stream;
+      video.muted     = !!w.isSelf;
+      video.volume    = w.isSelf ? 0 : 1;
+      video.play().catch(() => {});
+    } else if (w.stream && video.srcObject === w.stream) {
+      const vTrack = w.stream.getVideoTracks()[0];
+      if (vTrack && vTrack.enabled && vTrack.readyState === 'live' && video.paused) {
+        video.play().catch(() => {});
+      }
+    }
+    if (w.stream && !w.isSelf) {
+      w.stream.getAudioTracks().forEach(t => { t.enabled = true; });
+      if (video.muted) video.muted = false;
+      if (video.volume !== 1) video.volume = 1;
+    }
+  }
+  const hasVideo = w.stream && w.stream.getVideoTracks().some(t => t.enabled && t.readyState === 'live');
+  tile.classList.toggle('no-cam', !hasVideo);
+  tile.classList.toggle('screen-tile', !!w.isScreen);
+  const nameSpan = tile.querySelector('.tile-name');
+  if (nameSpan) nameSpan.textContent = w.isSelf ? 'Siz' : (w.name || '...');
+}
+
+function makeTile(pid, name, role, stream, isSelf, hasCam, hasMic, isScreen) {
+  const tile = document.createElement('div');
+  const hasVideo = hasCam && stream && stream.getVideoTracks().some(t => t.enabled);
+  let cls = 'vtile';
+  if (!hasVideo) cls += ' no-cam';
+  if (isSelf)  cls += ' self-tile';
+  if (role === 'teacher') cls += ' teacher-tile';
+  if (isScreen) cls += ' screen-tile';
+  tile.className = cls;
+  tile.id = 'tile-' + pid.replace(/[^a-z0-9]/gi, '_');
+  tile.dataset.pid = pid;
+
+  const video = document.createElement('video');
+  video.autoplay    = true;
+  video.playsInline = true;
+  video.muted       = !!isSelf;
+  video.setAttribute('playsinline','');
+  video.setAttribute('webkit-playsinline','');
+  video.volume      = isSelf ? 0 : 1;
+  if (stream) {
+    video.srcObject = stream;
+    video.play().catch(() => {
+      document.addEventListener('click', () => video.play().catch(()=>{}), { once: true });
+    });
+  }
+  video.addEventListener('loadedmetadata', () => {
+    video.play().catch(() => {});
+  });
+  tile.appendChild(video);
+
+  const av = document.createElement('div');
+  av.className = 'vtile-av';
+  av.style.background = role === 'teacher' ? 'linear-gradient(135deg,#4f46e5,#7c3aed)' : 'linear-gradient(135deg,#0ea5e9,#0284c7)';
+  av.textContent = (name||'U').charAt(0).toUpperCase();
+  tile.appendChild(av);
+
+  const label = document.createElement('div');
+  label.className = 'vtile-label';
+  if (!hasMic) {
+    const muteSpan = document.createElement('span');
+    muteSpan.style.cssText = 'color:#f87171;font-size:10px;font-weight:700;margin-right:3px';
+    muteSpan.textContent = 'M';
+    label.appendChild(muteSpan);
+  }
+  const nameSpan = document.createElement('span');
+  nameSpan.className = 'tile-name';
+  nameSpan.textContent = isSelf ? 'Siz' : name;
+  label.appendChild(nameSpan);
+  tile.appendChild(label);
+  return tile;
+}
+
+// ══════════════════════════════════════════════════════════════
+// CONTROLS / LEAVE / CHAT / PARTICIPANTS
+// ══════════════════════════════════════════════════════════════
+async function leaveRoom() {
+  const pid = myPeerId;
+  const token = roomToken;
+  stopAllMedia();
+  if (token && pid) {
+    const end = myRole === 'teacher' ? '&end=1' : '';
+    navigator.sendBeacon('/api/room?action=leave' + end + '&room_token=' + encodeURIComponent(token), new Blob([JSON.stringify({peer_id:pid})],{type:'application/json'}));
+  }
+  showError('', myRole==='teacher'?'Dars yakunlandi':'Darsdan chiqdingiz', myRole==='teacher'?"Dars muvaffaqiyatli o'tkazildi.":"Qaytish uchun havoladan foydalaning.");
+}
+
+function sendChat() {
+  const inp = document.getElementById('chat-inp');
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = ''; inp.style.height = 'auto';
+  const msg = { type: 'chat', text, sender: myName, time: Date.now() };
+  broadcastBoard(msg);
+  chatMessages.push({ text, sender: myName, time: Date.now(), mine: true });
+  renderChat();
+}
+
+function renderChat() {
+  const box = document.getElementById('chat-msgs');
+  if (!chatMessages.length) { box.innerHTML = '<div class="chat-empty">Hali xabar yo\'q</div>'; return; }
+  box.innerHTML = '';
+  chatMessages.forEach(m => {
+    const wrap = document.createElement('div');
+    wrap.className = 'msg-wrap ' + (m.mine ? 'mine' : 'theirs');
+    if (!m.mine) wrap.innerHTML = `<div class="msg-sender">${esc(m.sender)}</div>`;
+    const time = new Date(m.time).toLocaleTimeString('uz',{hour:'2-digit',minute:'2-digit'});
+    wrap.innerHTML += `<div class="msg ${m.mine?'mine':'theirs'}">${esc(m.text)}<div class="msg-time">${time}</div></div>`;
+    box.appendChild(wrap);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+
+function updateParticipants() {
+  const list = document.getElementById('part-list');
+  const all = [
+    { peer_id:myPeerId, name:myName, role:myRole, self:true },
+    ...participantsList.filter(p => p.peer_id !== myPeerId)
+  ];
+  list.innerHTML = '';
+  all.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'part-item';
+    const bg = p.role==='teacher'
+      ? 'linear-gradient(135deg,#4f46e5,#7c3aed)'
+      : 'linear-gradient(135deg,#0ea5e9,#0284c7)';
+    const isTeacher = p.role === 'teacher';
+    const canManage = myRole === 'teacher' && !p.self && !isTeacher;
+
+    div.innerHTML = `
+      <div class="part-av" style="background:${bg}">${(p.name||'U').charAt(0).toUpperCase()}</div>
+      <div class="part-info">
+        <div class="part-name">${esc(p.name||'Foydalanuvchi')}${p.self?' <span class="part-self">(Siz)</span>':''}</div>
+        <div class="part-role-txt">${isTeacher ? 'Ustoz' : "O'quvchi"}</div>
+      </div>
+      ${isTeacher ? '<div class="part-badge">USTOZ</div>' : ''}
+      ${canManage ? `<div class="part-actions">
+        <button class="part-action-btn part-action-promote">Ustoz</button>
+        <button class="part-action-btn part-action-kick">Chiqar</button>
+      </div>` : ''}
+    `;
+    if (canManage) {
+      div.querySelector('.part-action-promote').onclick = () => promoteToTeacher(p.peer_id, p.name);
+      div.querySelector('.part-action-kick').onclick = () => confirmKick(p.peer_id, p.name);
+    }
+    list.appendChild(div);
+  });
+  document.getElementById('room-sub').textContent = `${all.length} ishtirokchi`;
+}
+
+function confirmKick(peerId, name) {
+  const existing = document.getElementById('kick-confirm-dialog');
+  if (existing) existing.remove();
+  const dlg = document.createElement('div');
+  dlg.className = 'kick-confirm';
+  dlg.id = 'kick-confirm-dialog';
+  dlg.innerHTML = `
+    <div class="kick-confirm-box">
+      <h3>O'quvchini chiqarish</h3>
+      <p><strong>${esc(name)}</strong> ni darsdan chiqarmoqchimisiz?</p>
+      <div class="kick-confirm-actions">
+        <button class="kick-confirm-no" onclick="document.getElementById('kick-confirm-dialog').remove()">Bekor</button>
+        <button class="kick-confirm-yes">Ha, chiqar</button>
+      </div>
+    </div>
+  `;
+  dlg.querySelector('.kick-confirm-yes').onclick = () => kickParticipant(peerId, name);
+  document.body.appendChild(dlg);
+}
+
+function kickParticipant(peerId, name) {
+  const dlg = document.getElementById('kick-confirm-dialog');
+  if (dlg) dlg.remove();
+  const dc = dataConns[peerId];
+  if (dc && dc.open) {
+    dc.send({ type: 'kick', reason: 'Ustoz tomonidan chiqarildi' });
+  }
+  if (peers[peerId]) {
+    try { peers[peerId].pc?.close(); } catch(e) {}
+    delete peers[peerId];
+  }
+  participantsList = participantsList.filter(p => p.peer_id !== peerId);
+  rebuildGrid();
+  updateParticipants();
+  showToast(`${name} darsdan chiqarildi`);
+}
+
+function promoteToTeacher(peerId, name) {
+  const dc = dataConns[peerId];
+  if (dc && dc.open) {
+    dc.send({ type: 'promote', role: 'teacher' });
+  }
+  const p = participantsList.find(x => x.peer_id === peerId);
+  if (p) p.role = 'teacher';
+  updateParticipants();
+  showToast(`${name} ga ustoz huquqi berildi`);
+}
+
+// ══════════════════════════════════════════════════════════════
+// UI HELPERS
+// ══════════════════════════════════════════════════════════════
+function showRoom() {
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('room').style.display = 'flex';
+  document.getElementById('live-chip').style.display = '';
+  document.getElementById('room-timer').style.display = '';
+
+  if (myRole === 'teacher') {
+    document.getElementById('view-tabs-wrap').style.display = '';
+    document.getElementById('student-view-label').style.display = 'none';
+    document.getElementById('screen-ctrl').style.display = '';
+    document.getElementById('copy-link-btn').style.display = '';
+    document.getElementById('ctrl-end-teacher').style.display = '';
+    document.getElementById('ctrl-end-student').style.display = 'none';
+    document.getElementById('ctrl-cam-col').style.display = '';
+    document.getElementById('ctrl-mic-col').style.display = '';
+    document.getElementById('ctrl-rec-col').style.display = '';
+    document.getElementById('board-area').classList.add('teacher-board');
+  } else {
+    document.getElementById('view-tabs-wrap').style.display = 'none';
+    document.getElementById('student-view-label').style.display = '';
+    document.getElementById('screen-ctrl').style.display = 'none';
+    document.getElementById('copy-link-btn').style.display = 'none';
+    document.getElementById('ctrl-end-teacher').style.display = 'none';
+    document.getElementById('ctrl-end-student').style.display = '';
+    document.getElementById('ctrl-cam-col').style.display = '';
+    document.getElementById('ctrl-mic-col').style.display = '';
+    document.getElementById('board-area').classList.add('student-board');
+    // O'quvchida "Ishtirokchilar" bo'limi kerak emas (u yerda faqat
+    // ustozga tegishli boshqaruv tugmalari bor) — darhol Chat ko'rsatamiz.
+    document.getElementById('tab-btn-participants').style.display = 'none';
+    switchTab('chat');
+  }
+
+  setTimeout(initCanvas, 100);
+}
+
+function showError(icon, title, sub) {
+  ['loading','waiting','room'].forEach(id => document.getElementById(id).style.display = 'none');
+  document.getElementById('err-icon').textContent  = icon;
+  document.getElementById('err-title').textContent = title;
+  document.getElementById('err-sub').textContent   = sub;
+  document.getElementById('error-page').style.display = 'flex';
+}
+
+let _toastTimer;
+function showToast(msg, dur = 3500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => t.classList.remove('show'), dur);
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.stab').forEach((el,i) => el.classList.toggle('active',['participants','chat'][i]===name));
+  document.querySelectorAll('.stab-panel').forEach(el => el.classList.toggle('active', el.id==='tab-'+name));
+  if (name === 'chat') {
+    unreadChatCount = 0;
+    const badge = document.getElementById('chat-badge');
+    if (badge) { badge.classList.remove('show'); badge.textContent = '0'; }
+  }
+}
+
+function toggleChatPanel() {
+  const sb = document.getElementById('room-sidebar');
+  if (!sb) return;
+  const opening = !sb.classList.contains('open');
+  sb.classList.toggle('open');
+  if (opening) switchTab('chat');
+}
+
+function startTimer() {
+  startTime = Date.now();
+  timerInterval = setInterval(() => {
+    const s = Math.floor((Date.now()-startTime)/1000);
+    const m = String(Math.floor(s/60)).padStart(2,'0');
+    const sc = String(s%60).padStart(2,'0');
+    document.getElementById('room-timer').textContent = `${m}:${sc}`;
+  }, 1000);
+}
+
+async function copyStudentLink() {
+  showToast('Dars havolasini Telegram botdan oling');
+}
+
+function esc(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ══════════════════════════════════════════════════════════════
+// BOARD SYNC
+// ══════════════════════════════════════════════════════════════
+let dataConns = {};
+let boardSyncBuf = [];
+let syncTimer = null;
+let boardDrawing = false;
+
+function listenDataConns() {
+  // Endi kerak emas: ma'lumot kanali RTCPeerConnection bilan birga
+  // getOrCreatePC() ichida avtomatik ochiladi. Funksiya faqat eski
+  // chaqiruvlar buzilmasligi uchun bo'sh saqlab qo'yildi.
+}
+
+function openDataConn(peerId) {
+  // Endi kerak emas — sabab yuqorida. Bo'sh qoldirilgan.
+}
+
+function setupDataConn(dc, peerId) {
+  dataConns[peerId] = dc;
+  dc.on('open', () => {
+    sendBoardSnapshot(dc);
+    onNewDataConnOpen(dc);
+  });
+  dc.on('data', msg => {
+    if (!msg || !msg.type) return;
+    if (msg.type === 'stroke') applyRemoteStroke(msg);
+    if (msg.type === 'chat') {
+      chatMessages.push({ text: msg.text, sender: msg.sender, time: msg.time || Date.now(), mine: false });
+      renderChat();
+      const sb = document.getElementById('room-sidebar');
+      if (sb && !sb.classList.contains('open')) {
+        unreadChatCount++;
+        const badge = document.getElementById('chat-badge');
+        if (badge) { badge.textContent = unreadChatCount > 9 ? '9+' : String(unreadChatCount); badge.classList.add('show'); }
+      }
+    }
+    if (msg.type === 'snapshot') applySnapshot(msg.data);
+    if (msg.type === 'screen_share') {
+      if (msg.active) { screenSharingPeers.add(msg.peer); spotlightId = msg.peer; }
+      else screenSharingPeers.delete(msg.peer);
+      rebuildGrid();
+    }
+    if (msg.type === 'clear') {
+      ctx.fillStyle = boardBg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    if (msg.type === 'text') applyRemoteText(msg);
+    if (msg.type === 'board_bg') {
+      boardBg = msg.color;
+      document.getElementById('board-area').style.background = msg.color;
+      if (canvasReady) {
+        const tmp = document.createElement('canvas');
+        tmp.width = canvas.width; tmp.height = canvas.height;
+        tmp.getContext('2d').drawImage(canvas, 0, 0);
+        ctx.fillStyle = msg.color;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(tmp, 0, 0);
+      }
+    }
+    if (msg.type === 'view_switch') {
+      switchView(msg.view);
+      if (msg.view === 'board') {
+        setTimeout(() => {
+          canvasReady = false;
+          resizeCanvas();
+        }, 150);
+      }
+    }
+    if (msg.type === 'mic_changed') {
+      const pid = msg.peerId;
+      if (pid && peers[pid]) {
+        peers[pid].micOn = !!msg.micOn;
+        rebuildGrid();
+      }
+    }
+    if (msg.type === 'cam_changed') {
+      const pid = msg.peerId;
+      if (pid && peers[pid]) {
+        const refresh = () => {
+          if (peers[pid]?.stream) {
+            playVideoTile(pid, peers[pid].stream);
+            rebuildGrid();
+          }
+        };
+        refresh();
+        setTimeout(refresh, 300);
+        setTimeout(refresh, 900);
+      }
+    }
+    if (msg.type === 'kick') {
+      const bar = document.getElementById('student-audio-bar');
+      if (bar) bar.classList.remove('show');
+      showKickedScreen(msg.reason || 'Ustoz tomonidan chiqarildi');
+    }
+    if (msg.type === 'promote') {
+      myRole = 'teacher';
+      showToast('Sizga ustoz huquqi berildi!');
+      document.getElementById('view-tabs-wrap').style.display = '';
+      document.getElementById('student-view-label').style.display = 'none';
+      document.getElementById('screen-ctrl').style.display = '';
+      document.getElementById('ctrl-end-teacher').style.display = '';
+      document.getElementById('ctrl-end-student').style.display = 'none';
+      document.getElementById('board-area').classList.remove('student-board');
+      document.getElementById('board-area').classList.add('teacher-board');
+      updateParticipants();
+    }
+  });
+  dc.on('close', () => { delete dataConns[peerId]; });
+  dc.on('error', () => { delete dataConns[peerId]; });
+}
+
+function broadcastBoard(msg) {
+  Object.values(dataConns).forEach(dc => {
+    if (dc && dc.open) { try { dc.send(msg); } catch(e) {} }
+  });
+}
+
+function sendBoardSnapshot(dc) {
+  if (canvas.width < 10) return;
+  try { dc.send({ type: 'snapshot', data: canvas.toDataURL('image/jpeg', 0.7) }); }
+  catch(e) {}
+}
+
+function applySnapshot(dataUrl) {
+  const img = new Image();
+  img.onload = () => {
+    if (canvas.width < 10 || !canvasReady) {
+      setTimeout(() => applySnapshot(dataUrl), 200); return;
+    }
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  };
+  img.src = dataUrl;
+}
+
+function queueStroke(data) {
+  boardSyncBuf.push(data);
+  if (!syncTimer) {
+    syncTimer = setTimeout(() => {
+      if (boardSyncBuf.length)
+        broadcastBoard({ type: 'stroke', points: boardSyncBuf.splice(0) });
+      syncTimer = null;
+    }, 40);
+  }
+}
+
+function applyRemoteStroke(msg) {
+  if (!msg.points) return;
+  msg.points.forEach(p => {
+    ctx.strokeStyle = p.color || '#1a1a1a';
+    ctx.lineWidth   = p.size  || 3;
+    ctx.lineCap     = 'round';
+    ctx.lineJoin    = 'round';
+    if (p.op === 'begin') {
+      ctx.beginPath(); ctx.moveTo(p.x, p.y);
+    } else if (p.op === 'move') {
+      if (p.eraser) {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.lineTo(p.x, p.y); ctx.stroke();
+        ctx.globalCompositeOperation = 'source-over';
+      } else {
+        ctx.lineTo(p.x, p.y); ctx.stroke();
+      }
+    } else if (p.op === 'shape') {
+      const img = new Image();
+      img.onload = () => {
+        if (canvas.width < 10) return;
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      };
+      img.src = p.patch;
+    }
+  });
+}
+
+function applyRemoteText(msg) {
+  ctx.fillStyle = msg.color || '#1a1a1a';
+  ctx.font = (msg.fontSize || 16) + 'px -apple-system, sans-serif';
+  const lines = (msg.text || '').split('\n');
+  const lh = (msg.fontSize || 16) * 1.3;
+  lines.forEach((line, i) => ctx.fillText(line, msg.x, msg.y + lh * (i + 1)));
+}
+
+// ══════════════════════════════════════════════════════════════
+// RECORDING
+// ══════════════════════════════════════════════════════════════
+async function toggleRecording() {
+  if (isRecording) {
+    stopRecording();
+  } else {
+    await startRecording();
+  }
+}
+
+async function startRecording() {
+  try {
+    let displayStream;
+    try {
+      displayStream = await navigator.mediaDevices.getDisplayMedia({
+        video: {
+          displaySurface: 'browser',
+          width:  { ideal: 1920 },
+          height: { ideal: 1080 },
+          frameRate: { ideal: 30 }
+        },
+        audio: {
+          echoCancellation: { ideal: true },
+          noiseSuppression: { ideal: true }
+        },
+        preferCurrentTab: true,
+        selfBrowserSurface: 'include'
+      });
+    } catch(e) {
+      showToast('Ekran ruxsati berilmadi: ' + e.message);
+      return;
+    }
+
+    const audioCtxRec = new (window.AudioContext || window.webkitAudioContext)();
+    const dest = audioCtxRec.createMediaStreamDestination();
+
+    if (localStream) {
+      localStream.getAudioTracks().forEach(t => {
+        try {
+          const src = audioCtxRec.createMediaStreamSource(new MediaStream([t]));
+          src.connect(dest);
+        } catch(e) {}
+      });
+    }
+
+    Object.values(peers).forEach(p => {
+      if (p.stream) {
+        p.stream.getAudioTracks().forEach(t => {
+          try {
+            const src = audioCtxRec.createMediaStreamSource(new MediaStream([t.clone()]));
+            src.connect(dest);
+          } catch(e) {}
+        });
+      }
+    });
+
+    displayStream.getAudioTracks().forEach(t => {
+      try {
+        const src = audioCtxRec.createMediaStreamSource(new MediaStream([t]));
+        src.connect(dest);
+      } catch(e) {}
+    });
+
+    const combinedStream = new MediaStream([
+      ...displayStream.getVideoTracks(),
+      ...dest.stream.getAudioTracks()
+    ]);
+
+    recordingStream = combinedStream;
+    recordingStream._audioCtx = audioCtxRec;
+
+    displayStream.getVideoTracks()[0].onended = () => {
+      if (isRecording) stopRecording();
+    };
+
+    const mimeTypes = [
+      'video/webm;codecs=h264,opus',
+      'video/webm;codecs=vp9,opus',
+      'video/webm;codecs=vp8,opus',
+      'video/webm',
+    ];
+    const mimeType = mimeTypes.find(m => MediaRecorder.isTypeSupported(m)) || 'video/webm';
+
+    recordedChunks = [];
+    mediaRecorder = new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 3000000 });
+    mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+    mediaRecorder.onstop = () => {
+      audioCtxRec.close();
+      displayStream.getTracks().forEach(t => t.stop());
+      saveRecording();
+    };
+    mediaRecorder.start(1000);
+
+    isRecording = true;
+    document.getElementById('btn-rec').className = 'ctrl-btn rec-active';
+    document.getElementById('rec-lbl').textContent = "To'xtat";
+    document.getElementById('rec-dot').style.background = '#fff';
+    showToast('Yozib olish boshlandi — bu tabni tanlang!');
+  } catch(e) {
+    console.error('Recording error:', e);
+    showToast('Xato: ' + e.message);
+  }
+}
+
+function stopRecording() {
+  if (!mediaRecorder) return;
+  mediaRecorder.stop();
+  if (recordingStream?._stopDraw) recordingStream._stopDraw();
+  isRecording = false;
+  document.getElementById('btn-rec').className = 'ctrl-btn rec';
+  document.getElementById('rec-lbl').textContent = 'Yozish';
+  showToast("Yozib olish to'xtatildi, saqlanmoqda...");
+}
+
+function saveRecording() {
+  if (!recordedChunks.length) return;
+  const blob = new Blob(recordedChunks, { type: recordedChunks[0].type || 'video/webm' });
+  const ext  = blob.type.includes('mp4') ? 'mp4' : 'webm';
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  const date = new Date().toISOString().slice(0,19).replace(/:/g,'-');
+  a.href     = url;
+  a.download = `dars-${date}.${ext}`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  recordedChunks = [];
+  showToast('Yozuv saqlandi!');
+}
+
+// ══════════════════════════════════════════════════════════════
+// AUDIO MONITORING
+// ══════════════════════════════════════════════════════════════
+let audioCtx = null, analyser = null, audioCheckInterval = null;
+
+function startAudioMonitor(stream) {
+  if (myRole !== 'student') return;
+  try {
+    audioCtx  = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') {
+      const resumeOnce = () => { audioCtx.resume().catch(()=>{}); };
+      document.addEventListener('click', resumeOnce, { once: true });
+      document.addEventListener('touchstart', resumeOnce, { once: true });
+    }
+    analyser  = audioCtx.createAnalyser();
+    analyser.fftSize = 256;
+    const src = audioCtx.createMediaStreamSource(stream);
+    src.connect(analyser);
+    const data = new Uint8Array(analyser.frequencyBinCount);
+    const bar  = document.getElementById('student-audio-bar');
+    audioCheckInterval = setInterval(() => {
+      analyser.getByteFrequencyData(data);
+      const avg = data.reduce((a,b) => a+b, 0) / data.length;
+      if (avg > 5) { bar.classList.add('show'); }
+      else         { bar.classList.remove('show'); }
+    }, 200);
+  } catch(e) { console.warn('Audio monitor error:', e); }
+}
+
+document.addEventListener('click', function retryAllMedia() {
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(()=>{});
+  document.querySelectorAll('video').forEach(v => { if (v.paused && v.srcObject) v.play().catch(()=>{}); });
+}, { once: false });
+
+window.addEventListener('beforeunload', () => {
+  if (roomToken && myPeerId)
+    navigator.sendBeacon('/api/room?action=leave&room_token=' + encodeURIComponent(roomToken), new Blob([JSON.stringify({peer_id:myPeerId})],{type:'application/json'}));
+});
+
+init();
+</script>
+<style>
+.la{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;padding:16px;background:rgba(26,32,53,.4)}
+.la[hidden],.la [hidden]{display:none}
+.la-card{width:min(420px,100%);max-height:100%;overflow:auto;display:grid;gap:16px;padding:24px;border-radius:16px;background:var(--card);box-shadow:0 16px 48px rgba(26,32,53,.18)}
+.la-card h2{font-size:20px}
+.la-card label{display:grid;gap:8px;font-size:13px;color:var(--text2)}
+.la-card input,.la-card select{height:44px;padding:0 12px;border:1px solid var(--border2);border-radius:8px;font:inherit;font-size:16px;color:var(--text);background:var(--card)}
+.la-btn{height:44px;padding:0 16px;border:0;border-radius:8px;background:var(--accent3);color:#fff;font:600 14px inherit;cursor:pointer}
+.la-btn.ghost{background:var(--bg2);color:var(--text)}
+.la-btn:disabled{opacity:.5}
+.la-row{display:flex;gap:8px}.la-row input{flex:1;min-width:0}
+.la-err{min-height:16px;font-size:13px;color:#b91c1c}
+/* Katta oyna: tasvir kesilmaydi va juda katta bo'lmaydi */
+#main-stage .vtile{width:100%;height:100%;max-width:960px;margin:0 auto}
+#main-stage .vtile video{object-fit:contain}
+#board-canvas{max-width:960px}
+#la-open{position:fixed;top:16px;right:16px;z-index:9001}
+</style>
+
+<button id="la-open" class="la-btn" hidden>Dars yaratish</button>
+
+<div class="la" id="la-create" hidden role="dialog" aria-modal="true" aria-label="Dars yaratish">
+  <div class="la-card">
+    <h2>Dars yaratish</h2>
+    <form id="la-form" class="la-card" style="padding:0;box-shadow:none">
+      <label>Dars nomi<input name="title" maxlength="120"></label>
+      <label>Parol (ixtiyoriy)<input name="password" type="password" minlength="4" maxlength="64" autocomplete="new-password"></label>
+      <label>Havola muddati<select name="hours"><option value="2">2 soat</option><option value="4">4 soat</option><option value="8">8 soat</option><option value="24">24 soat</option></select></label>
+      <button class="la-btn">Yaratish</button>
+    </form>
+    <div id="la-links" class="la-card" style="padding:0;box-shadow:none" hidden>
+      <label>Ustoz havolasi (hech kimga bermang)<span class="la-row"><input id="la-t" readonly><button type="button" class="la-btn ghost" data-copy="la-t">Nusxa</button></span></label>
+      <label>O'quvchi havolasi<span class="la-row"><input id="la-s" readonly><button type="button" class="la-btn ghost" data-copy="la-s">Nusxa</button></span></label>
+      <a id="la-go" class="la-btn" style="display:grid;place-items:center;text-decoration:none">Darsga kirish</a>
+    </div>
+    <div class="la-err" id="la-err1" role="alert"></div>
+    <button type="button" class="la-btn ghost" id="la-close">Yopish</button>
+  </div>
+</div>
+
+<div class="la" id="la-gate" hidden>
+  <form class="la-card" id="la-pass">
+    <h2>Darsga kirish</h2>
+    <label id="la-pass-field" hidden>Parol<input name="password" type="password" maxlength="64"></label>
+    <div class="la-err" id="la-err2" role="alert"></div>
+    <button class="la-btn" id="la-enter" hidden>Kirish</button>
+  </form>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const token = new URLSearchParams(location.search).get('token');
+  const rid = location.pathname.slice(1);
+
+  async function api(action, body, headers = {}) {
+    try {
+      const r = await fetch('/api/lesson?action=' + action, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
+      return await r.json();
+    } catch { return { ok: false, msg: "Server bilan aloqa yo'q" }; }
+  }
+
+  async function access(password) {
+    $('la-err2').textContent = 'Tekshirilmoqda...';
+    const d = await api('access', { roomId: rid, token, password });
+    $('la-err2').textContent = d.ok ? '' : d.msg;
+    if (d.needPassword) { $('la-pass-field').hidden = $('la-enter').hidden = false; return; }
+    if (!d.ok) return;
+    // roomToken, myRole, enterRoom — из основного скрипта
+    roomToken = d.session; myRole = d.role;
+    try {
+      const info = await (await fetch('/api/room?action=info', { headers: { 'X-Room-Token': roomToken } })).json();
+      if (!info.ok) { $('la-err2').textContent = info.msg; return; }
+      $('la-gate').hidden = true;
+      await enterRoom(info);
+    } catch { $('la-err2').textContent = "Server bilan aloqa yo'q"; }
+  }
+
+  if (token && rid) {
+    $('login-page').style.display = 'none';
+    $('la-gate').hidden = false;
+    $('la-pass').onsubmit = e => { e.preventDefault(); access(e.target.password.value); };
+    access('');
+    return;
+  }
+  if (location.search) return; // старые ссылки ?t= и ?s=
+
+  $('la-open').hidden = false;
+  $('la-open').onclick = () => { $('la-create').hidden = false; };
+  $('la-close').onclick = () => { $('la-create').hidden = true; };
+  $('la-form').onsubmit = async e => {
+    e.preventDefault();
+    const f = e.target, btn = f.querySelector('button');
+    btn.disabled = true; $('la-err1').textContent = '';
+    const d = await api('create', { title: f.title.value, password: f.password.value, hours: +f.hours.value });
+    btn.disabled = false;
+    if (!d.ok) { $('la-err1').textContent = d.msg; return; }
+    const link = t => `${location.origin}/${d.roomId}?token=${t}`;
+    $('la-t').value = link(d.teacher); $('la-s').value = link(d.student);
+    $('la-go').href = link(d.teacher);
+    f.hidden = true; $('la-links').hidden = false;
+  };
+  document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
+    const inp = $(b.dataset.copy);
+    try { await navigator.clipboard.writeText(inp.value); b.textContent = 'Olindi'; }
+    catch { inp.select(); }
+  });
+})();
+</script>
+</body>
+</html>
