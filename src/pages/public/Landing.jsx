@@ -45,12 +45,10 @@ export default function Landing() {
         </div>
 
         <div className="hero-art" aria-hidden="true">
-          <div className="art-card progress"><span className="muted xs">Sizning progressingiz</span><b>78%</b><div className="pbar"><i style={{ width: '78%' }} /></div></div>
           <div className="art-screen">
             <div className="art-teacher"><Icon name="user" size={64} strokeWidth={1.2} /><span className="ielts">IELTS</span></div>
             <div className="art-ctrls"><i><Icon name="mic" size={14} /></i><i><Icon name="video" size={14} /></i><i className="red"><Icon name="x" size={14} /></i><i><Icon name="users" size={14} /></i></div>
           </div>
-          <div className="art-card next"><Icon name="calendar" size={22} /><div><span className="muted xs">Keyingi dars</span><b>Bugun, 19:00</b></div></div>
           <div className="art-bubble">Davom eting! 🎯</div>
         </div>
       </main>
