@@ -20,11 +20,11 @@ export default defineApi({
     async run({ body }) {
       const login = clean(body.login, 60);
       const password = String(body.password || '').slice(0, 200);
-      if (!login || !password) fail(400, 'Login va parolni kiriting');
+      if (!login || !password) fail(400, 'Enter your username and password');
 
       const { rows: [t] } = await query(
         `SELECT *, locked_until > now() AS locked FROM teachers WHERE lower(login)=lower($1)`, [login]);
-      if (t?.locked) fail(429, "Ko'p urinish. 5 daqiqadan so'ng qayta urining");
+      if (t?.locked) fail(429, 'Too many attempts. Try again in 5 minutes');
 
       const ok = verifySecret(password, t ? t.password_hash : DUMMY_HASH) && !!t;
       if (!ok) {
@@ -34,7 +34,7 @@ export default defineApi({
                locked_until = CASE WHEN fail_count >= 7 THEN now() + interval '5 minutes' ELSE locked_until END
              WHERE id=$1`, [t.id]);
         }
-        fail(401, "Login yoki parol noto'g'ri");
+        fail(401, 'Incorrect username or password');
       }
       await query('UPDATE teachers SET fail_count=0, locked_until=NULL WHERE id=$1', [t.id]);
       const user = { role: 'teacher', id: t.id, name: t.name, login: t.login };
@@ -46,9 +46,9 @@ export default defineApi({
     method: 'GET',
     async run({ query: q }) {
       const code = normCode(q.code);
-      if (code.length < 4) fail(400, 'Guruh kodi noto\'g\'ri');
+      if (code.length < 4) fail(400, 'Invalid group code');
       const { rows: [g] } = await query('SELECT name, section FROM groups WHERE code=$1', [code]);
-      if (!g) fail(404, 'Bunday guruh topilmadi');
+      if (!g) fail(404, 'Group not found');
       return { group: { name: g.name, section: g.section, label: groupLabel(g) } };
     },
   },
@@ -59,11 +59,11 @@ export default defineApi({
       const name = clean(body.name, 60);
       const code = normCode(body.code);
       const resumeKey = typeof body.resumeKey === 'string' ? body.resumeKey.slice(0, 100) : '';
-      if (name.length < 2) fail(400, 'Ismingizni kiriting');
-      if (code.length < 4) fail(400, 'Guruh kodini kiriting');
+      if (name.length < 2) fail(400, 'Enter your name');
+      if (code.length < 4) fail(400, 'Enter the group code');
 
       const { rows: [g] } = await query('SELECT id, name, section FROM groups WHERE code=$1', [code]);
-      if (!g) fail(404, 'Bunday guruh topilmadi. Kodni tekshiring.');
+      if (!g) fail(404, 'Group not found. Check the code.');
 
       let { rows: [s] } = await query(
         'SELECT id, name, claim_hash FROM students WHERE group_id=$1 AND lower(name)=lower($2)', [g.id, name]);
@@ -75,13 +75,13 @@ export default defineApi({
           `INSERT INTO students(group_id, name, claim_hash) VALUES ($1,$2,$3)
            ON CONFLICT DO NOTHING RETURNING id, name`, [g.id, name, sha256(newKey)]);
         s = r.rows[0];
-        if (!s) fail(409, 'Bu ism band', { needsReset: true });
+        if (!s) fail(409, 'This name is taken', { needsReset: true });
       } else if (!s.claim_hash) {
         // Ustoz ro'yxatga qo'shgan, hali hech kim kirmagan — birinchi kirgan egallaydi.
         newKey = randomToken();
         await query('UPDATE students SET claim_hash=$2 WHERE id=$1', [s.id, sha256(newKey)]);
       } else if (!resumeKey || sha256(resumeKey) !== s.claim_hash) {
-        fail(409, 'Bu ism boshqa qurilmada band. Ustozdan "kirishni tiklash"ni so\'rang yoki boshqa ism kiriting.', { needsReset: true });
+        fail(409, 'This name is in use on another device. Ask your teacher to reset your access, or enter a different name.', { needsReset: true });
       }
       await query('UPDATE students SET last_seen=now() WHERE id=$1', [s.id]);
 

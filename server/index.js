@@ -48,7 +48,7 @@ http.createServer(async (req, res) => {
   // Statik fayllar (production build) + SPA fallback
   let file = normalize(join(dist, url.pathname));
   if (!file.startsWith(dist) || !existsSync(file) || statSync(file).isDirectory()) file = join(dist, 'index.html');
-  if (!existsSync(file)) { res.statusCode = 404; return res.end('dist/ topilmadi: avval `npm run build`'); }
+  if (!existsSync(file)) { res.statusCode = 404; return res.end('dist/ not found: run `npm run build`'); }
   res.setHeader('Content-Type', MIME[extname(file)] || 'application/octet-stream');
   if (file.includes('/assets/')) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
   return res.end(readFileSync(file));

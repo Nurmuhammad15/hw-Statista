@@ -9,7 +9,7 @@ export default function QrScanModal({ onClose, onCode }) {
   useEffect(() => {
     let stream; let raf; let stopped = false;
     (async () => {
-      if (!('BarcodeDetector' in window)) { setError("Brauzeringiz QR o'qishni qo'llab-quvvatlamaydi. Kodni qo'lda kiriting yoki telefon kamerasi bilan QR'ni skanerlang."); return; }
+      if (!('BarcodeDetector' in window)) { setError("Your browser doesn't support QR scanning. Enter the code manually or scan the QR code with your phone camera."); return; }
       try {
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
         video.current.srcObject = stream;
@@ -29,13 +29,13 @@ export default function QrScanModal({ onClose, onCode }) {
           raf = requestAnimationFrame(tick);
         };
         tick();
-      } catch { setError('Kameraga ruxsat berilmadi.'); }
+      } catch { setError('Camera access was denied.'); }
     })();
     return () => { stopped = true; cancelAnimationFrame(raf); stream?.getTracks().forEach((t) => t.stop()); };
   }, [onCode]);
 
   return (
-    <Modal title="QR kodni skanerlang" icon="qr" onClose={onClose}>
+    <Modal title="Scan the QR code" icon="qr" onClose={onClose}>
       {error ? <p className="err">{error}</p> : <video ref={video} playsInline muted style={{ width: '100%', borderRadius: 16, background: '#000', aspectRatio: '4/3', objectFit: 'cover' }} />}
     </Modal>
   );

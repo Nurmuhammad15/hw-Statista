@@ -17,10 +17,10 @@ export default defineApi({
     auth: 'user',
     async run({ user, body }) {
       const mime = String(body.mime || '');
-      if (!MIME_OK.test(mime)) fail(400, "Bu fayl turi qo'llab-quvvatlanmaydi (audio, rasm yoki PDF)");
+      if (!MIME_OK.test(mime)) fail(400, 'This file type is not supported (audio, image or PDF)');
       const buf = Buffer.from(String(body.data || ''), 'base64');
-      if (!buf.length) fail(400, "Fayl bo'sh");
-      if (buf.length > MAX) fail(413, 'Fayl juda katta (2.5 MB gacha)');
+      if (!buf.length) fail(400, 'The file is empty');
+      if (buf.length > MAX) fail(413, 'File is too large (max 2.5 MB)');
       const id = randomId();
       const groupId = user.role === 'student' ? user.groupId : null;
       await query(
@@ -37,16 +37,16 @@ export default defineApi({
       const { authenticate } = await import('./_lib/auth.js');
       const fakeReq = { headers: { authorization: req.headers.authorization || `Bearer ${q.t || ''}` }, query: {} };
       const who = await authenticate(fakeReq, 'user');
-      if (!who) fail(401, 'Kirish talab qilinadi');
+      if (!who) fail(401, 'Sign-in required');
       const { rows: [f] } = await query(
         `SELECT f.*, g.teacher_id FROM files f LEFT JOIN groups g ON g.id=f.group_id WHERE f.id=$1`, [String(q.id || '')]);
-      if (!f) fail(404, 'Fayl topilmadi');
+      if (!f) fail(404, 'File not found');
       const u = who.user;
       const allowed = (f.owner_kind === u.role && f.owner_id === u.id)
         || (u.role === 'teacher' && f.teacher_id === u.id)
         || (u.role === 'teacher' && f.owner_kind === 'teacher' && f.owner_id === u.id)
         || (u.role === 'student' && f.owner_kind === 'teacher' && f.owner_id === u.teacherId);
-      if (!allowed) fail(404, 'Fayl topilmadi');
+      if (!allowed) fail(404, 'File not found');
       res.setHeader('Content-Type', f.mime);
       res.setHeader('Content-Length', f.size);
       res.setHeader('Content-Disposition', `inline; filename*=UTF-8''${encodeURIComponent(f.name)}`);

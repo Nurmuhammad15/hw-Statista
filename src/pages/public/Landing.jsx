@@ -6,10 +6,10 @@ import { getTheme, toggleTheme } from '../../lib/theme';
 import { useState } from 'react';
 
 const FEATURES = [
-  { icon: 'clipboard', title: 'Uy vazifasini kuzat', text: 'Topshiriqlarni oling, javob yuboring va natijani ko\'ring.' },
-  { icon: 'video', title: 'Jonli darslarga qo\'shil', text: 'Faqat o\'z guruhingiz uchun interaktiv online darslar.' },
-  { icon: 'chart', title: 'Natijangni ko\'r', text: 'Band, ball va reytingingiz doim ko\'z oldingizda.' },
-  { icon: 'users', title: 'Birga o\'rgan', text: 'IELTS jamoasining bir qismi bo\'ling.' },
+  { icon: 'clipboard', title: 'Track your homework', text: 'Get assignments, submit your answers and see your results.' },
+  { icon: 'video', title: 'Join live lessons', text: 'Interactive online lessons just for your own group.' },
+  { icon: 'chart', title: 'See your results', text: 'Your band score, points and ranking, always in view.' },
+  { icon: 'users', title: 'Learn together', text: 'Be part of the IELTS community.' },
 ];
 
 export default function Landing() {
@@ -21,26 +21,26 @@ export default function Landing() {
     <div className="landing">
       <header className="land-nav">
         <Link to="/" className="brand" style={{ margin: 0 }}><Icon name="grad" size={38} /><span>Statista</span></Link>
-        <nav className="land-links" aria-label="Asosiy">
-          <a href="#top" className="active">Bosh sahifa</a>
-          <a href="#features">Imkoniyatlar</a>
+        <nav className="land-links" aria-label="Main">
+          <a href="#top" className="active">Home</a>
+          <a href="#features">Features</a>
         </nav>
         <div className="row">
-          <Button variant="ghost" icon={theme === 'dark' ? 'sun' : 'moon'} onClick={() => setTheme(toggleTheme())} aria-label="Mavzu" />
+          <Button variant="ghost" icon={theme === 'dark' ? 'sun' : 'moon'} onClick={() => setTheme(toggleTheme())} aria-label="Theme" />
           {user
-            ? <Button variant="primary" onClick={() => nav(homeFor(user))}>Kabinetga o'tish</Button>
-            : <><Button className="hide-sm" onClick={() => nav('/teacher/login')}>Ustoz kirishi</Button><Button variant="primary" onClick={() => nav('/join')}>Boshlash</Button></>}
+            ? <Button variant="primary" onClick={() => nav(homeFor(user))}>Go to dashboard</Button>
+            : <><Button className="hide-sm" onClick={() => nav('/teacher/login')}>Teacher login</Button><Button variant="primary" onClick={() => nav('/join')}>Get started</Button></>}
         </div>
       </header>
 
       <main id="top" className="hero">
         <div className="hero-copy">
-          <span className="pill"><Icon name="trophy" size={18} />IELTS muvaffaqiyat hamrohingiz</span>
-          <h1 className="hero-title">Uy vazifasini kuzat.<br /><em>Jonli darslarga qo'shil.</em><br />Natijangni ko'r.</h1>
-          <p className="lead">Statista — o'quvchi va ustozlar uchun hammasi bir joyda bo'lgan IELTS platformasi. Aqlliroq o'rgan, yuqoriroq natija ol!</p>
+          <span className="pill"><Icon name="trophy" size={18} />Your companion for IELTS success</span>
+          <h1 className="hero-title">Track your homework.<br /><em>Join live lessons.</em><br />See your results.</h1>
+          <p className="lead">Statista is an all-in-one IELTS platform for students and teachers. Study smarter, score higher!</p>
           <div className="row wrap">
-            <Button variant="primary" size="lg" onClick={() => nav('/join')}><Icon name="grad" size={20} />Men o'quvchiman <Icon name="arrowRight" size={18} /></Button>
-            <Button variant="outline" size="lg" onClick={() => nav('/teacher/login')}><Icon name="user" size={20} />Men ustozman <Icon name="arrowRight" size={18} /></Button>
+            <Button variant="primary" size="lg" onClick={() => nav('/join')}><Icon name="grad" size={20} />I'm a student <Icon name="arrowRight" size={18} /></Button>
+            <Button variant="outline" size="lg" onClick={() => nav('/teacher/login')}><Icon name="user" size={20} />I'm a teacher <Icon name="arrowRight" size={18} /></Button>
           </div>
         </div>
 
@@ -49,7 +49,7 @@ export default function Landing() {
             <div className="art-teacher"><Icon name="user" size={64} strokeWidth={1.2} /><span className="ielts">IELTS</span></div>
             <div className="art-ctrls"><i><Icon name="mic" size={14} /></i><i><Icon name="video" size={14} /></i><i className="red"><Icon name="x" size={14} /></i><i><Icon name="users" size={14} /></i></div>
           </div>
-          <div className="art-bubble">Davom eting! 🎯</div>
+          <div className="art-bubble">Keep going! 🎯</div>
         </div>
       </main>
 

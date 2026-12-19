@@ -23,22 +23,22 @@ export default function LessonRow({ lesson, role, onCancel, onEnd }) {
           {lesson.hasPassword && <Icon name="lock" size={14} className="muted" />}
         </div>
         <div className="muted small row gap-sm wrap">
-          <span>{lesson.groupLabel}</span><span>•</span><span>{fmtWhen(lesson.scheduledAt)}</span><span>•</span><span>{lesson.durationMin} daq</span>
+          <span>{lesson.groupLabel}</span><span>•</span><span>{fmtWhen(lesson.scheduledAt)}</span><span>•</span><span>{lesson.durationMin} min</span>
           {live && lesson.participants > 0 && <><span>•</span><span><Icon name="users" size={13} /> {lesson.participants}</span></>}
         </div>
       </div>
       {!ended && role === 'student' && (
-        live ? <Button variant="primary" size="sm" onClick={go}>Qo'shilish <Icon name="arrowRight" size={15} /></Button>
-          : <Badge color="gray">Ustoz boshlaganda</Badge>
+        live ? <Button variant="primary" size="sm" onClick={go}>Join <Icon name="arrowRight" size={15} /></Button>
+          : <Badge color="gray">Starts when teacher begins</Badge>
       )}
       {!ended && role === 'teacher' && (
         <div className="row gap-sm">
-          <Button variant="primary" size="sm" onClick={go}>{live ? 'Kirish' : 'Boshlash'}</Button>
-          {live && onEnd && <Button size="sm" variant="soft-danger" onClick={() => onEnd(lesson)}>Tugatish</Button>}
-          {!live && onCancel && <Button size="sm" variant="ghost" icon="trash" onClick={() => onCancel(lesson)} aria-label="Bekor qilish" />}
+          <Button variant="primary" size="sm" onClick={go}>{live ? 'Enter' : 'Start'}</Button>
+          {live && onEnd && <Button size="sm" variant="soft-danger" onClick={() => onEnd(lesson)}>End</Button>}
+          {!live && onCancel && <Button size="sm" variant="ghost" icon="trash" onClick={() => onCancel(lesson)} aria-label="Cancel" />}
         </div>
       )}
-      {ended && <Badge color="gray">Tugagan</Badge>}
+      {ended && <Badge color="gray">Ended</Badge>}
     </div>
   );
 }

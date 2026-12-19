@@ -3,8 +3,8 @@ import { Icon } from '../../components/ui';
 import { BOARD_H, BOARD_W, WhiteboardEngine } from './engine/whiteboard';
 
 const COLORS = ['#1d4ed8', '#111827', '#dc2626', '#16a34a', '#f59e0b', '#7c3aed', '#ffffff'];
-const BGS = [['#ffffff', 'Oq'], ['#f2f7ff', "Ko'k"], ['#fff8e6', 'Krem'], ['#10203f', "To'q"]];
-const TOOLS = [['pen', 'pen', 'Qalam'], ['eraser', 'eraser', "O'chirg'ich"], ['line', 'line', 'Chiziq'], ['arrow', 'arrow', 'Strelka'], ['rect', 'square', "To'rtburchak"], ['circle', 'circle', 'Aylana'], ['text', 'text', 'Matn']];
+const BGS = [['#ffffff', 'White'], ['#f2f7ff', 'Blue'], ['#fff8e6', 'Cream'], ['#10203f', 'Dark']];
+const TOOLS = [['pen', 'pen', 'Pen'], ['eraser', 'eraser', 'Eraser'], ['line', 'line', 'Line'], ['arrow', 'arrow', 'Arrow'], ['rect', 'square', 'Rectangle'], ['circle', 'circle', 'Circle'], ['text', 'text', 'Text']];
 
 /**
  * Doska. canDraw=false bo'lsa faqat ko'rish rejimi (o'quvchi).
@@ -70,20 +70,20 @@ const Whiteboard = forwardRef(function Whiteboard({ room, canDraw, hidden }, ref
   return (
     <div className="board-wrap" style={hidden ? { display: 'none' } : undefined}>
       {canDraw && (
-        <div className="board-toolbar" role="toolbar" aria-label="Doska asboblari">
+        <div className="board-toolbar" role="toolbar" aria-label="Board tools">
           {TOOLS.map(([id, icon, label]) => (
             <button key={id} type="button" className={`tb ${tool === id ? 'active' : ''}`} onClick={() => setTool(id)} title={label} aria-label={label} aria-pressed={tool === id}><Icon name={icon} size={19} /></button>
           ))}
           <span className="sep" />
-          {COLORS.map((c) => <button key={c} type="button" className={`swatch ${color === c ? 'active' : ''}`} style={{ background: c }} onClick={() => { setColor(c); if (tool === 'eraser') setTool('pen'); }} aria-label={`Rang ${c}`} />)}
+          {COLORS.map((c) => <button key={c} type="button" className={`swatch ${color === c ? 'active' : ''}`} style={{ background: c }} onClick={() => { setColor(c); if (tool === 'eraser') setTool('pen'); }} aria-label={`Color ${c}`} />)}
           <span className="sep" />
-          <select className="tb-select" value={size} onChange={(e) => setSize(Number(e.target.value))} aria-label="Qalinlik">{[[2, 'Ingichka'], [4, "O'rta"], [8, 'Qalin'], [14, 'Juda qalin']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
-          <select className="tb-select" value={bg} onChange={(e) => changeBg(e.target.value)} aria-label="Fon">{BGS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+          <select className="tb-select" value={size} onChange={(e) => setSize(Number(e.target.value))} aria-label="Thickness">{[[2, 'Thin'], [4, 'Medium'], [8, 'Thick'], [14, 'Extra thick']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+          <select className="tb-select" value={bg} onChange={(e) => changeBg(e.target.value)} aria-label="Background">{BGS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
           <span className="sep" />
-          <button type="button" className="tb" disabled={!hist.canUndo} onClick={() => eng.undo()} title="Bekor qilish" aria-label="Bekor qilish"><Icon name="undo" size={19} /></button>
-          <button type="button" className="tb" disabled={!hist.canRedo} onClick={() => eng.redo()} title="Qaytarish" aria-label="Qaytarish"><Icon name="redo" size={19} /></button>
-          <button type="button" className="tb" onClick={() => window.confirm('Doska tozalansinmi?') && eng.clear()} title="Tozalash" aria-label="Tozalash"><Icon name="trash" size={19} /></button>
-          <button type="button" className="tb primary" onClick={() => { const a = document.createElement('a'); a.href = eng.exportPng(); a.download = `doska-${Date.now()}.png`; a.click(); }} title="Saqlash (PNG)"><Icon name="save" size={18} /><span>Saqlash</span></button>
+          <button type="button" className="tb" disabled={!hist.canUndo} onClick={() => eng.undo()} title="Undo" aria-label="Undo"><Icon name="undo" size={19} /></button>
+          <button type="button" className="tb" disabled={!hist.canRedo} onClick={() => eng.redo()} title="Redo" aria-label="Redo"><Icon name="redo" size={19} /></button>
+          <button type="button" className="tb" onClick={() => window.confirm('Clear the board?') && eng.clear()} title="Clear" aria-label="Clear"><Icon name="trash" size={19} /></button>
+          <button type="button" className="tb primary" onClick={() => { const a = document.createElement('a'); a.href = eng.exportPng(); a.download = `board-${Date.now()}.png`; a.click(); }} title="Save (PNG)"><Icon name="save" size={18} /><span>Save</span></button>
         </div>
       )}
       <div className="board-stage" ref={wrapRef}>
@@ -91,10 +91,10 @@ const Whiteboard = forwardRef(function Whiteboard({ room, canDraw, hidden }, ref
         <canvas ref={overlayRef} width={BOARD_W} height={BOARD_H} className={`board-canvas overlay ${canDraw ? (tool === 'text' ? 'text-cursor' : 'draw-cursor') : ''}`}
           onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
         {textAt && (
-          <textarea className="board-text-input" autoFocus style={{ left: textAt.left, top: textAt.top, color }} placeholder="Matn…"
+          <textarea className="board-text-input" autoFocus style={{ left: textAt.left, top: textAt.top, color }} placeholder="Text…"
             onBlur={(e) => commitText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setTextAt(null); if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); commitText(e.target.value); } }} />
         )}
-        {!canDraw && <span className="board-badge"><Icon name="eye" size={14} />Faqat ko'rish</span>}
+        {!canDraw && <span className="board-badge"><Icon name="eye" size={14} />View only</span>}
       </div>
     </div>
   );

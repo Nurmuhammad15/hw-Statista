@@ -32,7 +32,7 @@ export function defineApi(actions) {
     try {
       const action = String(req.query?.action || '');
       const def = actions[action];
-      if (!def) return send(404, { ok: false, msg: "Noma'lum amal" });
+      if (!def) return send(404, { ok: false, msg: 'Unknown action' });
       if (def.method && req.method !== def.method) return send(405, { ok: false, msg: `${def.method} kerak` });
 
       const ctx = { req, res, query: req.query || {}, body: req.body && typeof req.body === 'object' ? req.body : {} };
@@ -48,7 +48,7 @@ export function defineApi(actions) {
     } catch (e) {
       if (e instanceof HttpError) return send(e.status, { ok: false, msg: e.message, ...e.extra });
       console.error(`[api] ${req.url}:`, e);
-      return send(500, { ok: false, msg: 'Server xatosi' });
+      return send(500, { ok: false, msg: 'Server error' });
     }
   };
 }

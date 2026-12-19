@@ -41,29 +41,29 @@ export default function JoinPage() {
     <div className="join-page">
       <header className="land-nav">
         <Link to="/" className="brand" style={{ margin: 0 }}><Icon name="grad" size={38} /><span>Statista</span></Link>
-        <Button onClick={() => nav('/')}><Icon name="arrowLeft" size={16} />Bosh sahifa</Button>
+        <Button onClick={() => nav('/')}><Icon name="arrowLeft" size={16} />Home</Button>
       </header>
       <div className="join-card card">
         <span className="join-ico"><Icon name="users" size={34} /></span>
-        <h1>Guruhga <em>qo'shiling</em></h1>
-        <p className="muted center">Ismingiz va ustoz bergan guruh kodini kiriting</p>
+        <h1>Join your <em>group</em></h1>
+        <p className="muted center">Enter your name and the group code your teacher gave you</p>
         <form onSubmit={submit} className="col gap-lg mt">
-          <Field label="Ismingiz" icon="user">
-            {(id) => <div className="input-icon"><Icon name="user" size={18} /><input id={id} className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ism Familiya" autoComplete="name" maxLength={60} required minLength={2} /></div>}
+          <Field label="Your name" icon="user">
+            {(id) => <div className="input-icon"><Icon name="user" size={18} /><input id={id} className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="First Last" autoComplete="name" maxLength={60} required minLength={2} /></div>}
           </Field>
-          <Field label="Guruh kodi" icon="users" hint={group ? undefined : "Kodni ustozingizdan oling (masalan: K7M2QX)"}>
+          <Field label="Group code" icon="users" hint={group ? undefined : "Get the code from your teacher (e.g. K7M2QX)"}>
             {(id) => (
               <div className="input-icon"><Icon name="link" size={18} />
                 <input id={id} className="input mono" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="K7M2QX" maxLength={12} autoCapitalize="characters" required />
               </div>
             )}
           </Field>
-          {group && <div className="callout row"><Icon name="check" size={18} style={{ color: 'var(--success)' }} /><span>Guruh: <b>{groupLabel(group)}</b></span></div>}
+          {group && <div className="callout row"><Icon name="check" size={18} style={{ color: 'var(--success)' }} /><span>Group: <b>{groupLabel(group)}</b></span></div>}
           {error && <p className="err" role="alert">{error}</p>}
-          <Button type="submit" variant="primary" size="lg" block loading={busy}><Icon name="arrowRight" size={18} />Kirish</Button>
+          <Button type="submit" variant="primary" size="lg" block loading={busy}><Icon name="arrowRight" size={18} />Sign in</Button>
         </form>
-        <div className="or"><span>yoki</span></div>
-        <Button variant="outline" block onClick={() => setScan(true)}><Icon name="qr" size={18} />QR kodni skanerlash</Button>
+        <div className="or"><span>or</span></div>
+        <Button variant="outline" block onClick={() => setScan(true)}><Icon name="qr" size={18} />Scan QR code</Button>
       </div>
       {scan && <QrScanModal onClose={() => setScan(false)} onCode={(c) => { setCode(c.toUpperCase()); setScan(false); }} />}
     </div>

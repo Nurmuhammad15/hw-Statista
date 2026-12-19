@@ -32,49 +32,49 @@ export default function StudentHomeworkDetail() {
     setBusy(submit ? 'submit' : 'draft');
     try {
       await api.post('homework', 'save', { homework_id: h.id, answer_text: text, attachments: files, submit });
-      toast.success(submit ? 'Topshirildi! +ball qo\'shildi' : 'Qoralama saqlandi');
+      toast.success(submit ? 'Submitted! Points added' : 'Draft saved');
       reload();
     } catch (e) { toast.error(e.message); } finally { setBusy(''); }
   };
 
   return (
     <div className="page">
-      <Link to="/app/homework" className="link"><Icon name="arrowLeft" size={15} />Uy vazifalariga qaytish</Link>
+      <Link to="/app/homework" className="link"><Icon name="arrowLeft" size={15} />Back to homework</Link>
       <div className="page-head">
-        <div><h1>{h.title}</h1><p className="row gap-sm wrap"><Badge color="purple">{HW_TYPE_LABEL[h.type]}</Badge><span>Muddat: <b style={due.late && status !== 'submitted' && status !== 'graded' ? { color: 'var(--danger)' } : undefined}>{due.label}</b></span></p></div>
+        <div><h1>{h.title}</h1><p className="row gap-sm wrap"><Badge color="purple">{HW_TYPE_LABEL[h.type]}</Badge><span>Due: <b style={due.late && status !== 'submitted' && status !== 'graded' ? { color: 'var(--danger)' } : undefined}>{due.label}</b></span></p></div>
         <HwStatusBadge status={status} />
       </div>
 
       <div className="grid dash-s">
         <div className="col gap-lg">
-          <Card title="Topshiriq" icon="clipboard">
-            <p style={{ whiteSpace: 'pre-wrap' }}>{h.details || <span className="muted">Qo'shimcha izoh yo'q.</span>}</p>
+          <Card title="Assignment" icon="clipboard">
+            <p style={{ whiteSpace: 'pre-wrap' }}>{h.details || <span className="muted">No additional notes.</span>}</p>
             {h.attachments.length > 0 && <div className="mt"><AttachmentList items={h.attachments} /></div>}
           </Card>
 
-          <Card title="Sizning javobingiz" icon="edit" action={<span className="muted small">{words} so'z</span>}>
+          <Card title="Your answer" icon="edit" action={<span className="muted small">{words} words</span>}>
             <div className="col">
               <textarea className="textarea" style={{ minHeight: 220 }} value={text} onChange={(e) => setText(e.target.value)} disabled={locked}
-                placeholder={h.type === 'speaking' ? "Javob matni yoki izoh (ovozli javobni pastdan yozing)…" : 'Javobingizni shu yerga yozing…'} maxLength={20000} />
+                placeholder={h.type === 'speaking' ? "Answer text or notes (record a voice answer below)…" : 'Write your answer here…'} maxLength={20000} />
               {locked ? <AttachmentList items={files} /> : <AttachmentPicker value={files} onChange={setFiles} allowAudio={h.type === 'speaking' || h.type === 'other'} />}
               {!locked && (
                 <div className="row wrap">
-                  <Button onClick={() => save(false)} loading={busy === 'draft'} icon="save">Qoralamani saqlash</Button>
-                  <Button variant="primary" onClick={() => save(true)} loading={busy === 'submit'} icon="send">{status === 'submitted' ? 'Qayta topshirish' : 'Topshirish'}</Button>
+                  <Button onClick={() => save(false)} loading={busy === 'draft'} icon="save">Save draft</Button>
+                  <Button variant="primary" onClick={() => save(true)} loading={busy === 'submit'} icon="send">{status === 'submitted' ? 'Resubmit' : 'Submit'}</Button>
                 </div>
               )}
             </div>
           </Card>
         </div>
 
-        <Card title="Natija" icon="star">
+        <Card title="Result" icon="star">
           {status === 'graded' ? (
             <div className="col">
-              <div className="row gap-lg"><div><b style={{ fontSize: 34 }}>{s.score}</b><span className="muted"> / 100 ball</span></div>{s.band !== null && <div><b style={{ fontSize: 34 }}>{bandText(s.band)}</b><span className="muted"> band</span></div>}</div>
-              {s.feedback ? <div className="callout"><b>Ustoz izohi</b><p style={{ whiteSpace: 'pre-wrap', marginTop: 4 }}>{s.feedback}</p></div> : null}
+              <div className="row gap-lg"><div><b style={{ fontSize: 34 }}>{s.score}</b><span className="muted"> / 100 pts</span></div>{s.band !== null && <div><b style={{ fontSize: 34 }}>{bandText(s.band)}</b><span className="muted"> band</span></div>}</div>
+              {s.feedback ? <div className="callout"><b>Teacher feedback</b><p style={{ whiteSpace: 'pre-wrap', marginTop: 4 }}>{s.feedback}</p></div> : null}
             </div>
-          ) : status === 'submitted' ? <p className="muted">Javobingiz topshirildi. Ustoz baholashini kuting — ball avtomatik qo'shiladi.</p>
-            : <p className="muted">Topshirgach bu yerda ustoz bahosi ko'rinadi. Muddatida topshirsangiz +10, kechiksangiz +5 ball.</p>}
+          ) : status === 'submitted' ? <p className="muted">Your answer has been submitted. Wait for your teacher to grade it; points are added automatically.</p>
+            : <p className="muted">Your teacher's grade will appear here after you submit. Submit on time for +10 points, or late for +5 points.</p>}
         </Card>
       </div>
     </div>

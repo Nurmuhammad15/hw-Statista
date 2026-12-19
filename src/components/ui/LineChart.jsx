@@ -73,7 +73,7 @@ export default function LineChart({ points, min = 0, max = 100, target, ticks = 
           {points.map((p, i) => (i % every === 0 || i === n - 1) && (
             <text key={i} x={x(i)} y={h - 8} textAnchor="middle" fontSize="11" fill="var(--muted)">{p.label}</text>
           ))}
-          {!segs.length && <text x={w / 2} y={h / 2} textAnchor="middle" fill="var(--muted)" fontSize="13">Hali ma'lumot yo'q</text>}
+          {!segs.length && <text x={w / 2} y={h / 2} textAnchor="middle" fill="var(--muted)" fontSize="13">No data yet</text>}
         </svg>
       )}
     </div>

@@ -17,10 +17,10 @@ export function LeaderboardView({ teacher = false }) {
   return (
     <>
       <div className="row wrap between">
-        <Segmented value={type} onChange={setType} options={[{ value: 'students', label: "O'quvchilar" }, { value: 'groups', label: 'Guruhlar' }]} />
+        <Segmented value={type} onChange={setType} options={[{ value: 'students', label: 'Students' }, { value: 'groups', label: 'Groups' }]} />
         <div className="row wrap">
-          {!teacher && <Segmented value={scope} onChange={setScope} options={[{ value: 'group', label: 'Guruhim' }, { value: 'school', label: 'Hammasi' }]} />}
-          <Segmented value={period} onChange={setPeriod} options={[{ value: 'week', label: 'Hafta' }, { value: 'month', label: 'Oy' }, { value: 'all', label: 'Barchasi' }]} />
+          {!teacher && <Segmented value={scope} onChange={setScope} options={[{ value: 'group', label: 'My group' }, { value: 'school', label: 'Everyone' }]} />}
+          <Segmented value={period} onChange={setPeriod} options={[{ value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }, { value: 'all', label: 'All time' }]} />
         </div>
       </div>
 
@@ -32,18 +32,18 @@ export function LeaderboardView({ teacher = false }) {
                 {order.map((s, i) => s && (
                   <div key={s.id} className={`pod p${s.rank}`} style={{ order: i }}>
                     <Avatar name={s.name} size="lg" />
-                    <b className="truncate">{s.name}</b><span className="muted small">{s.points} ball</span>
+                    <b className="truncate">{s.name}</b><span className="muted small">{s.points} pts</span>
                     <div className="step"><span>{s.rank}</span></div>
                   </div>
                 ))}
               </div>
             )}
             <Card>
-              {!data.students.length ? <Empty title="Hali ishtirokchilar yo'q" /> : (
-                <div className="table-wrap"><table className="table"><thead><tr><th>#</th><th>O'quvchi</th><th>Guruh</th><th>Ball</th><th>7 kun</th></tr></thead>
+              {!data.students.length ? <Empty title="No participants yet" /> : (
+                <div className="table-wrap"><table className="table"><thead><tr><th>#</th><th>Student</th><th>Group</th><th>Points</th><th>7 days</th></tr></thead>
                   <tbody>{data.students.map((s) => (
                     <tr key={s.id} className={s.me ? 'me' : ''}><td><span className={`rank r${s.rank}`}>{s.rank}</span></td>
-                      <td><div className="row"><Avatar name={s.name} size="sm" /><b>{s.name}{s.me && ' (siz)'}</b></div></td>
+                      <td><div className="row"><Avatar name={s.name} size="sm" /><b>{s.name}{s.me && ' (you)'}</b></div></td>
                       <td><span className="badge">{s.groupLabel}</span></td><td><b>{s.points}</b></td>
                       <td style={{ color: s.week ? 'var(--success)' : 'var(--muted)', fontWeight: 600 }}>{s.week ? `▲ +${s.week}` : '–'}</td></tr>))}</tbody></table></div>
               )}
@@ -51,13 +51,13 @@ export function LeaderboardView({ teacher = false }) {
           </div>
           <div className="col gap-lg">
             {!teacher && data.me && (
-              <div className="card rank-card"><div className="row"><Icon name="star" size={26} /><b>Sizning o'rningiz</b></div>
-                <div className="big">#{data.me.rank}</div><div>{data.me.points} ball</div></div>
+              <div className="card rank-card"><div className="row"><Icon name="star" size={26} /><b>Your rank</b></div>
+                <div className="big">#{data.me.rank}</div><div>{data.me.points} pts</div></div>
             )}
             <GroupsCard groups={data.groups} />
           </div>
         </div>
-      ) : <Card title="Guruhlar reytingi" icon="trophy"><GroupsList groups={data.groups} /></Card>}
+      ) : <Card title="Group leaderboard" icon="trophy"><GroupsList groups={data.groups} /></Card>}
     </>
   );
 }
@@ -68,17 +68,17 @@ function GroupsList({ groups }) {
     <div className="list">{groups.map((g) => (
       <div key={g.id} className="list-item" style={g.me ? { background: 'var(--accent-50)', borderRadius: 12, padding: '10px 8px' } : undefined}>
         <span className={`rank r${g.rank}`}>{g.rank}</span>
-        <div className="grow"><b>{g.label}{g.me && ' (sizniki)'}</b><div className="pbar" style={{ marginTop: 6 }}><i style={{ width: `${(g.points / max) * 100}%` }} /></div></div>
-        <div style={{ textAlign: 'right' }}><b>{g.points}</b><div className="muted xs">{g.students} o'quvchi</div></div>
+        <div className="grow"><b>{g.label}{g.me && ' (yours)'}</b><div className="pbar" style={{ marginTop: 6 }}><i style={{ width: `${(g.points / max) * 100}%` }} /></div></div>
+        <div style={{ textAlign: 'right' }}><b>{g.points}</b><div className="muted xs">{g.students} students</div></div>
       </div>))}</div>
-  ) : <Empty title="Guruhlar yo'q" />;
+  ) : <Empty title="No groups" />;
 }
-const GroupsCard = ({ groups }) => <Card title="Top guruhlar" icon="users"><GroupsList groups={groups.slice(0, 5)} /></Card>;
+const GroupsCard = ({ groups }) => <Card title="Top groups" icon="users"><GroupsList groups={groups.slice(0, 5)} /></Card>;
 
 export default function Leaderboard() {
   return (
     <div className="page">
-      <div className="page-head"><div><h1>Reyting</h1><p>Bellashing, o'rgan va yuqoriga chiq!</p></div></div>
+      <div className="page-head"><div><h1>Leaderboard</h1><p>Compete, learn and climb the ranks!</p></div></div>
       <LeaderboardView />
     </div>
   );

@@ -14,7 +14,7 @@ const toBase64 = (blob) => new Promise((resolve, reject) => {
 });
 
 export async function uploadBlob(blob, name) {
-  if (blob.size > MAX_BYTES) throw new Error('Fayl juda katta (2.5 MB gacha)');
+  if (blob.size > MAX_BYTES) throw new Error('File is too large (max 2.5 MB)');
   const { file } = await request('files', 'upload', { method: 'POST', body: { name, mime: blob.type || 'application/octet-stream', data: await toBase64(blob) } });
   return file;
 }
@@ -69,7 +69,7 @@ function FileItem({ item }) {
       const url = URL.createObjectURL(await r.blob());
       window.open(url, '_blank', 'noopener');
       setTimeout(() => URL.revokeObjectURL(url), 60000);
-    } catch { toast.error('Faylni ochib bo\'lmadi'); } finally { setBusy(false); }
+    } catch { toast.error('Could not open the file'); } finally { setBusy(false); }
   };
   return (
     <a className="attach" href={item.url} target="_blank" rel="noopener noreferrer" onClick={open}>
@@ -100,9 +100,9 @@ export function AttachmentPicker({ value, onChange, allowAudio = false, max = 5 
   };
 
   const addLink = () => {
-    const url = window.prompt('Havolani kiriting (https://…)');
+    const url = window.prompt('Enter the link (https://…)');
     if (!url) return;
-    if (!/^https?:\/\//i.test(url)) { toast.error("Havola https:// bilan boshlanishi kerak"); return; }
+    if (!/^https?:\/\//i.test(url)) { toast.error('The link must start with https://'); return; }
     add({ name: url.replace(/^https?:\/\//i, '').slice(0, 60), url, kind: 'link' });
   };
 
@@ -117,13 +117,13 @@ export function AttachmentPicker({ value, onChange, allowAudio = false, max = 5 
         clearInterval(rec.current.timer);
         const blob = new Blob(rec.current.chunks, { type: mr.mimeType || 'audio/webm' });
         setBusy(true);
-        try { const up = await uploadBlob(blob, `Ovozli javob ${new Date().toLocaleTimeString('en-GB').slice(0, 5)}.webm`); add({ name: up.name, url: up.url, kind: 'audio' }); }
+        try { const up = await uploadBlob(blob, `Voice answer ${new Date().toLocaleTimeString('en-GB').slice(0, 5)}.webm`); add({ name: up.name, url: up.url, kind: 'audio' }); }
         catch (err) { toast.error(err.message); } finally { setBusy(false); }
       };
       mr.start(1000);
       setSecs(0); setRecording(true);
       rec.current.timer = setInterval(() => setSecs((s) => { if (s >= 600) { mr.stop(); setRecording(false); } return s + 1; }), 1000);
-    } catch { toast.error('Mikrofonga ruxsat berilmadi'); }
+    } catch { toast.error('Microphone access was denied'); }
   };
   const stopRec = () => { rec.current.mr?.stop(); setRecording(false); };
   useEffect(() => () => { clearInterval(rec.current.timer); if (rec.current.mr?.state === 'recording') rec.current.mr.stop(); }, []);
@@ -132,17 +132,17 @@ export function AttachmentPicker({ value, onChange, allowAudio = false, max = 5 
     <div className="col gap-sm">
       {value.map((a, i) => (
         <div key={i} className="attach"><Icon name={a.kind === 'audio' ? 'mic' : a.kind === 'link' ? 'link' : 'file'} size={18} /><span className="grow truncate">{a.name}</span>
-          <Button size="sm" variant="ghost" icon="x" onClick={() => remove(i)} aria-label="Olib tashlash" />
+          <Button size="sm" variant="ghost" icon="x" onClick={() => remove(i)} aria-label="Remove" />
         </div>
       ))}
       {value.length < max && (
         <div className="row wrap gap-sm">
           <input ref={fileInput} type="file" hidden onChange={onFile} accept="audio/*,image/*,application/pdf" />
-          <Button size="sm" icon="upload" loading={busy} onClick={() => fileInput.current.click()}>Fayl</Button>
-          <Button size="sm" icon="link" onClick={addLink}>Havola</Button>
+          <Button size="sm" icon="upload" loading={busy} onClick={() => fileInput.current.click()}>File</Button>
+          <Button size="sm" icon="link" onClick={addLink}>Link</Button>
           {allowAudio && (recording
-            ? <Button size="sm" variant="danger" icon="stop" onClick={stopRec}>To'xtatish · {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')}</Button>
-            : <Button size="sm" icon="mic" onClick={startRec}>Ovoz yozish</Button>)}
+            ? <Button size="sm" variant="danger" icon="stop" onClick={stopRec}>Stop · {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')}</Button>
+            : <Button size="sm" icon="mic" onClick={startRec}>Record audio</Button>)}
         </div>
       )}
     </div>

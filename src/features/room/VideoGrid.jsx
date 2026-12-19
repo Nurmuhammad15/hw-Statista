@@ -25,7 +25,7 @@ export function ScreenStage({ stream, name, local }) {
   return (
     <div className="screen-stage">
       <video ref={ref} autoPlay playsInline muted /> {/* ovoz ishtirokchi plitkasidan chiqadi */}
-      <span className="board-badge"><Icon name="monitor" size={14} />{local ? 'Siz ekranni ulashyapsiz' : `${name} ekranni ulashyapti`}</span>
+      <span className="board-badge"><Icon name="monitor" size={14} />{local ? 'You are sharing your screen' : `${name} is sharing their screen`}</span>
     </div>
   );
 }

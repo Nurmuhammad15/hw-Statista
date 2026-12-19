@@ -8,16 +8,16 @@ import { dueInfo, HW_TYPE_LABEL } from '../../lib/format';
 export const hwTypeIcon = (t) => ({ listening: 'headphones', reading: 'book', writing: 'edit', speaking: 'mic' }[t] || 'file');
 
 export function HwStatusBadge({ status }) {
-  if (status === 'graded') return <Badge color="purple"><Icon name="star" size={13} />Baholangan</Badge>;
-  if (status === 'submitted') return <Badge color="green"><Icon name="check" size={13} />Topshirilgan</Badge>;
-  if (status === 'in_progress') return <Badge color="orange"><Icon name="clock" size={13} />Jarayonda</Badge>;
-  return <Badge color="gray">Boshlanmagan</Badge>;
+  if (status === 'graded') return <Badge color="purple"><Icon name="star" size={13} />Graded</Badge>;
+  if (status === 'submitted') return <Badge color="green"><Icon name="check" size={13} />Submitted</Badge>;
+  if (status === 'in_progress') return <Badge color="orange"><Icon name="clock" size={13} />In progress</Badge>;
+  return <Badge color="gray">Not started</Badge>;
 }
 
 const FILTERS = [
-  { value: 'all', label: 'Hammasi' },
-  { value: 'todo', label: 'Bajarilmagan' },
-  { value: 'done', label: 'Topshirilgan' },
+  { value: 'all', label: 'All' },
+  { value: 'todo', label: 'To do' },
+  { value: 'done', label: 'Submitted' },
 ];
 
 export default function StudentHomework() {
@@ -28,9 +28,9 @@ export default function StudentHomework() {
 
   return (
     <div className="page">
-      <div className="page-head"><div><h1>Uy vazifalari</h1><p>Ustozingiz bergan topshiriqlar</p></div><Segmented value={filter} onChange={setFilter} options={FILTERS} /></div>
+      <div className="page-head"><div><h1>Homework</h1><p>Assignments from your teacher</p></div><Segmented value={filter} onChange={setFilter} options={FILTERS} /></div>
       <Card>
-        {loading && !data ? <PageLoader /> : error && !data ? <ErrorBox error={error} onRetry={reload} /> : !list.length ? <Empty title="Topshiriq topilmadi" /> : (
+        {loading && !data ? <PageLoader /> : error && !data ? <ErrorBox error={error} onRetry={reload} /> : !list.length ? <Empty title="No assignments found" /> : (
           <div className="list">
             {list.map((h) => {
               const due = dueInfo(h.dueAt);
@@ -39,9 +39,9 @@ export default function StudentHomework() {
                   <span className="thumb ico purple"><Icon name={hwTypeIcon(h.type)} size={21} /></span>
                   <div className="grow">
                     <b className="truncate" style={{ display: 'block' }}>{h.title}</b>
-                    <span className="muted small">{HW_TYPE_LABEL[h.type]} · muddat: <span style={due.late && h.status !== 'submitted' && h.status !== 'graded' ? { color: 'var(--danger)', fontWeight: 600 } : undefined}>{due.label}</span></span>
+                    <span className="muted small">{HW_TYPE_LABEL[h.type]} · due: <span style={due.late && h.status !== 'submitted' && h.status !== 'graded' ? { color: 'var(--danger)', fontWeight: 600 } : undefined}>{due.label}</span></span>
                   </div>
-                  {h.score !== null && h.score !== undefined && <Badge color="purple">{h.score} ball</Badge>}
+                  {h.score !== null && h.score !== undefined && <Badge color="purple">{h.score} pts</Badge>}
                   <HwStatusBadge status={h.status} />
                   <Icon name="chevronRight" size={18} className="muted" />
                 </div>

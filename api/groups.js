@@ -8,7 +8,7 @@ import { randomCode } from './_lib/auth-core.js';
 
 async function ownGroup(id, teacherId) {
   const { rows: [g] } = await query('SELECT * FROM groups WHERE id=$1 AND teacher_id=$2', [id, teacherId]);
-  if (!g) fail(404, 'Guruh topilmadi');
+  if (!g) fail(404, 'Group not found');
   return g;
 }
 
@@ -18,7 +18,7 @@ async function uniqueCode() {
     const { rowCount } = await query('SELECT 1 FROM groups WHERE code=$1', [code]);
     if (!rowCount) return code;
   }
-  fail(500, 'Kod yaratib bo\'lmadi, qayta urining');
+  fail(500, 'Could not generate a code, please try again');
 }
 
 const mapGroup = (g) => ({
@@ -47,7 +47,7 @@ export default defineApi({
     async run({ user, body }) {
       const name = clean(body.name, 60);
       const section = clean(body.section, 20);
-      if (!name) fail(400, 'Guruh nomini kiriting');
+      if (!name) fail(400, 'Enter a group name');
       const code = await uniqueCode();
       try {
         const { rows: [g] } = await query(
@@ -55,7 +55,7 @@ export default defineApi({
           [user.id, name, section, code]);
         return { group: mapGroup(g) };
       } catch (e) {
-        if (e.code === '23505') fail(409, 'Bunday nomli guruh allaqachon bor. Boshqa bo\'lim (A, B, 1, 2...) kiriting.');
+        if (e.code === '23505') fail(409, 'A group with this name already exists. Enter a different section (A, B, 1, 2...).');
         throw e;
       }
     },
@@ -73,7 +73,7 @@ export default defineApi({
           'UPDATE groups SET name=$2, section=$3 WHERE id=$1 RETURNING *', [g.id, name, section]);
         return { group: mapGroup(u) };
       } catch (e) {
-        if (e.code === '23505') fail(409, 'Bunday nomli guruh allaqachon bor');
+        if (e.code === '23505') fail(409, 'A group with this name already exists');
         throw e;
       }
     },
@@ -122,7 +122,7 @@ export default defineApi({
       const g = await ownGroup(int(body.group_id), user.id);
       const names = [...new Set((Array.isArray(body.names) ? body.names : String(body.names || '').split('\n'))
         .map((n) => clean(n, 60)).filter((n) => n.length >= 2))].slice(0, 100);
-      if (!names.length) fail(400, 'Ismlarni kiriting');
+      if (!names.length) fail(400, 'Enter the names');
       const { rowCount } = await query(
         `INSERT INTO students(group_id, name) SELECT $1, unnest($2::text[]) ON CONFLICT DO NOTHING`, [g.id, names]);
       return { added: rowCount };
@@ -136,7 +136,7 @@ export default defineApi({
       const { rowCount } = await query(
         `DELETE FROM students s USING groups g WHERE s.id=$1 AND g.id=s.group_id AND g.teacher_id=$2`,
         [int(body.student_id), user.id]);
-      if (!rowCount) fail(404, "O'quvchi topilmadi");
+      if (!rowCount) fail(404, 'Student not found');
       return {};
     },
   },
@@ -149,7 +149,7 @@ export default defineApi({
       const { rowCount } = await query(
         `UPDATE students s SET claim_hash=NULL FROM groups g
           WHERE s.id=$1 AND g.id=s.group_id AND g.teacher_id=$2`, [int(body.student_id), user.id]);
-      if (!rowCount) fail(404, "O'quvchi topilmadi");
+      if (!rowCount) fail(404, 'Student not found');
       return {};
     },
   },
@@ -163,9 +163,9 @@ export default defineApi({
         const { rowCount } = await query(
           `UPDATE students s SET group_id=$3 FROM groups g
             WHERE s.id=$1 AND g.id=s.group_id AND g.teacher_id=$2`, [int(body.student_id), user.id, target.id]);
-        if (!rowCount) fail(404, "O'quvchi topilmadi");
+        if (!rowCount) fail(404, 'Student not found');
       } catch (e) {
-        if (e.code === '23505') fail(409, 'Bu guruhda shu ismli o\'quvchi bor');
+        if (e.code === '23505') fail(409, 'A student with this name is already in the group');
         throw e;
       }
       return {};

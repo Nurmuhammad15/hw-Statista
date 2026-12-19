@@ -39,14 +39,14 @@ export function ProgressBar({ value, color = '' }) {
   return <div className={`pbar ${color}`} role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${Math.min(100, Math.max(0, value))}%` }} /></div>;
 }
 
-export const Spinner = () => <div className="spinner" role="status" aria-label="Yuklanmoqda" />;
+export const Spinner = () => <div className="spinner" role="status" aria-label="Loading" />;
 export const PageLoader = () => <div className="center-box"><Spinner /></div>;
 
 export function ErrorBox({ error, onRetry }) {
   return (
     <div className="center-box">
-      <b style={{ color: 'var(--text)' }}>{error?.message || 'Xatolik yuz berdi'}</b>
-      {onRetry && <Button size="sm" onClick={onRetry}>Qayta urinish</Button>}
+      <b style={{ color: 'var(--text)' }}>{error?.message || 'Something went wrong'}</b>
+      {onRetry && <Button size="sm" onClick={onRetry}>Try again</Button>}
     </div>
   );
 }
@@ -87,7 +87,7 @@ export function Modal({ open = true, title, icon, onClose, wide, children }) {
   return (
     <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
       <div className={`modal ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
-        <Button variant="ghost" icon="x" className="modal-close" onClick={onClose} aria-label="Yopish" />
+        <Button variant="ghost" icon="x" className="modal-close" onClick={onClose} aria-label="Close" />
         {title && <div className="modal-title">{icon && <span className="card-icon"><Icon name={icon} size={24} /></span>}<h2>{title}</h2></div>}
         {children}
       </div>
@@ -119,7 +119,7 @@ export function QrImage({ value, size = 180 }) {
     QRCode.toDataURL(value, { width: size * 2, margin: 1, color: { dark: '#0f1b3d', light: '#ffffff' } }).then((u) => alive && setSrc(u));
     return () => { alive = false; };
   }, [value, size]);
-  return src ? <img src={src} width={size} height={size} alt="QR kod" style={{ borderRadius: 12, background: '#fff' }} /> : <div className="skeleton" style={{ width: size, height: size }} />;
+  return src ? <img src={src} width={size} height={size} alt="QR code" style={{ borderRadius: 12, background: '#fff' }} /> : <div className="skeleton" style={{ width: size, height: size }} />;
 }
 
 export function Ring({ value, size = 150, label, sub }) {

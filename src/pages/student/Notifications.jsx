@@ -13,9 +13,9 @@ export default function Notifications() {
 
   return (
     <div className="page">
-      <div className="page-head"><div><h1>Bildirishnomalar</h1><p>Yangi darslar, vazifalar va baholar</p></div></div>
+      <div className="page-head"><div><h1>Notifications</h1><p>New lessons, homework and grades</p></div></div>
       <Card>
-        {loading && !data ? <PageLoader /> : error && !data ? <ErrorBox error={error} onRetry={reload} /> : !data.notifications.length ? <Empty title="Hozircha xabar yo'q" /> : (
+        {loading && !data ? <PageLoader /> : error && !data ? <ErrorBox error={error} onRetry={reload} /> : !data.notifications.length ? <Empty title="No notifications yet" /> : (
           <div className="list">{data.notifications.map((n) => {
             const [icon, color] = ICON[n.kind] || ICON.info;
             return (

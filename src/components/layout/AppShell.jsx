@@ -8,21 +8,21 @@ import { getTheme, toggleTheme } from '../../lib/theme';
 import { groupLabel } from '../../lib/format';
 
 const STUDENT_NAV = [
-  { to: '/app', label: 'Bosh sahifa', icon: 'home', end: true },
-  { to: '/app/lessons', label: 'Jonli darslar', icon: 'video' },
-  { to: '/app/homework', label: 'Uy vazifalari', icon: 'clipboard' },
+  { to: '/app', label: 'Home', icon: 'home', end: true },
+  { to: '/app/lessons', label: 'Live lessons', icon: 'video' },
+  { to: '/app/homework', label: 'Homework', icon: 'clipboard' },
   { to: '/app/progress', label: 'Progress', icon: 'chart' },
-  { to: '/app/leaderboard', label: 'Reyting', icon: 'trophy' },
-  { to: '/app/notifications', label: 'Bildirishnomalar', icon: 'bell', badge: true },
-  { to: '/app/settings', label: 'Sozlamalar', icon: 'settings' },
+  { to: '/app/leaderboard', label: 'Leaderboard', icon: 'trophy' },
+  { to: '/app/notifications', label: 'Notifications', icon: 'bell', badge: true },
+  { to: '/app/settings', label: 'Settings', icon: 'settings' },
 ];
 const TEACHER_NAV = [
-  { to: '/teacher', label: 'Bosh sahifa', icon: 'home', end: true },
-  { to: '/teacher/groups', label: 'Guruhlarim', icon: 'users' },
-  { to: '/teacher/lessons', label: 'Jonli darslar', icon: 'video' },
-  { to: '/teacher/homework', label: 'Uy vazifalari', icon: 'clipboard' },
-  { to: '/teacher/analytics', label: 'Analitika', icon: 'chart' },
-  { to: '/teacher/settings', label: 'Sozlamalar', icon: 'settings' },
+  { to: '/teacher', label: 'Home', icon: 'home', end: true },
+  { to: '/teacher/groups', label: 'My groups', icon: 'users' },
+  { to: '/teacher/lessons', label: 'Live lessons', icon: 'video' },
+  { to: '/teacher/homework', label: 'Homework', icon: 'clipboard' },
+  { to: '/teacher/analytics', label: 'Analytics', icon: 'chart' },
+  { to: '/teacher/settings', label: 'Settings', icon: 'settings' },
 ];
 
 export default function AppShell() {
@@ -54,8 +54,8 @@ export default function AppShell() {
           </NavLink>
         ))}
         <div className="side-promo">
-          <b>{isTeacher ? "O'rgat. Ilhomlantir." : 'Davom eting!'}</b>
-          <span className="muted small">{isTeacher ? "IELTS'ni birgalikda osonlashtiramiz." : "IELTS yo'lida yaxshi ketyapsiz."}</span>
+          <b>{isTeacher ? 'Teach. Inspire.' : 'Keep going!'}</b>
+          <span className="muted small">{isTeacher ? 'Making IELTS easier, together.' : "You're doing great on your IELTS journey."}</span>
           <Icon name="trophy" size={64} className="trophy" strokeWidth={1.2} style={{ color: '#f5b83d' }} />
         </div>
       </aside>
@@ -63,15 +63,15 @@ export default function AppShell() {
 
       <div className="main">
         <header className="topbar">
-          <Button variant="ghost" icon="menu" className="hamburger" onClick={() => setOpen(true)} aria-label="Menyu" />
+          <Button variant="ghost" icon="menu" className="hamburger" onClick={() => setOpen(true)} aria-label="Menu" />
           <div className="search input-icon">
             <Icon name="search" size={18} />
-            <input className="input" placeholder={isTeacher ? "Guruh, o'quvchi qidirish..." : 'Dars, uy vazifasi qidirish...'} aria-label="Qidirish" />
+            <input className="input" placeholder={isTeacher ? 'Search groups, students...' : 'Search lessons, homework...'} aria-label="Search" />
           </div>
           <div className="grow" />
-          <Button variant="ghost" icon={theme === 'dark' ? 'sun' : 'moon'} onClick={() => setTheme(toggleTheme())} aria-label="Mavzuni almashtirish" />
+          <Button variant="ghost" icon={theme === 'dark' ? 'sun' : 'moon'} onClick={() => setTheme(toggleTheme())} aria-label="Toggle theme" />
           {!isTeacher && (
-            <Button variant="ghost" className="bell" onClick={() => nav('/app/notifications')} aria-label="Bildirishnomalar">
+            <Button variant="ghost" className="bell" onClick={() => nav('/app/notifications')} aria-label="Notifications">
               <Icon name="bell" size={22} />{unread > 0 && <i>{unread}</i>}
             </Button>
           )}
@@ -80,10 +80,10 @@ export default function AppShell() {
               <Avatar name={user.name} size="sm" /><span className="nm">{user.name}</span><Icon name="chevronDown" size={16} />
             </button>}>
             <div className="small muted" style={{ padding: '8px 12px' }}>
-              {isTeacher ? 'Ustoz' : groupLabel({ name: user.groupName, section: user.groupSection })}
+              {isTeacher ? 'Teacher' : groupLabel({ name: user.groupName, section: user.groupSection })}
             </div>
-            <button type="button" onClick={() => nav(isTeacher ? '/teacher/settings' : '/app/settings')}><Icon name="settings" size={18} />Sozlamalar</button>
-            <button type="button" onClick={() => { logout(); nav('/'); }}><Icon name="logout" size={18} />Chiqish</button>
+            <button type="button" onClick={() => nav(isTeacher ? '/teacher/settings' : '/app/settings')}><Icon name="settings" size={18} />Settings</button>
+            <button type="button" onClick={() => { logout(); nav('/'); }}><Icon name="logout" size={18} />Log out</button>
           </Dropdown>
         </header>
         <Outlet />

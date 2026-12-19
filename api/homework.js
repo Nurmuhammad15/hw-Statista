@@ -34,7 +34,7 @@ async function teacherHw(id, teacherId) {
   const { rows: [h] } = await query(
     `SELECT h.*, g.name AS group_name, g.section AS group_section FROM homework h JOIN groups g ON g.id=h.group_id
       WHERE h.id=$1 AND h.teacher_id=$2`, [id, teacherId]);
-  if (!h) fail(404, 'Topshiriq topilmadi');
+  if (!h) fail(404, 'Assignment not found');
   return h;
 }
 
@@ -45,18 +45,18 @@ export default defineApi({
     async run({ user, body }) {
       const groupId = int(body.group_id);
       const { rows: [g] } = await query('SELECT id FROM groups WHERE id=$1 AND teacher_id=$2', [groupId, user.id]);
-      if (!g) fail(400, 'Guruhni tanlang');
+      if (!g) fail(400, 'Select a group');
       const title = clean(body.title, 160);
-      if (!title) fail(400, 'Sarlavhani kiriting');
+      if (!title) fail(400, 'Enter a title');
       const type = HW_TYPES.includes(body.type) ? body.type : 'other';
       const due = body.due_at ? new Date(body.due_at) : null;
-      if (due && Number.isNaN(due.getTime())) fail(400, "Muddat noto'g'ri");
+      if (due && Number.isNaN(due.getTime())) fail(400, 'Invalid due date');
       const id = await tx(async (db) => {
         const { rows: [h] } = await db.query(
           `INSERT INTO homework(group_id, teacher_id, title, type, details, attachments, due_at)
            VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id`,
           [g.id, user.id, title, type, cleanMultiline(body.details), JSON.stringify(cleanAttachments(body.attachments)), due]);
-        await notifyGroup(db, g.id, 'Yangi uy vazifasi', title, 'homework');
+        await notifyGroup(db, g.id, 'New homework', title, 'homework');
         return h.id;
       });
       return { homework: mapHw(await teacherHw(id, user.id)) };
@@ -137,7 +137,7 @@ export default defineApi({
       const { rows: [h] } = await query(
         `SELECT h.*, g.name AS group_name, g.section AS group_section FROM homework h JOIN groups g ON g.id=h.group_id
           WHERE h.id=$1 AND h.group_id=$2`, [id, user.groupId]);
-      if (!h) fail(404, 'Topshiriq topilmadi');
+      if (!h) fail(404, 'Assignment not found');
       const { rows: [s] } = await query('SELECT * FROM submissions WHERE homework_id=$1 AND student_id=$2', [h.id, user.id]);
       return { homework: mapHw(h), submission: mapSub(s) || null };
     },
@@ -148,14 +148,14 @@ export default defineApi({
     auth: 'student',
     async run({ user, body }) {
       const { rows: [h] } = await query('SELECT id, title, due_at FROM homework WHERE id=$1 AND group_id=$2', [int(body.homework_id), user.groupId]);
-      if (!h) fail(404, 'Topshiriq topilmadi');
+      if (!h) fail(404, 'Assignment not found');
       const text = cleanMultiline(body.answer_text, 20000);
       const attachments = cleanAttachments(body.attachments);
       const submit = !!body.submit;
-      if (submit && !text && !attachments.length) fail(400, 'Javob yozing yoki fayl biriktiring');
+      if (submit && !text && !attachments.length) fail(400, 'Write an answer or attach a file');
 
       const { rows: [prev] } = await query('SELECT status FROM submissions WHERE homework_id=$1 AND student_id=$2', [h.id, user.id]);
-      if (prev?.status === 'graded') fail(409, 'Bu topshiriq allaqachon baholangan');
+      if (prev?.status === 'graded') fail(409, 'This assignment has already been graded');
 
       const late = h.due_at && new Date(h.due_at).getTime() < Date.now();
       await tx(async (db) => {
@@ -169,7 +169,7 @@ export default defineApi({
           [h.id, user.id, submit ? 'submitted' : 'in_progress', text, JSON.stringify(attachments), submit ? new Date() : null, submit]);
         if (submit) {
           await award(db, user.id, late ? POINTS.submitLate : POINTS.submitOnTime,
-            late ? `Uy vazifasi (kechikib): ${h.title}` : `Uy vazifasi: ${h.title}`, `hw:${h.id}:submit`);
+            late ? `Homework (late): ${h.title}` : `Homework: ${h.title}`, `hw:${h.id}:submit`);
         }
       });
       const { rows: [s] } = await query('SELECT * FROM submissions WHERE homework_id=$1 AND student_id=$2', [h.id, user.id]);
@@ -184,21 +184,21 @@ export default defineApi({
       const { rows: [s] } = await query(
         `SELECT s.*, h.title, h.id AS hw_id FROM submissions s JOIN homework h ON h.id=s.homework_id
           WHERE s.id=$1 AND h.teacher_id=$2`, [int(body.submission_id), user.id]);
-      if (!s) fail(404, 'Javob topilmadi');
-      if (s.status === 'in_progress') fail(409, "O'quvchi hali topshirmagan");
+      if (!s) fail(404, 'Answer not found');
+      if (s.status === 'in_progress') fail(409, 'The student has not submitted yet');
       const score = int(body.score);
-      if (score === null || score < 0 || score > 100) fail(400, 'Ball 0 dan 100 gacha bo\'lishi kerak');
+      if (score === null || score < 0 || score > 100) fail(400, 'Points must be between 0 and 100');
       let band = null;
       if (body.band !== undefined && body.band !== null && body.band !== '') {
         band = Number(body.band);
-        if (!(band >= 0 && band <= 9) || (band * 2) % 1 !== 0) fail(400, "Band 0–9 oralig'ida, 0.5 qadam bilan");
+        if (!(band >= 0 && band <= 9) || (band * 2) % 1 !== 0) fail(400, 'Band must be between 0 and 9, in steps of 0.5');
       }
       await tx(async (db) => {
         await db.query(
           `UPDATE submissions SET status='graded', score=$2, band=$3, feedback=$4, graded_at=now() WHERE id=$1`,
           [s.id, score, band, cleanMultiline(body.feedback, 3000)]);
-        await award(db, s.student_id, score, `Baholandi: ${s.title}`, `hw:${s.hw_id}:grade`);
-        await notifyStudent(db, s.student_id, 'Uy vazifangiz baholandi', `${s.title} — ${score} ball${band !== null ? `, band ${band}` : ''}`, 'grade');
+        await award(db, s.student_id, score, `Graded: ${s.title}`, `hw:${s.hw_id}:grade`);
+        await notifyStudent(db, s.student_id, 'Your homework was graded', `${s.title} — ${score} points${band !== null ? `, band ${band}` : ''}`, 'grade');
       });
       return {};
     },

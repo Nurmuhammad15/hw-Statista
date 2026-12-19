@@ -110,11 +110,11 @@ export default defineApi({
       const streak = streakFrom(dayRows.map((r) => r.d));
 
       const achievements = [
-        { id: 'first-lesson', title: 'Birinchi dars', earned: att.rows[0].attended > 0 },
-        { id: 'attendance', title: "Doimiy qatnashuvchi", earned: att.rows[0].held >= 3 && att.rows[0].attended === att.rows[0].held },
-        { id: 'streak', title: `${Math.max(streak, 7)} kunlik seriya`, earned: streak >= 7 },
-        { id: 'top10', title: 'Guruhda TOP 10', earned: group.rank !== null && group.rank <= 10 && group.size >= 3 },
-        { id: 'homework', title: 'Barcha uy vazifalari', earned: hw.rows[0].total >= 3 && hw.rows[0].done === hw.rows[0].total },
+        { id: 'first-lesson', title: 'First lesson', earned: att.rows[0].attended > 0 },
+        { id: 'attendance', title: 'Regular attendee', earned: att.rows[0].held >= 3 && att.rows[0].attended === att.rows[0].held },
+        { id: 'streak', title: `${Math.max(streak, 7)}-day streak`, earned: streak >= 7 },
+        { id: 'top10', title: 'Top 10 in group', earned: group.rank !== null && group.rank <= 10 && group.size >= 3 },
+        { id: 'homework', title: 'All homework completed', earned: hw.rows[0].total >= 3 && hw.rows[0].done === hw.rows[0].total },
       ];
 
       return {
@@ -179,13 +179,13 @@ export default defineApi({
     auth: 'student',
     async run({ user, body }) {
       const skill = String(body.skill || '');
-      if (!SKILLS.includes(skill)) fail(400, "Ko'nikmani tanlang");
+      if (!SKILLS.includes(skill)) fail(400, 'Select a skill');
       const label = clean(body.label, 80);
-      if (!label) fail(400, 'Test nomini kiriting (masalan: Cambridge 17 — Test 2)');
+      if (!label) fail(400, 'Enter a test name (e.g. Cambridge 17 — Test 2)');
       const max = int(body.max, 40);
       const correct = int(body.correct);
-      if (!max || max < 1 || max > 200) fail(400, "Maksimal ball noto'g'ri");
-      if (correct === null || correct < 0 || correct > max) fail(400, `To'g'ri javoblar 0 dan ${max} gacha bo'lishi kerak`);
+      if (!max || max < 1 || max > 200) fail(400, 'Invalid maximum score');
+      if (correct === null || correct < 0 || correct > max) fail(400, `Correct answers must be between 0 and ${max}`);
       const pct = Math.round((correct / max) * 100);
       const band = resultBand(skill, correct, max);
       const r = await tx(async (db) => {
@@ -226,7 +226,7 @@ export default defineApi({
     auth: 'student',
     async run({ user, body }) {
       const band = Number(body.target_band);
-      if (!(band >= 4 && band <= 9) || (band * 2) % 1 !== 0) fail(400, "Maqsad band 4–9 oralig'ida bo'lishi kerak");
+      if (!(band >= 4 && band <= 9) || (band * 2) % 1 !== 0) fail(400, 'Target band must be between 4 and 9');
       await query('UPDATE students SET target_band=$2 WHERE id=$1', [user.id, band]);
       return { targetBand: band };
     },
@@ -258,7 +258,7 @@ export default defineApi({
       const pctOf = (a, b) => (b ? Math.round((a / b) * 100) : 0);
       return {
         stats: { ...counts.rows[0], attendancePct: pctOf(att.rows[0].a, att.rows[0].e), totalPoints: points.rows[0].total },
-        weekly: weekly.rows.map((w, i) => ({ label: `Hafta ${i + 1}`, pct: pctOf(w.done, w.expected) })),
+        weekly: weekly.rows.map((w, i) => ({ label: `Week ${i + 1}`, pct: pctOf(w.done, w.expected) })),
       };
     },
   },

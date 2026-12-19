@@ -12,8 +12,8 @@ export function fmtWhen(d) {
   const date = new Date(d);
   const now = new Date();
   const same = (a, b) => a.toDateString() === b.toDateString();
-  if (same(date, now)) return `Bugun, ${fmtTime(date)}`;
-  if (same(date, new Date(now.getTime() + 86400e3))) return `Ertaga, ${fmtTime(date)}`;
+  if (same(date, now)) return `Today, ${fmtTime(date)}`;
+  if (same(date, new Date(now.getTime() + 86400e3))) return `Tomorrow, ${fmtTime(date)}`;
   return fmtDateTime(date);
 }
 
@@ -34,7 +34,7 @@ export function toLocalInput(date = new Date()) {
 }
 
 export function dueInfo(dueAt) {
-  if (!dueAt) return { label: 'Muddat yo\'q', late: false };
+  if (!dueAt) return { label: 'No due date', late: false };
   const diff = new Date(dueAt).getTime() - Date.now();
   return { label: fmtDateTime(dueAt), late: diff < 0 };
 }
@@ -44,5 +44,5 @@ export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 export const groupLabel = (g) => (g?.section ? `${g.name} ${g.section}` : g?.name || '');
 export const joinUrl = (code) => `${window.location.origin}/join?code=${code}`;
 
-export const HW_TYPE_LABEL = { listening: 'Listening', reading: 'Reading', writing: 'Writing', speaking: 'Speaking', other: 'Boshqa' };
+export const HW_TYPE_LABEL = { listening: 'Listening', reading: 'Reading', writing: 'Writing', speaking: 'Speaking', other: 'Other' };
 export const SKILL_LABEL = { listening: 'Listening', reading: 'Reading', writing: 'Writing', speaking: 'Speaking' };

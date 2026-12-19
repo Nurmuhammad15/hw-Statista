@@ -25,8 +25,8 @@ export default defineApi({
       const to = String(body.to || '').slice(0, 80);
       const type = String(body.type || '');
       const data = typeof body.data === 'string' ? body.data.slice(0, 20000) : '';
-      if (!from || !to || !TYPES.includes(type)) fail(400, "Ma'lumot noto'g'ri");
-      if (!(await owns(room, from))) fail(403, 'Ruxsat yo\'q');
+      if (!from || !to || !TYPES.includes(type)) fail(400, 'Invalid data');
+      if (!(await owns(room, from))) fail(403, 'Not allowed');
       const { rowCount } = await query('SELECT 1 FROM room_participants WHERE lesson_id=$1 AND peer_id=$2', [room.lesson_id, to]);
       if (!rowCount) return { delivered: false };
       await query('INSERT INTO signals(lesson_id, from_peer, to_peer, type, data) VALUES ($1,$2,$3,$4,$5)',
@@ -41,7 +41,7 @@ export default defineApi({
     auth: 'room',
     async run({ room, query: q }) {
       const peerId = String(q.peer_id || '').slice(0, 80);
-      if (!(await owns(room, peerId))) fail(403, "Ruxsat yo'q");
+      if (!(await owns(room, peerId))) fail(403, 'Not allowed');
       const { rows } = await query(
         `SELECT id, from_peer, type, data FROM signals WHERE lesson_id=$1 AND to_peer=$2 AND id > $3 ORDER BY id LIMIT 200`,
         [room.lesson_id, peerId, int(q.since, 0)]);

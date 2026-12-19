@@ -48,18 +48,18 @@ async function mount(path, user) {
 beforeEach(() => { cleanup(); localStorage.clear(); mockFetch(); globalThis.ResizeObserver = class { observe() {} disconnect() {} }; });
 
 describe('ommaviy sahifalar', () => {
-  it('Landing', async () => { render(<MemoryRouter><ToastProvider><AuthProvider><App /></AuthProvider></ToastProvider></MemoryRouter>); expect(await screen.findByText(/Men o'quvchiman/)).toBeTruthy(); });
+  it('Landing', async () => { render(<MemoryRouter><ToastProvider><AuthProvider><App /></AuthProvider></ToastProvider></MemoryRouter>); expect(await screen.findByText(/I'm a student/)).toBeTruthy(); });
   it('Join', async () => { render(<MemoryRouter initialEntries={['/join?code=abc234']}><ToastProvider><AuthProvider><App /></AuthProvider></ToastProvider></MemoryRouter>); expect(await screen.findByDisplayValue('ABC234')).toBeTruthy(); });
-  it('Teacher login', async () => { render(<MemoryRouter initialEntries={['/teacher/login']}><ToastProvider><AuthProvider><App /></AuthProvider></ToastProvider></MemoryRouter>); expect(await screen.findByText(/Ustoz/)).toBeTruthy(); });
+  it('Teacher login', async () => { render(<MemoryRouter initialEntries={['/teacher/login']}><ToastProvider><AuthProvider><App /></AuthProvider></ToastProvider></MemoryRouter>); expect(await screen.findByText(/Teacher/)).toBeTruthy(); });
 });
 
 describe("o'quvchi sahifalari", () => {
-  const cases = [['/app', /Xush kelibsiz/], ['/app/lessons', /Jonli darslar/], ['/app/homework', /Uy vazifalari/], ['/app/homework/5', /Writing Task 2/], ['/app/progress', /Band dinamikasi/], ['/app/leaderboard', /Reyting/], ['/app/notifications', /Yangi dars/], ['/app/settings', /Sozlamalar/]];
+  const cases = [['/app', /Welcome/], ['/app/lessons', /Live lessons/], ['/app/homework', /Homework/], ['/app/homework/5', /Writing Task 2/], ['/app/progress', /Band trend/], ['/app/leaderboard', /Leaderboard/], ['/app/notifications', /Yangi dars/], ['/app/settings', /Settings/]];
   for (const [path, re] of cases) it(path, async () => { await mount(path, student); expect((await screen.findAllByText(re, {}, { timeout: 3000 })).length).toBeGreaterThan(0); });
 });
 
 describe('ustoz sahifalari', () => {
-  const cases = [['/teacher', /Jonli dars yaratish/], ['/teacher/groups', /Guruhlarim/], ['/teacher/groups/1', /ABC234/], ['/teacher/lessons', /Jonli darslar/], ['/teacher/homework', /Uy vazifalari/], ['/teacher/homework/5', /Javoblar/], ['/teacher/analytics', /Analitika/], ['/teacher/settings', /Sozlamalar/]];
+  const cases = [['/teacher', /Create live lesson/], ['/teacher/groups', /My groups/], ['/teacher/groups/1', /ABC234/], ['/teacher/lessons', /Live lessons/], ['/teacher/homework', /Homework/], ['/teacher/homework/5', /Answers/], ['/teacher/analytics', /Analytics/], ['/teacher/settings', /Settings/]];
   for (const [path, re] of cases) it(path, async () => { await mount(path, teacher); expect((await screen.findAllByText(re, {}, { timeout: 3000 })).length).toBeGreaterThan(0); });
-  it("o'quvchi ustoz sahifasiga kira olmaydi", async () => { await mount('/teacher', student); await waitFor(() => expect(screen.queryByText(/Jonli dars yaratish/)).toBeNull()); });
+  it("o'quvchi ustoz sahifasiga kira olmaydi", async () => { await mount('/teacher', student); await waitFor(() => expect(screen.queryByText(/Create live lesson/)).toBeNull()); });
 });

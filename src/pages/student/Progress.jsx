@@ -20,7 +20,7 @@ export default function StudentProgress() {
     e.preventDefault(); setBusy(true);
     try {
       const { result } = await api.post('progress', 'results-add', { ...form, correct: Number(form.correct), max: Number(form.max) });
-      toast.success(`Saqlandi: band ${bandText(result.band)} · +${result.pct} ball`);
+      toast.success(`Saved: band ${bandText(result.band)} · +${result.pct} points`);
       setForm((f) => ({ ...f, label: '', correct: '' }));
       me.reload(); results.reload();
     } catch (err) { toast.error(err.message); } finally { setBusy(false); }
@@ -32,9 +32,9 @@ export default function StudentProgress() {
   return (
     <div className="page">
       <div className="page-head">
-        <div><h1>Progress</h1><p>IELTS maqsadlaringiz sari yo'lda</p></div>
+        <div><h1>Progress</h1><p>On your way to your IELTS goals</p></div>
         <div className="card row" style={{ padding: '12px 18px' }}><Icon name="target" size={26} style={{ color: 'var(--accent)' }} />
-          <div><b>Maqsad: {bandText(m.targetBand)}+</b><div className="muted small">Hozirgi: {bandText(m.overall)}</div></div></div>
+          <div><b>Target: {bandText(m.targetBand)}+</b><div className="muted small">Current: {bandText(m.overall)}</div></div></div>
       </div>
 
       <div className="grid stats">
@@ -48,38 +48,38 @@ export default function StudentProgress() {
         })}
       </div>
 
-      <Card title="Band dinamikasi (so'nggi 14 kun)" icon="chart">
-        <LineChart points={m.series.map((p) => ({ label: p.date.slice(5).replace('-', '/'), value: p.band }))} min={4} max={9} ticks={5} target={m.targetBand} targetLabel={`Maqsad ${bandText(m.targetBand)}`} />
+      <Card title="Band trend (last 14 days)" icon="chart">
+        <LineChart points={m.series.map((p) => ({ label: p.date.slice(5).replace('-', '/'), value: p.band }))} min={4} max={9} ticks={5} target={m.targetBand} targetLabel={`Target ${bandText(m.targetBand)}`} />
       </Card>
 
       <div className="grid dash-s">
-        <Card title="Test natijasini qo'shish" icon="plus">
+        <Card title="Add a test result" icon="plus">
           <form onSubmit={add} className="col">
             <div className="grid two">
-              <Field label="Ko'nikma">{(id) => <select id={id} className="select" value={form.skill} onChange={set('skill')}>{Object.entries(SKILL_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>}</Field>
-              <Field label="Test nomi">{(id) => <input id={id} className="input" value={form.label} onChange={set('label')} placeholder="Cambridge 17 — Test 2" maxLength={80} required />}</Field>
-              <Field label="To'g'ri javoblar">{(id) => <input id={id} className="input" type="number" min="0" value={form.correct} onChange={set('correct')} required />}</Field>
-              <Field label="Jami savollar">{(id) => <input id={id} className="input" type="number" min="1" value={form.max} onChange={set('max')} required />}</Field>
+              <Field label="Skill">{(id) => <select id={id} className="select" value={form.skill} onChange={set('skill')}>{Object.entries(SKILL_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>}</Field>
+              <Field label="Test name">{(id) => <input id={id} className="input" value={form.label} onChange={set('label')} placeholder="Cambridge 17 — Test 2" maxLength={80} required />}</Field>
+              <Field label="Correct answers">{(id) => <input id={id} className="input" type="number" min="0" value={form.correct} onChange={set('correct')} required />}</Field>
+              <Field label="Total questions">{(id) => <input id={id} className="input" type="number" min="1" value={form.max} onChange={set('max')} required />}</Field>
             </div>
-            <Button type="submit" variant="primary" loading={busy} icon="check">Saqlash</Button>
-            <span className="hint">Natija foizi ball sifatida qo'shiladi (masalan 80% = +80 ball). Listening/Reading 40 savollik testda band IELTS jadvali bo'yicha hisoblanadi.</span>
+            <Button type="submit" variant="primary" loading={busy} icon="check">Save</Button>
+            <span className="hint">The result percentage is added as points (e.g. 80% = +80 points). For 40-question Listening/Reading tests, the band is calculated using the IELTS conversion table.</span>
           </form>
         </Card>
 
-        <Card title="Yutuqlar" icon="trophy">
+        <Card title="Achievements" icon="trophy">
           <div className="col gap-sm">
             {m.achievements.map((a) => (
               <div key={a.id} className="row" style={{ opacity: a.earned ? 1 : .45 }}>
-                <span className={`thumb ${a.earned ? 'ico orange' : 'ico blue'}`}><Icon name={a.earned ? 'star' : 'lock'} size={18} /></span><b>{a.title}</b>{a.earned && <Badge color="green">Olingan</Badge>}
+                <span className={`thumb ${a.earned ? 'ico orange' : 'ico blue'}`}><Icon name={a.earned ? 'star' : 'lock'} size={18} /></span><b>{a.title}</b>{a.earned && <Badge color="green">Earned</Badge>}
               </div>
             ))}
           </div>
         </Card>
       </div>
 
-      <Card title="Natijalar tarixi" icon="file">
-        {results.loading && !results.data ? <Skeleton h={80} /> : !results.data?.results.length ? <Empty title="Hali natija kiritilmagan" /> : (
-          <div className="table-wrap"><table className="table"><thead><tr><th>Sana</th><th>Test</th><th>Ko'nikma</th><th>Natija</th><th>Band</th></tr></thead>
+      <Card title="Result history" icon="file">
+        {results.loading && !results.data ? <Skeleton h={80} /> : !results.data?.results.length ? <Empty title="No results added yet" /> : (
+          <div className="table-wrap"><table className="table"><thead><tr><th>Date</th><th>Test</th><th>Skill</th><th>Result</th><th>Band</th></tr></thead>
             <tbody>{results.data.results.map((r) => (
               <tr key={r.id}><td>{fmtDate(r.created_at)}</td><td>{r.label}</td><td>{SKILL_LABEL[r.skill]}</td><td>{r.correct}/{r.max} ({r.pct}%)</td><td><Badge>{bandText(r.band)}</Badge></td></tr>))}</tbody></table></div>
         )}

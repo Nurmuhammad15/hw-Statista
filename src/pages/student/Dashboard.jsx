@@ -25,34 +25,34 @@ export default function StudentDashboard() {
     <div className="page">
       <div className="page-head">
         <div>
-          <h1>Xush kelibsiz, {user.name.split(' ')[0]}! <span aria-hidden>👋</span></h1>
-          <p>{groupLabel({ name: user.groupName, section: user.groupSection })} guruhi · O'rganishda davom eting!</p>
+          <h1>Welcome, {user.name.split(' ')[0]}! <span aria-hidden>👋</span></h1>
+          <p>{groupLabel({ name: user.groupName, section: user.groupSection })} group · Keep learning!</p>
         </div>
         <div className="grid stats" style={{ gridTemplateColumns: 'repeat(3, minmax(130px, 1fr))', gap: 12 }}>
-          <div className="card stat" style={{ padding: 14 }}><span className="ico orange"><Icon name="star" size={24} /></span><div><b>{m?.points ?? '—'}</b><span className="muted xs">Ballaringiz {m?.weekPoints ? <span style={{ color: 'var(--success)' }}>↑{m.weekPoints}</span> : null}</span></div></div>
-          <div className="card stat" style={{ padding: 14 }}><span className="ico blue"><Icon name="trophy" size={24} /></span><div><b>{m?.rank ? `#${m.rank}` : '—'}</b><span className="muted xs">Guruhdagi o'rin</span></div></div>
-          <div className="card stat" style={{ padding: 14 }}><span className="ico red"><Icon name="flame" size={24} /></span><div><b>{m ? `${m.streak} kun` : '—'}</b><span className="muted xs">Ketma-ket</span></div></div>
+          <div className="card stat" style={{ padding: 14 }}><span className="ico orange"><Icon name="star" size={24} /></span><div><b>{m?.points ?? '—'}</b><span className="muted xs">Your points {m?.weekPoints ? <span style={{ color: 'var(--success)' }}>↑{m.weekPoints}</span> : null}</span></div></div>
+          <div className="card stat" style={{ padding: 14 }}><span className="ico blue"><Icon name="trophy" size={24} /></span><div><b>{m?.rank ? `#${m.rank}` : '—'}</b><span className="muted xs">Rank in group</span></div></div>
+          <div className="card stat" style={{ padding: 14 }}><span className="ico red"><Icon name="flame" size={24} /></span><div><b>{m ? `${m.streak} days` : '—'}</b><span className="muted xs">Day streak</span></div></div>
         </div>
       </div>
 
       <div className="grid dash-s">
         <div className="col gap-lg">
-          <Card title="Faol jonli darslar" icon="video" action={live.length ? <Badge color="green">Hozir efirda</Badge> : null}>
+          <Card title="Active live lessons" icon="video" action={live.length ? <Badge color="green">Live now</Badge> : null}>
             {lessons.loading && !lessons.data ? <Skeleton h={90} /> : live.length ? (
               <div className="list">{live.map((l) => <LessonRow key={l.id} lesson={l} role="student" />)}</div>
             ) : (
-              <Empty title="Hozir jonli dars yo'q">Ustoz darsni boshlaganda bu yerda ko'rinadi.</Empty>
+              <Empty title="No live lessons right now">Lessons will appear here when your teacher starts one.</Empty>
             )}
             {upcoming.length > 0 && (
               <>
-                <div className="label mt" style={{ marginBottom: 4 }}><Icon name="calendar" size={16} />Rejalashtirilgan</div>
+                <div className="label mt" style={{ marginBottom: 4 }}><Icon name="calendar" size={16} />Scheduled</div>
                 <div className="list">{upcoming.slice(0, 3).map((l) => <LessonRow key={l.id} lesson={l} role="student" />)}</div>
               </>
             )}
           </Card>
 
-          <Card title="So'nggi uy vazifalari" icon="clipboard" action={<Link to="/app/homework" className="link">Hammasi <Icon name="arrowRight" size={15} /></Link>}>
-            {hw.loading && !hw.data ? <Skeleton h={120} /> : !hw.data?.homework.length ? <Empty title="Hali uy vazifasi yo'q" /> : (
+          <Card title="Recent homework" icon="clipboard" action={<Link to="/app/homework" className="link">View all <Icon name="arrowRight" size={15} /></Link>}>
+            {hw.loading && !hw.data ? <Skeleton h={120} /> : !hw.data?.homework.length ? <Empty title="No homework yet" /> : (
               <div className="list">
                 {hw.data.homework.slice(0, 4).map((h) => (
                   <div key={h.id} className="list-item clickable" onClick={() => nav(`/app/homework/${h.id}`)}>
@@ -67,10 +67,10 @@ export default function StudentDashboard() {
         </div>
 
         <div className="col gap-lg">
-          <Card title="Sizning progressingiz" icon="chart">
+          <Card title="Your progress" icon="chart">
             {!m ? <Skeleton h={160} /> : (
               <div className="row gap-lg wrap">
-                <Ring value={pctToTarget} label={bandText(m.overall)} sub={`maqsad ${bandText(m.targetBand)}`} />
+                <Ring value={pctToTarget} label={bandText(m.overall)} sub={`target ${bandText(m.targetBand)}`} />
                 <div className="col grow" style={{ minWidth: 150 }}>
                   {m.skills.map((s) => (
                     <div key={s.skill} className="col" style={{ gap: 4 }}>
@@ -83,18 +83,18 @@ export default function StudentDashboard() {
             )}
           </Card>
 
-          <Card title="Guruh reytingi" icon="trophy" action={<Link to="/app/leaderboard" className="link">Hammasi <Icon name="arrowRight" size={15} /></Link>}>
+          <Card title="Group leaderboard" icon="trophy" action={<Link to="/app/leaderboard" className="link">View all <Icon name="arrowRight" size={15} /></Link>}>
             {!board.data ? <Skeleton h={140} /> : (
               <div className="list">
                 {board.data.students.slice(0, 4).map((s) => (
                   <div key={s.id} className="list-item" style={s.me ? { background: 'var(--accent-50)', borderRadius: 12, padding: '10px 8px' } : undefined}>
                     <span className={`rank r${s.rank}`}>{s.rank}</span>
-                    <b className="grow truncate">{s.name}{s.me && ' (siz)'}</b><span className="muted">{s.points} ball</span>
+                    <b className="grow truncate">{s.name}{s.me && ' (you)'}</b><span className="muted">{s.points} pts</span>
                   </div>
                 ))}
                 {board.data.me && board.data.me.rank > 4 && (
                   <div className="list-item" style={{ background: 'var(--accent-50)', borderRadius: 12, padding: '10px 8px' }}>
-                    <span className="rank">{board.data.me.rank}</span><b className="grow">{board.data.me.name} (siz)</b><span className="muted">{board.data.me.points} ball</span>
+                    <span className="rank">{board.data.me.rank}</span><b className="grow">{board.data.me.name} (you)</b><span className="muted">{board.data.me.points} pts</span>
                   </div>
                 )}
               </div>
@@ -102,7 +102,7 @@ export default function StudentDashboard() {
           </Card>
         </div>
       </div>
-      <Button className="hide-desktop" variant="primary" onClick={() => nav('/app/lessons')}>Barcha darslar</Button>
+      <Button className="hide-desktop" variant="primary" onClick={() => nav('/app/lessons')}>All lessons</Button>
     </div>
   );
 }

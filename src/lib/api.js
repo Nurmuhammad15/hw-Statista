@@ -32,13 +32,13 @@ export async function request(file, action, { method = 'GET', query, body, heade
     });
   } catch (e) {
     if (e.name === 'AbortError') throw e;
-    throw new ApiError(0, "Internet bilan aloqa yo'q. Qayta urinib ko'ring.");
+    throw new ApiError(0, 'No internet connection. Please try again.');
   }
   let data = {};
   try { data = await res.json(); } catch { /* bo'sh javob */ }
   if (!res.ok || data.ok === false) {
     if (res.status === 401 && token && auth) onUnauthorized();
-    throw new ApiError(res.status, data.msg || 'Xatolik yuz berdi', data);
+    throw new ApiError(res.status, data.msg || 'Something went wrong', data);
   }
   return data;
 }

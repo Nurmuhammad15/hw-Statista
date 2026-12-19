@@ -9,5 +9,5 @@ await pool.query(
   `INSERT INTO teachers(login, name, password_hash) VALUES ($1,$2,$3)
    ON CONFLICT (lower(login)) DO UPDATE SET password_hash=EXCLUDED.password_hash, name=EXCLUDED.name, fail_count=0, locked_until=NULL`,
   [login, name || login, hashSecret(password)]);
-console.log(`✅ Ustoz tayyor: ${login}`);
+console.log(`✅ Teacher ready: ${login}`);
 await pool.end();

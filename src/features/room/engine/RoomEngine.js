@@ -108,7 +108,7 @@ export class RoomEngine {
       this.every(5000, () => this.heartbeat());
       this.every(350, () => this.measureSpeaking());
     } catch (e) {
-      if (this.status === 'connecting') { this.status = 'error'; this.error = e.message || 'Ulanib bo\'lmadi'; this.emit(); }
+      if (this.status === 'connecting') { this.status = 'error'; this.error = e.message || 'Could not connect'; this.emit(); }
     }
   }
 
@@ -343,8 +343,8 @@ export class RoomEngine {
       try { // kamera yo'q — faqat mikrofon
         const s = await navigator.mediaDevices.getUserMedia({ audio: true });
         this.micTrack = s.getAudioTracks()[0] || null;
-        this.mediaIssue = 'Kamera topilmadi yoki ruxsat berilmadi';
-      } catch { this.mediaIssue = 'Mikrofon/kameraga ruxsat berilmadi — faqat tomosha qilishingiz mumkin'; }
+        this.mediaIssue = 'Camera not found or access was denied';
+      } catch { this.mediaIssue = 'Microphone/camera access was denied. You can only watch'; }
     }
     // Ustoz ochiq boshlaydi; o'quvchi mikrofonni o'chirib, kamerani yoqib kiradi.
     this.micOn = !!this.micTrack && this.role === 'teacher';
@@ -384,7 +384,7 @@ export class RoomEngine {
       try {
         const s = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24 } } });
         this.camTrack = s.getVideoTracks()[0]; this.camOn = true; this.mediaIssue = '';
-      } catch { this.mediaIssue = 'Kameraga ruxsat berilmadi'; this.emit(); return; }
+      } catch { this.mediaIssue = 'Camera access was denied'; this.emit(); return; }
     }
     this.refreshLocalStream(); this.applyAll(); this.broadcastState();
   }

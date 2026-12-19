@@ -11,11 +11,11 @@ export default function StudentLessons() {
   return (
     <div className="page">
       <div className="page-head">
-        <div><h1>Jonli darslar</h1><p>Faqat <b>{groupLabel({ name: user.groupName, section: user.groupSection })}</b> guruhining darslari ko'rsatiladi</p></div>
+        <div><h1>Live lessons</h1><p>Only lessons for <b>{groupLabel({ name: user.groupName, section: user.groupSection })}</b> are shown</p></div>
       </div>
-      <Card title="Darslar" icon="video">
+      <Card title="Lessons" icon="video">
         {loading && !data ? <PageLoader /> : error && !data ? <ErrorBox error={error} onRetry={reload} /> : !data.lessons.length ? (
-          <Empty title="Rejalashtirilgan dars yo'q"><Icon name="calendar" size={28} /><br />Ustoz yangi dars yaratganda bildirishnoma olasiz.</Empty>
+          <Empty title="No scheduled lessons"><Icon name="calendar" size={28} /><br />You'll be notified when your teacher creates a new lesson.</Empty>
         ) : <div className="list">{data.lessons.map((l) => <LessonRow key={l.id} lesson={l} role="student" />)}</div>}
       </Card>
     </div>
