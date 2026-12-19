@@ -27,15 +27,12 @@ export default function Landing() {
         </nav>
         <div className="row">
           <Button variant="ghost" icon={theme === 'dark' ? 'sun' : 'moon'} onClick={() => setTheme(toggleTheme())} aria-label="Theme" />
-          {user
-            ? <Button variant="primary" onClick={() => nav(homeFor(user))}>Go to dashboard</Button>
-            : <><Button className="hide-sm" onClick={() => nav('/teacher/login')}>Teacher login</Button><Button variant="primary" onClick={() => nav('/join')}>Get started</Button></>}
+          {user && <Button variant="primary" onClick={() => nav(homeFor(user))}>Go to dashboard</Button>}
         </div>
       </header>
 
       <main id="top" className="hero">
         <div className="hero-copy">
-          <span className="pill"><Icon name="trophy" size={18} />Your companion for IELTS success</span>
           <h1 className="hero-title">Track your homework.<br /><em>Join live lessons.</em><br />See your results.</h1>
           <p className="lead">Statista is an all-in-one IELTS platform for students and teachers. Study smarter, score higher!</p>
           <div className="row wrap">
