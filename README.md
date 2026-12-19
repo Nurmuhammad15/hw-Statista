@@ -1,71 +1,87 @@
-# Statista IELTS - React and existing databases
+# Statista — IELTS Homework Tracker + Live Classroom
 
-The app uses Vite/React and the existing Statista Supabase project for groups, student login, homework, submissions, and test scores. Online lesson metadata is stored in Supabase. Live video rooms use the Study project's PostgreSQL API.
+`hw-Statista` (uy vazifasi, ball, reyting, progress) va `Study-main` (WebRTC dars, doska, PDF, chat) loyihalari **bitta React + Vercel + Neon** loyihasiga birlashtirildi.
 
-## Project structure
+**Stack:** React 18 · Vite · React Router · Vercel Serverless (`/api`) · Neon PostgreSQL (`pg`) · WebRTC (mesh) · pdf.js
 
-```text
-src/main.jsx                 Login and Dashboard, Live Lessons, Homework,
-                             Progress, Leaderboard, My Groups, Settings
-src/lib/db.js                Supabase queries and login
-src/style.css                Responsive light theme
-api/                         Existing WebRTC room and signaling functions
-public/classroom.html        Live classroom, WebRTC, whiteboard, PDF, chat
-public/legacy/               Original working homework tracker and media
-supabase/migrations/         Online lessons and database login functions
-```
+## Asosiy qoidalar (serverda majburlanadi)
 
-## One time setup
+| Qoida | Qayerda tekshiriladi |
+|---|---|
+| Faqat **ustoz** dars yaratadi | `api/lessons.js → create` (`auth: 'teacher'`) |
+| Dars **aniq bitta guruhga** (`group_id`) bog'lanadi, guruh tanlash majburiy | `create` + `CreateLessonModal` |
+| Bir xil nomli parallel guruhlar mumkin (Elementary **A** / **B**) | `groups` jadvali: `UNIQUE(teacher, name, section)` |
+| O'quvchi **faqat o'z guruhining** darslarini ko'radi | `lessons?action=mine` — guruh **bazadan** olinadi, so'rovdan emas |
+| Boshqa guruh o'quvchisi xonaga kira olmaydi | `lessons?action=enter` → 404 (mavjudligi ham sezilmaydi) |
+| Xona tokeni faqat shu darsga yaraydi, signalizatsiya ishtirokchi egaligini tekshiradi | `signal.js`, `room.js` |
 
-1. Extract the ZIP and open a terminal in the project folder.
-2. Install Node.js 20 or newer, then run:
+`npm run test:api` — shu qoidalarni uchidan-uchiga tekshiradi (45 ta tekshiruv).
 
-   ```bash
-   npm install
-   ```
-
-3. In Supabase Dashboard > SQL Editor, run the SQL files in this order:
-   - If the `assignments` table does not exist yet, run `public/legacy/supabase-assignments.sql`.
-   - Run `supabase/migrations/001_platform.sql`.
-
-4. In the migration, edit the final teacher account INSERT with your own login, display name, and strong password, then run it in SQL Editor. The password is stored as a hash.
-
-5. Copy `.env.example` to `.env.local` and set the PostgreSQL connection string and a long random secret. The existing Statista Supabase URL and publishable key are already in the client; optional overrides are supported in the example file.
-
-   ```env
-   DATABASE_URL=postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require
-   SESSION_SECRET=replace-with-a-long-random-secret
-   SUPABASE_URL=https://ycsnautlqikzldoyzqgc.supabase.co
-   SUPABASE_ANON_KEY=your-supabase-publishable-key
-   VITE_SUPABASE_URL=https://ycsnautlqikzldoyzqgc.supabase.co
-   VITE_SUPABASE_ANON_KEY=your-supabase-publishable-key
-   ```
-
-   Do not place a Supabase service-role secret in browser code.
-
-## Run the app
-
-To run the React pages and read existing Supabase data:
+## Ishga tushirish
 
 ```bash
-npm run dev
+npm install
+cp .env.example .env        # DATABASE_URL, SESSION_SECRET, TEACHER_LOGIN/PASSWORD ni to'ldiring
+npm run db:migrate          # jadvallarni yaratadi (API ham o'zi avtomatik yaratadi)
+npm run dev                 # API :3001 + Vite :5173  →  http://localhost:5173
 ```
 
-To also run room creation and WebRTC API functions locally, configure `.env.local` and run:
+Yangi ustoz: `npm run teacher:add -- login parol "Ism Familiya"`
 
-```bash
-npx vercel dev
+**Tekshiruvlar:** `npm run lint` · `npm test` (sahifa render + doska + WebRTC signalizatsiya) · `npm run test:api` (server ishlab turganda)
+
+## Vercel'ga deploy
+
+1. Repo'ni Vercel'ga ulang (Framework: Vite — `vercel.json` tayyor).
+2. Environment variables: `DATABASE_URL` (Neon), `SESSION_SECRET`, `TEACHER_LOGIN`, `TEACHER_PASSWORD`, `TEACHER_NAME`.
+3. Ixtiyoriy: `TURN_URL`, `TURN_USERNAME`, `TURN_CREDENTIAL` — qiyin tarmoqlarda (mobil internet) video ulanishi uchun **tavsiya etiladi**.
+
+Railway/VPS: `npm run build && npm start` (`server/index.js` `dist/` ni tarqatadi va `api/` ni ishga tushiradi).
+
+## Oqim
+
+- **Ustoz:** `/teacher/login` → Guruhlarim → guruh yaratadi (nom + bo'lim) → **kod/QR** oladi → Jonli dars yaratadi (guruh → bo'lim tanlash) → `Boshlash` → xona.
+- **O'quvchi:** `/join` → ism + guruh kodi (yoki QR) → faqat o'z guruhining darslari. Ro'yxatdan o'tish shart emas.
+- **Token tizimi:** kirgandan so'ng imzolangan sessiya tokeni; ism egalligi brauzerdagi "qurilma kaliti" bilan himoyalanadi. Boshqa qurilmada ism band bo'lsa — ustoz *Guruh → o'quvchi → Kirishni tiklash* qiladi.
+
+## Ball qoidalari (`shared/band.js`, `api/_lib/points.js`)
+
+Uy vazifasi topshirish **+10** (kechiksa +5) · ustoz bahosi **+0…100** · darsda qatnashish **+10** · test natijasi **+foiz**. Hammasi `point_events` daftarida (`ref` orqali takroriy hisoblash yo'q). Reyting — shu daftardan.
+
+## Struktura
+
+```
+api/            Vercel funksiyalari: auth, groups, lessons, room, signal, ice, homework, progress, files
+  _lib/         db, auth (HMAC token), http (defineApi), points
+db/schema.sql   yagona schema (idempotent)
+shared/band.js  IELTS band hisoblash (frontend + API)
+server/         lokal/Railway server
+scripts/        migrate, create-teacher, smoke-test
+src/
+  pages/        public · student · teacher
+  features/room/  LiveRoom, Whiteboard, PdfPanel, VideoGrid, Panels
+    engine/     RoomEngine (WebRTC), whiteboard (vektor amallar jurnali)
+  components/   ui · layout · lessons · homework
+  styles/       tokens (#4f8ef7), base, components, layout, pages, room
+tests/
 ```
 
-Open the localhost address printed by the terminal. Vite's `npm run dev` does not run the Vercel `/api` functions.
+## Eski loyihalardan nima o'zgardi
 
-## Sign-in and data
+**Saqlandi / yaxshilandi:** WebRTC video, mikrofon/kamera/ekran ulashish, chat, doska, PDF darslik, token kirish, uy vazifasi, ball, reyting, progress, bildirishnomalar, ustoz boshqaruvi (chiqarish).
+- Audio/video har doim transceiver bilan ulanadi → kamera/ekran yoqilganda qayta kelishuvsiz ishlaydi.
+- Doska: JPEG o'rniga vektor amallar (tez), undo/redo/clear hamma bilan sinxron, kechikib kirganga snapshot, ustoz o'quvchiga chizish huquqi beradi.
+- Data channel katta xabarlarni bo'laklaydi (PDF sahifa, snapshot).
+- Ustoz paroli kodda emas (scrypt, bazada); tokenlar HMAC; chiqarilgan o'quvchi qayta kira olmaydi (serverda).
+- Supabase → Neon; yagona schema.
 
-- Students sign in with a full name in their selected group and the password already used in the tracker. The existing first-login default is `student123`.
-- Teachers sign in with the account inserted into `teacher_accounts`.
-- The teacher must select a group when scheduling a lesson. Student lesson lists are returned through a database function that checks the student's password and group roster.
-- Homework, progress, points, and leaderboard pages read the existing Supabase tables. The original full tracker remains available at `/legacy/tracker.html`.
+**Ko'chirilmadi (ongli qaror):**
+- Telegram bot orqali dars yaratish (`webhook.py`, cron) — u guruhsiz xona yaratardi, yangi qoidaga zid. Kerak bo'lsa bot ustozni tekshirib, `group_id` bilan `/api/lessons?action=create` ni chaqirishi mumkin.
+- Eski `STAGES` o'quv dasturi, Cambridge test banki, AI avtomatik tekshiruv, peer-chat — o'rniga ustoz topshiriq beradi/baholaydi, o'quvchi test natijasini o'zi kiritadi.
+- Dars yozuvi (recording).
+- Eski Supabase ma'lumotlarini ko'chirish skripti yo'q (schema boshqacha; guruhlarni kod orqali qayta ulash tavsiya etiladi).
 
-## Deployment
-
-Set `DATABASE_URL`, `SESSION_SECRET`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `VITE_SUPABASE_URL`, and `VITE_SUPABASE_ANON_KEY` in Vercel project environment variables. Use the same Supabase project values for both key pairs. Run the Supabase migration before deploying. Build command: `npm run build`.
+## Cheklovlar
+- Mesh WebRTC: ~6–8 ishtirokchigacha yaxshi. Kattaroq sinf uchun SFU (LiveKit va h.k.) kerak.
+- Fayllar bazada (≤2.5 MB, audio/rasm/PDF). Kattasi uchun Vercel Blob/S3.
+- Signalizatsiya short-polling (serverless uchun oddiy); WebSocket bo'lsa tezroq bo'ladi.
