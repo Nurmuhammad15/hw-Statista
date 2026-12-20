@@ -44,8 +44,8 @@ Checks: `npm run lint` · `npm test` · `npm run test:api` (needs the API runnin
 ## Structure
 
 ```
-api/            Vercel functions, one file = one function (Hobby plan allows at most 12): auth, admin, groups, lessons, room, signal, ice, homework, progress, files
-lib/            shared server code (auth, db, validation) — kept OUTSIDE api/ so it is never counted as a function
+api/index.js     the ONLY Vercel function (Hobby plan allows at most 12): dispatches /api/<name> to lib/handlers/<name>.js
+lib/            all server code: handlers/ (auth, admin, groups, lessons, room, signal, ice, homework, progress, files) and shared helpers — kept OUTSIDE api/ so it is never counted as a function
 db/schema.sql   single idempotent schema (also upgrades existing databases)
 src/            React app (pages/public · student · teacher, features/room, components, styles)
 server/         optional local/VPS server (not used on Vercel)

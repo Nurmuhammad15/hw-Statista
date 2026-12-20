@@ -1,5 +1,5 @@
-// Lokal / Railway uchun server: dist/ ni tarqatadi va api/*.js ni Vercel funksiyalari kabi ishga tushiradi.
-// Vercel'da bu fayl ISHLATILMAYDI (api/ papkasi to'g'ridan-to'g'ri funksiyaga aylanadi).
+// Local / VPS server: serves dist/ and runs api/index.js exactly like the Vercel function.
+// This file is NOT used on Vercel.
 import http from 'node:http';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
@@ -17,8 +17,9 @@ const SECURITY = {
   'Referrer-Policy': 'strict-origin-when-cross-origin',
 };
 
-const cache = {};
-const load = async (name) => (cache[name] ??= (await import(`../api/${name}.js`)).default);
+// Same single entry point that Vercel uses (api/index.js); the rewrite /api/<name> -> /api/index?route=<name> is emulated below.
+let dispatcher;
+const load = async () => (dispatcher ??= (await import('../api/index.js')).default);
 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
@@ -26,8 +27,8 @@ http.createServer(async (req, res) => {
 
   if (url.pathname.startsWith('/api/')) {
     const name = url.pathname.slice(5).replace(/\/$/, '');
-    if (!/^[a-z-]+$/.test(name) || !existsSync(join(root, 'api', `${name}.js`))) { res.statusCode = 404; return res.end(); }
-    req.query = Object.fromEntries(url.searchParams);
+    if (!/^[a-z-]+$/.test(name)) { res.statusCode = 404; return res.end(); }
+    req.query = { ...Object.fromEntries(url.searchParams), route: name };
     res.status = (c) => { res.statusCode = c; return res; };
     res.json = (o) => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(o)); };
     try {
@@ -37,7 +38,7 @@ http.createServer(async (req, res) => {
         if (raw.length > 5_000_000) { res.statusCode = 413; return res.end(); }
       }
       try { req.body = raw ? JSON.parse(raw) : {}; } catch { req.body = {}; }
-      return await (await load(name))(req, res);
+      return await (await load())(req, res);
     } catch (e) {
       console.error(e);
       if (!res.writableEnded) { res.statusCode = 500; res.end(); }
