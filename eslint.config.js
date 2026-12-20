@@ -19,5 +19,5 @@ export default [
       'no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
     },
   },
-  { files: ['api/**/*.js', 'server/**/*.js', 'shared/**/*.js'], languageOptions: { globals: globals.node } },
+  { files: ['api/**/*.js', 'lib/**/*.js', 'server/**/*.js', 'shared/**/*.js'], languageOptions: { globals: globals.node } },
 ];

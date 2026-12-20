@@ -1,5 +1,5 @@
 // TURN ma'lumotlari faqat xona tokeni bilan beriladi (STUN'lar frontend'da).
-import { defineApi } from './_lib/http.js';
+import { defineApi } from '../lib/http.js';
 
 export default defineApi({
   '': {

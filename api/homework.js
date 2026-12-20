@@ -3,9 +3,9 @@
  *  Ustoz:    create | update | delete | grade        GET: list, get (barcha topshiriqlar bilan)
  *  O'quvchi: save (qoralama yoki topshirish)          GET: list, get (faqat O'Z guruhi uchun)
  */
-import { query, tx } from './_lib/db.js';
-import { defineApi, fail, clean, cleanMultiline, int } from './_lib/http.js';
-import { award, notifyGroup, notifyStudent } from './_lib/points.js';
+import { query, tx } from '../lib/db.js';
+import { defineApi, fail, clean, cleanMultiline, int } from '../lib/http.js';
+import { award, notifyGroup, notifyStudent } from '../lib/points.js';
 import { HW_TYPES, POINTS } from '../shared/band.js';
 
 const ATTACH_URL = /^(https?:\/\/|\/api\/files\?)/i;

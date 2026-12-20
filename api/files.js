@@ -4,9 +4,9 @@
  *   GET  ?action=get     &id=..   (faylni faqat egasi / shu guruh a'zolari / guruh ustozi ko'ra oladi)
  * Katta fayllar kerak bo'lsa Vercel Blob yoki S3 ga o'tish mumkin (README'ga qarang).
  */
-import { query } from './_lib/db.js';
-import { defineApi, fail, clean } from './_lib/http.js';
-import { randomId } from './_lib/auth-core.js';
+import { query } from '../lib/db.js';
+import { defineApi, fail, clean } from '../lib/http.js';
+import { randomId } from '../lib/auth-core.js';
 
 const MAX = 2.5 * 1024 * 1024;
 /** The first bytes of the file must match the declared type (a client-declared MIME type alone is not trusted). */
@@ -56,7 +56,7 @@ export default defineApi({
     method: 'GET',
     async run({ req, res, query: q }) {
       // The session token is accepted only in the Authorization header (never in the URL, where it would leak into logs).
-      const { authenticate } = await import('./_lib/auth.js');
+      const { authenticate } = await import('../lib/auth.js');
       const fakeReq = { headers: { authorization: req.headers.authorization || '' }, query: {} };
       const who = await authenticate(fakeReq, 'user');
       if (!who) fail(401, 'Sign-in required');

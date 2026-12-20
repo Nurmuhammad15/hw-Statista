@@ -5,15 +5,15 @@
  *   POST ?action=student-login   { login, password }   (students are created by their teacher)
  *   GET  ?action=me
  */
-import { query } from './_lib/db.js';
-import { defineApi, fail, clean } from './_lib/http.js';
-import { signSession, pvOf } from './_lib/auth.js';
+import { query } from '../lib/db.js';
+import { defineApi, fail, clean } from '../lib/http.js';
+import { signSession, pvOf } from '../lib/auth.js';
 import { timingSafeEqual } from 'node:crypto';
-import { hashSecret, verifySecret, sha256 } from './_lib/auth-core.js';
-import { adminConfig, ipAllowed, testMode } from './_lib/admin-config.js';
-import { ipOf } from './_lib/ip.js';
-import { verifyTotp } from './_lib/totp.js';
-import { checkThrottle, checkAdminThrottle, recordFailure } from './_lib/throttle.js';
+import { hashSecret, verifySecret, sha256 } from '../lib/auth-core.js';
+import { adminConfig, ipAllowed, testMode } from '../lib/admin-config.js';
+import { ipOf } from '../lib/ip.js';
+import { verifyTotp } from '../lib/totp.js';
+import { checkThrottle, checkAdminThrottle, recordFailure } from '../lib/throttle.js';
 
 const DUMMY_HASH = hashSecret('dummy-password');
 
@@ -86,7 +86,7 @@ export default defineApi({
     },
   },
 
-  // The administrator lives only in server environment variables (see api/_lib/admin-config.js).
+  // The administrator lives only in server environment variables (see lib/admin-config.js).
   // Username, password and the 6-digit authenticator code are sent together, so nothing is revealed about which one was wrong.
   'admin-login': {
     method: 'POST',

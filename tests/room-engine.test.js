@@ -58,7 +58,7 @@ const waitFor = async (fn, ms = 8000) => { const t = Date.now(); while (Date.now
 describe.skipIf(!up)('RoomEngine (haqiqiy server + fake WebRTC)', () => {
   let t; let g; let lesson; let tEnter; let sEnter; let sSession;
   beforeAll(async () => {
-    const { generateTotp } = await import('../api/_lib/totp.js');
+    const { generateTotp } = await import('../lib/totp.js');
     const adminTok = (await post('/api/auth?action=admin-login', { login: process.env.ADMIN_LOGIN || 'admin', password: process.env.ADMIN_TEST_PASSWORD || 'secret123456', code: generateTotp(process.env.ADMIN_TOTP_SECRET || 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP', Date.now() + 5 * 30000) })).session;
     const school = (await post('/api/admin?action=school-create', { name: `Eng School ${Date.now()}` }, adminTok)).school;
     const tLogin = `eng${Date.now()}`;

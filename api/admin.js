@@ -5,9 +5,9 @@
  *   POST school-create / school-update / school-delete
  *   POST teacher-create / teacher-update / teacher-delete
  */
-import { query } from './_lib/db.js';
-import { defineApi, fail, clean, int } from './_lib/http.js';
-import { hashSecret } from './_lib/auth-core.js';
+import { query } from '../lib/db.js';
+import { defineApi, fail, clean, int } from '../lib/http.js';
+import { hashSecret } from '../lib/auth-core.js';
 
 const LOGIN_RE = /^[A-Za-z0-9._-]{3,30}$/;
 const checkLogin = (v) => {

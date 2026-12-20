@@ -4,9 +4,9 @@
  *  Hamma:    leaderboard
  *  Ustoz:    teacher-overview
  */
-import { query, tx } from './_lib/db.js';
-import { defineApi, fail, clean, int } from './_lib/http.js';
-import { award } from './_lib/points.js';
+import { query, tx } from '../lib/db.js';
+import { defineApi, fail, clean, int } from '../lib/http.js';
+import { award } from '../lib/points.js';
 import { SKILLS, resultBand, roundHalf } from '../shared/band.js';
 
 const TZ = process.env.APP_TZ || 'Asia/Tashkent';

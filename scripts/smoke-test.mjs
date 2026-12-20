@@ -7,7 +7,7 @@ const ADMIN_SECRET = process.env.ADMIN_TOTP_SECRET || 'JBSWY3DPEHPK3PXPJBSWY3DPE
 let adminStep = 0;   // the server runs with ADMIN_TOTP_TEST_MODE=1 (wide window, no replay check)
 const adminCode = () => generateTotp(ADMIN_SECRET, Date.now() + (++adminStep) * 30000);
 const adminLogin = (extra = {}) => call('/api/auth?action=admin-login', { method: 'POST', body: { login: ADMIN, password: ADMIN_PASS, code: adminCode(), ...extra } });
-import { generateTotp } from '../api/_lib/totp.js';
+import { generateTotp } from '../lib/totp.js';
 let passed = 0;
 
 async function call(path, { method = 'GET', body, token, room } = {}) {

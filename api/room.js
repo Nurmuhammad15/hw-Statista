@@ -2,8 +2,8 @@
  * /api/room — xona ichidagi holat (X-Room-Token bilan).
  *   join | heartbeat | leave | kick | presenter (POST),  participants | info (GET)
  */
-import { query } from './_lib/db.js';
-import { defineApi, fail, clean } from './_lib/http.js';
+import { query } from '../lib/db.js';
+import { defineApi, fail, clean } from '../lib/http.js';
 
 const PEER_RE = /^(tr|st)-[a-z0-9-]{4,64}$/;
 const STALE = "interval '20 seconds'";

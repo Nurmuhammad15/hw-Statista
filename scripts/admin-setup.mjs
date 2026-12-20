@@ -5,8 +5,8 @@
 // Copy the three printed values into Vercel -> Settings -> Environment Variables. The password itself is shown once.
 import { randomInt } from 'node:crypto';
 import QRCode from 'qrcode';
-import { hashSecret } from '../api/_lib/auth-core.js';
-import { newTotpSecret, otpauthUri } from '../api/_lib/totp.js';
+import { hashSecret } from '../lib/auth-core.js';
+import { newTotpSecret, otpauthUri } from '../lib/totp.js';
 
 const login = (process.argv[2] || 'admin').trim();
 const given = process.argv[3];

@@ -13,7 +13,7 @@
     "start": "node server/index.js",
     "db:migrate": "node --env-file-if-exists=.env scripts/migrate.mjs",
     "test:api": "node --env-file-if-exists=.env scripts/smoke-test.mjs",
-    "lint": "eslint src api server",
+    "lint": "eslint src api lib server",
     "test": "vitest run",
     "admin:setup": "node scripts/admin-setup.mjs"
   },

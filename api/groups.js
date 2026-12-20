@@ -2,9 +2,9 @@
  * /api/groups — faqat ustoz.
  * Har bir guruh (name + section) alohida qator. Bir xil nomli parallel guruhlar mumkin.
  */
-import { query } from './_lib/db.js';
-import { defineApi, fail, clean, int } from './_lib/http.js';
-import { randomCode, hashSecret } from './_lib/auth-core.js';
+import { query } from '../lib/db.js';
+import { defineApi, fail, clean, int } from '../lib/http.js';
+import { randomCode, hashSecret } from '../lib/auth-core.js';
 
 async function ownGroup(id, teacherId) {
   const { rows: [g] } = await query('SELECT * FROM groups WHERE id=$1 AND teacher_id=$2', [id, teacherId]);

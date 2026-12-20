@@ -4,11 +4,11 @@
  *  O'quvchi: GET mine                         (faqat O'Z guruhining darslari — guruh bazadan olinadi)
  *  Ikkalasi: POST enter                       (xona tokeni; o'quvchi uchun guruh a'zoligi tekshiriladi)
  */
-import { query, tx } from './_lib/db.js';
-import { defineApi, fail, clean, int } from './_lib/http.js';
-import { signRoomToken } from './_lib/auth.js';
-import { hashSecret, verifySecret, randomId } from './_lib/auth-core.js';
-import { award, notifyGroup } from './_lib/points.js';
+import { query, tx } from '../lib/db.js';
+import { defineApi, fail, clean, int } from '../lib/http.js';
+import { signRoomToken } from '../lib/auth.js';
+import { hashSecret, verifySecret, randomId } from '../lib/auth-core.js';
+import { award, notifyGroup } from '../lib/points.js';
 import { POINTS } from '../shared/band.js';
 
 const DURATIONS = [30, 45, 60, 90, 120];

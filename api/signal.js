@@ -4,8 +4,8 @@
  *   GET  ?action=poll   &peer_id=..&since=..
  * Xabar yuboruvchi / oluvchi faqat shu darsning ro'yxatdan o'tgan ishtirokchisi bo'la oladi.
  */
-import { query } from './_lib/db.js';
-import { defineApi, fail, int } from './_lib/http.js';
+import { query } from '../lib/db.js';
+import { defineApi, fail, int } from '../lib/http.js';
 
 const TYPES = ['offer', 'answer', 'candidate', 'bye'];
 
