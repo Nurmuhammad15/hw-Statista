@@ -36,7 +36,7 @@ export default function Landing() {
           <h1 className="hero-title">Track your homework.<br /><em>Join live lessons.</em><br />See your results.</h1>
           <p className="lead">Statista is an all-in-one IELTS platform for students and teachers. Study smarter, score higher!</p>
           <div className="row wrap">
-            <Button variant="primary" size="lg" onClick={() => nav('/join')}><Icon name="grad" size={20} />I'm a student <Icon name="arrowRight" size={18} /></Button>
+            <Button variant="primary" size="lg" onClick={() => nav('/login')}><Icon name="grad" size={20} />I'm a student <Icon name="arrowRight" size={18} /></Button>
             <Button variant="outline" size="lg" onClick={() => nav('/teacher/login')}><Icon name="user" size={20} />I'm a teacher <Icon name="arrowRight" size={18} /></Button>
           </div>
         </div>
@@ -50,13 +50,17 @@ export default function Landing() {
         </div>
       </main>
 
-      <section id="features" className="features">
-        {FEATURES.map((f) => (
-          <div key={f.title} className="card feature">
-            <span className="ico blue"><Icon name={f.icon} size={26} /></span>
-            <div><b>{f.title}</b><p className="muted small">{f.text}</p></div>
-          </div>
-        ))}
+      <section id="features" className="features-section">
+        <h2>Features</h2>
+        <p className="muted">Everything you need to prepare for IELTS, in one place.</p>
+        <div className="features">
+          {FEATURES.map((f) => (
+            <div key={f.title} className="card feature">
+              <span className="ico blue"><Icon name={f.icon} size={26} /></span>
+              <div><b>{f.title}</b><p className="muted small">{f.text}</p></div>
+            </div>
+          ))}
+        </div>
       </section>
     </div>
   );

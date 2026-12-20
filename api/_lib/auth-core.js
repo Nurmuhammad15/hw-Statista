@@ -16,7 +16,8 @@ export function verifySecret(plain, stored) {
 
 const secret = () => {
   const s = process.env.SESSION_SECRET;
-  if (!s || s.length < 16) throw new Error('SESSION_SECRET sozlanmagan (kamida 16 belgi)');
+  if (!s || s.length < 16) throw new Error('SESSION_SECRET is not set (at least 16 characters, 32+ recommended)');
+  if (s.length < 32 && !globalThis.__secretWarned) { globalThis.__secretWarned = true; console.warn('[security] SESSION_SECRET is shorter than 32 characters. Use a long random value.'); }
   return s;
 };
 

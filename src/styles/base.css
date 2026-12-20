@@ -1,5 +1,6 @@
 *, *::before, *::after { box-sizing: border-box; }
 html, body, #root { height: 100%; }
+html { scroll-behavior: smooth; }
 body {
   margin: 0; font-family: var(--font); color: var(--text); background: var(--bg) var(--bg-grad) no-repeat fixed;
   -webkit-font-smoothing: antialiased; font-size: 15px; line-height: 1.45;

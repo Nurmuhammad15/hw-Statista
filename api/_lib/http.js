@@ -21,7 +21,7 @@ export const int = (v, def = null) => {
 
 /**
  * Bitta fayl = bitta serverless funksiya. `actions` — { actionName: { method, auth, run } }.
- *  auth: 'none' | 'teacher' | 'student' | 'user' | 'room'
+ *  auth: 'none' | 'teacher' | 'student' | 'admin' | 'user' | 'room'
  *  run(ctx) obyekt qaytaradi -> { ok: true, ...obyekt }
  */
 export function defineApi(actions) {
@@ -33,13 +33,13 @@ export function defineApi(actions) {
       const action = String(req.query?.action || '');
       const def = actions[action];
       if (!def) return send(404, { ok: false, msg: 'Unknown action' });
-      if (def.method && req.method !== def.method) return send(405, { ok: false, msg: `${def.method} kerak` });
+      if (def.method && req.method !== def.method) return send(405, { ok: false, msg: `${def.method} required` });
 
       const ctx = { req, res, query: req.query || {}, body: req.body && typeof req.body === 'object' ? req.body : {} };
       const mode = def.auth || 'none';
       if (mode !== 'none') {
         const who = await authenticate(req, mode);
-        if (!who) return send(401, { ok: false, msg: 'Kirish talab qilinadi. Qayta kiring.' });
+        if (!who) return send(401, { ok: false, msg: 'Sign-in required. Please sign in again.' });
         Object.assign(ctx, who); // ctx.user yoki ctx.room
       }
       const out = await def.run(ctx);

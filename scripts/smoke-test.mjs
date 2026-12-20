@@ -1,8 +1,13 @@
 // Uchidan-uchiga API testi. Server ishlayotgan bo'lishi kerak: `npm run dev:api` (yoki `npm start`).
 // Muhim tekshiruv: boshqa guruh o'quvchisi darsni ko'rmaydi va xonaga kira olmaydi.
 const BASE = process.env.BASE_URL || 'http://localhost:3001';
-const LOGIN = process.env.TEACHER_LOGIN || 'azizbek';
-const PASS = process.env.TEACHER_PASSWORD || 'secret123';
+const ADMIN = process.env.ADMIN_LOGIN || 'admin';
+const ADMIN_PASS = process.env.ADMIN_TEST_PASSWORD || 'secret123456';
+const ADMIN_SECRET = process.env.ADMIN_TOTP_SECRET || 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
+let adminStep = 0;   // the server runs with ADMIN_TOTP_TEST_MODE=1 (wide window, no replay check)
+const adminCode = () => generateTotp(ADMIN_SECRET, Date.now() + (++adminStep) * 30000);
+const adminLogin = (extra = {}) => call('/api/auth?action=admin-login', { method: 'POST', body: { login: ADMIN, password: ADMIN_PASS, code: adminCode(), ...extra } });
+import { generateTotp } from '../api/_lib/totp.js';
 let passed = 0;
 
 async function call(path, { method = 'GET', body, token, room } = {}) {
@@ -21,24 +26,48 @@ function check(name, cond, extra = '') {
 }
 
 const suffix = Math.random().toString(36).slice(2, 6);
-const T = (await call('/api/auth?action=teacher-login', { method: 'POST', body: { login: LOGIN, password: PASS } }));
-check('Ustoz kirdi', T.ok && T.session);
+// --- Admin creates a school and a teacher
+const A = await adminLogin();
+check('Admin signs in (password + 2-step code)', A.ok && A.session);
+const a = A.session;
+check('Wrong admin password is rejected', (await adminLogin({ password: 'wrong-password' })).status === 401);
+check('Admin sign-in without the 2-step code is rejected', (await adminLogin({ code: '' })).status === 401);
+check('Wrong 2-step code is rejected', (await adminLogin({ code: '000000' })).status === 401);
+check('Wrong admin username is rejected', (await adminLogin({ login: 'nobody-here' })).status === 401);
+check('Admin API needs an admin session', (await call('/api/admin?action=overview', { token: 'garbage' })).status === 401);
+const school = (await call('/api/admin?action=school-create', { method: 'POST', token: a, body: { name: `School ${suffix}` } })).school;
+check('Admin creates a school', !!school?.id);
+check('Duplicate school name is rejected', (await call('/api/admin?action=school-create', { method: 'POST', token: a, body: { name: `school ${suffix.toUpperCase()}` } })).status === 409);
+const LOGIN = `teacher${suffix}`; const PASS = 'Teacher#12345';
+const mkTeacher = (login) => call('/api/admin?action=teacher-create', { method: 'POST', token: a, body: { school_id: school.id, name: 'Test Teacher', login, password: PASS } });
+const tc = await mkTeacher(LOGIN);
+check('Admin adds a teacher to the school', tc.ok && tc.teacher?.id);
+check('Duplicate teacher username is rejected', (await mkTeacher(LOGIN.toUpperCase())).status === 409);
+check('Short teacher password is rejected', (await call('/api/admin?action=teacher-create', { method: 'POST', token: a, body: { school_id: school.id, name: 'X Y', login: `x${suffix}`, password: '123' } })).status === 400);
+const T = await call('/api/auth?action=teacher-login', { method: 'POST', body: { login: LOGIN, password: PASS } });
+check('Teacher signs in', T.ok && T.session);
 const t = T.session;
+check('Teacher cannot use the admin API', (await call('/api/admin?action=overview', { token: t })).status === 401);
+check('Admin session cannot use the teacher API', (await call('/api/groups?action=list', { token: a })).status === 401);
 check("Noto'g'ri parol rad etildi", (await call('/api/auth?action=teacher-login', { method: 'POST', body: { login: LOGIN, password: 'xxx' } })).status === 401);
 
 // --- Guruhlar: bir xil nom, turli bo'lim
 const gA = (await call('/api/groups?action=create', { method: 'POST', token: t, body: { name: `Elementary-${suffix}`, section: 'A' } })).group;
 const gB = (await call('/api/groups?action=create', { method: 'POST', token: t, body: { name: `Elementary-${suffix}`, section: 'B' } })).group;
-check('Bir xil nomli ikki parallel guruh yaratildi', gA && gB && gA.id !== gB.id && gA.code !== gB.code);
+check('Bir xil nomli ikki parallel guruh yaratildi', gA && gB && gA.id !== gB.id);
 check('Aynan bir xil guruhni takror yaratib bo\'lmaydi', (await call('/api/groups?action=create', { method: 'POST', token: t, body: { name: `Elementary-${suffix}`, section: 'a' } })).status === 409);
 
-// --- O'quvchilar guruhga kod bilan birikadi
-const ali = await call('/api/auth?action=student-join', { method: 'POST', body: { name: 'Ali Valiyev', code: gA.code } });
-const vali = await call('/api/auth?action=student-join', { method: 'POST', body: { name: 'Vali Aliyev', code: gB.code.toLowerCase() } });
-check("O'quvchilar o'z guruhiga qo'shildi", ali.ok && vali.ok && ali.user.groupId === gA.id && vali.user.groupId === gB.id);
-check("Ism boshqa qurilmada band bo'lsa rad etiladi", (await call('/api/auth?action=student-join', { method: 'POST', body: { name: 'ali valiyev', code: gA.code } })).status === 409);
-check('Kalit bilan qayta kirish ishlaydi', (await call('/api/auth?action=student-join', { method: 'POST', body: { name: 'Ali Valiyev', code: gA.code, resumeKey: ali.resumeKey } })).ok);
-const sA = ali.session; const sB = vali.session;
+// --- Students are created by the teacher and sign in with username + password
+const mkStudent = (g, name, login) => call('/api/groups?action=add-student', { method: 'POST', token: t, body: { group_id: g.id, name, login, password: 'secret123' } });
+const aliLogin = `ali${suffix}`; const valiLogin = `vali${suffix}`;
+check("Teacher adds students to their groups", (await mkStudent(gA, 'Ali Valiyev', aliLogin)).ok && (await mkStudent(gB, 'Vali Aliyev', valiLogin)).ok);
+check('Duplicate username is rejected', (await mkStudent(gB, 'Other Person', aliLogin.toUpperCase())).status === 409);
+const ali = await call('/api/auth?action=student-login', { method: 'POST', body: { login: aliLogin, password: 'secret123' } });
+const vali = await call('/api/auth?action=student-login', { method: 'POST', body: { login: valiLogin, password: 'secret123' } });
+check('Students sign in with username and password', ali.ok && vali.ok && ali.user.groupId === gA.id && vali.user.groupId === gB.id);
+check('Wrong password is rejected', (await call('/api/auth?action=student-login', { method: 'POST', body: { login: aliLogin, password: 'wrong-pass' } })).status === 401);
+check('Unknown username is rejected', (await call('/api/auth?action=student-login', { method: 'POST', body: { login: `nobody${suffix}`, password: 'secret123' } })).status === 401);
+let sA = ali.session; const sB = vali.session;
 
 // --- Dars yaratish: faqat ustoz, guruh majburiy
 check("O'quvchi dars yarata olmaydi", (await call('/api/lessons?action=create', { method: 'POST', token: sA, body: { group_id: gA.id } })).status === 401);
@@ -95,17 +124,38 @@ check('Reyting: A guruhda faqat A o\'quvchilari', lb.students.length === 1 && lb
 check('Bildirishnomalar', (await call('/api/progress?action=notifications', { token: sA })).notifications.length >= 2);
 
 // --- Fayl
-const up = await call('/api/files?action=upload', { method: 'POST', token: sA, body: { name: 'a.webm', mime: 'audio/webm', data: Buffer.from('hello').toString('base64') } });
+const up = await call('/api/files?action=upload', { method: 'POST', token: sA, body: { name: 'a.webm', mime: 'audio/webm', data: Buffer.from([0x1a, 0x45, 0xdf, 0xa3, 1, 2, 3, 4]).toString('base64') } });
+check('File with fake type is rejected', (await call('/api/files?action=upload', { method: 'POST', token: sA, body: { name: 'x.png', mime: 'image/png', data: Buffer.from('<script>alert(1)</script>').toString('base64') } })).status === 400);
 check('Fayl yuklandi', up.ok);
 const fr = await fetch(BASE + up.file.url, { headers: { Authorization: `Bearer ${sA}` } });
-check('Fayl egasi o\'qiy oladi', fr.status === 200 && (await fr.text()) === 'hello');
+check('Fayl egasi o\'qiy oladi', fr.status === 200 && (await fr.arrayBuffer()).byteLength === 8 && fr.headers.get('content-security-policy')?.includes('sandbox'));
 check('Boshqa guruh o\'quvchisi faylni ola olmaydi', (await fetch(BASE + up.file.url, { headers: { Authorization: `Bearer ${sB}` } })).status === 404);
 
 // --- Ustoz tomoni va yakun
 check('Ustoz analitikasi', (await call('/api/progress?action=teacher-overview', { token: t })).stats.groups >= 2);
-check('Ustoz o\'quvchini tiklaydi', (await call('/api/groups?action=reset-student', { method: 'POST', token: t, body: { student_id: ali.user.id } })).ok);
+check('Teacher changes a student password', (await call('/api/groups?action=set-credentials', { method: 'POST', token: t, body: { student_id: ali.user.id, password: 'newpass123' } })).ok);
+check('Student session ends after the password is changed', (await call('/api/progress?action=me', { token: sA })).status === 401);
+const aliAgain = await call('/api/auth?action=student-login', { method: 'POST', body: { login: aliLogin, password: 'newpass123' } });
+check('New student password works', aliAgain.ok);
+sA = aliAgain.session;
 check('Dars yakunlandi', (await call('/api/lessons?action=end', { method: 'POST', token: t, body: { lesson_id: L.id } })).ok);
 check('Yakunlangan darsga kirib bo\'lmaydi', (await call('/api/lessons?action=enter', { method: 'POST', token: t, body: { lesson_id: L.id } })).status === 410);
+
+// --- Admin panel: counts, edits, 2-step verification, deletes
+const ov = await call('/api/admin?action=overview', { token: a });
+const mine = ov.teachers?.find((x) => x.id === tc.teacher.id);
+check('Admin overview shows students per teacher', mine && mine.students >= 2 && mine.groups >= 2 && mine.schoolId === school.id);
+const sd = await call(`/api/admin?action=school&id=${school.id}`, { token: a });
+check('School page lists its teachers', sd.teachers?.length === 1 && sd.school.students >= 2);
+check('Admin changes a teacher password', (await call('/api/admin?action=teacher-update', { method: 'POST', token: a, body: { id: tc.teacher.id, password: 'NewPass#98765' } })).ok);
+check('Teacher session ends after the password is changed', (await call('/api/groups?action=list', { token: t })).status === 401);
+check('Old teacher password stops working', (await call('/api/auth?action=teacher-login', { method: 'POST', body: { login: LOGIN, password: PASS } })).status === 401);
+check('New teacher password works', (await call('/api/auth?action=teacher-login', { method: 'POST', body: { login: LOGIN, password: 'NewPass#98765' } })).ok);
+check('A school with teachers cannot be deleted', (await call('/api/admin?action=school-delete', { method: 'POST', token: a, body: { id: school.id } })).status === 409);
+
+
+check('Admin deletes the teacher', (await call('/api/admin?action=teacher-delete', { method: 'POST', token: a, body: { id: tc.teacher.id } })).ok);
+check('Admin deletes the empty school', (await call('/api/admin?action=school-delete', { method: 'POST', token: a, body: { id: school.id } })).ok);
 
 // tozalash
 await call('/api/groups?action=delete', { method: 'POST', token: t, body: { id: gA.id } });

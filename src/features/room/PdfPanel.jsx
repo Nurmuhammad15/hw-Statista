@@ -34,7 +34,7 @@ export default function PdfPanel({ onPlace }) {
     try {
       const [pdfjs, worker] = await Promise.all([import('pdfjs-dist'), import('pdfjs-dist/build/pdf.worker.min.js?url')]);
       pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
-      docRef.current = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+      docRef.current = await pdfjs.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise;
       setMeta({ name: file.name, page: 1, total: docRef.current.numPages });
       await new Promise((r) => { requestAnimationFrame(r); });
       await render(1, preview.current, 280, 380);

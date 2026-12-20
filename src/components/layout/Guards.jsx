@@ -8,11 +8,11 @@ export function RequireRole({ role }) {
   const loc = useLocation();
   if (!ready) return <PageLoader />;
   if (!user) {
-    const to = role === 'teacher' ? '/teacher/login' : `/join${loc.state?.code ? `?code=${loc.state.code}` : ''}`;
+    const to = role === 'admin' ? '/admin/login' : role === 'teacher' ? '/teacher/login' : '/login';
     return <Navigate to={to} replace state={{ from: loc.pathname }} />;
   }
-  if (user.role !== role) return <Navigate to={user.role === 'teacher' ? '/teacher' : '/app'} replace />;
+  if (user.role !== role) return <Navigate to={homeFor(user)} replace />;
   return <Outlet />;
 }
 
-export const homeFor = (user) => (user ? (user.role === 'teacher' ? '/teacher' : '/app') : '/');
+export const homeFor = (user) => (user ? ({ admin: '/admin', teacher: '/teacher' }[user.role] || '/app') : '/');

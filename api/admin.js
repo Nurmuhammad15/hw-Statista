@@ -1,0 +1,174 @@
+/**
+ * /api/admin — administrators only.
+ *   GET  overview                 totals + schools + all teachers (with student counts)
+ *   GET  school        ?id=       one school with its teachers
+ *   POST school-create / school-update / school-delete
+ *   POST teacher-create / teacher-update / teacher-delete
+ */
+import { query } from './_lib/db.js';
+import { defineApi, fail, clean, int } from './_lib/http.js';
+import { hashSecret } from './_lib/auth-core.js';
+
+const LOGIN_RE = /^[A-Za-z0-9._-]{3,30}$/;
+const checkLogin = (v) => {
+  const login = clean(v, 30);
+  if (!LOGIN_RE.test(login)) fail(400, 'Username must be 3–30 characters: letters, numbers, dot, dash or underscore');
+  return login;
+};
+const checkPassword = (v, min = 8) => {
+  const pw = String(v || '');
+  if (pw.length < min || pw.length > 100) fail(400, `Password must be ${min}–100 characters`);
+  return pw;
+};
+const schoolName = (v) => {
+  const name = clean(v, 80);
+  if (name.length < 2) fail(400, 'Enter the school name');
+  return name;
+};
+
+const TEACHER_SELECT = `
+  SELECT t.id, t.name, t.login, t.school_id, sc.name AS school_name, t.created_at,
+         (SELECT count(*) FROM groups g WHERE g.teacher_id=t.id)::int AS groups,
+         (SELECT count(*) FROM students s JOIN groups g ON g.id=s.group_id WHERE g.teacher_id=t.id)::int AS students
+    FROM teachers t LEFT JOIN schools sc ON sc.id=t.school_id`;
+const mapTeacher = (r) => ({
+  id: r.id, name: r.name, login: r.login, schoolId: r.school_id, schoolName: r.school_name,
+  groups: r.groups, students: r.students, createdAt: r.created_at,
+});
+
+async function schoolExists(id) {
+  const { rowCount } = await query('SELECT 1 FROM schools WHERE id=$1', [id]);
+  if (!rowCount) fail(404, 'School not found');
+}
+
+export default defineApi({
+  overview: {
+    method: 'GET',
+    auth: 'admin',
+    async run() {
+      const { rows: [t] } = await query(
+        `SELECT (SELECT count(*) FROM schools)::int AS schools, (SELECT count(*) FROM teachers)::int AS teachers,
+                (SELECT count(*) FROM students)::int AS students, (SELECT count(*) FROM groups)::int AS groups`);
+      const { rows: schools } = await query(
+        `SELECT sc.id, sc.name, count(DISTINCT t.id)::int AS teachers, count(st.id)::int AS students
+           FROM schools sc LEFT JOIN teachers t ON t.school_id=sc.id
+                           LEFT JOIN groups g ON g.teacher_id=t.id
+                           LEFT JOIN students st ON st.group_id=g.id
+          GROUP BY sc.id ORDER BY lower(sc.name)`);
+      const { rows: teachers } = await query(`${TEACHER_SELECT} ORDER BY lower(sc.name) NULLS LAST, lower(t.name)`);
+      return { totals: t, schools, teachers: teachers.map(mapTeacher) };
+    },
+  },
+
+  school: {
+    method: 'GET',
+    auth: 'admin',
+    async run({ query: q }) {
+      const { rows: [school] } = await query('SELECT id, name FROM schools WHERE id=$1', [int(q.id)]);
+      if (!school) fail(404, 'School not found');
+      const { rows } = await query(`${TEACHER_SELECT} WHERE t.school_id=$1 ORDER BY lower(t.name)`, [school.id]);
+      const teachers = rows.map(mapTeacher);
+      return { school: { ...school, teachers: teachers.length, students: teachers.reduce((n, x) => n + x.students, 0) }, teachers };
+    },
+  },
+
+  'school-create': {
+    method: 'POST',
+    auth: 'admin',
+    async run({ body }) {
+      const name = schoolName(body.name);
+      try {
+        const { rows: [school] } = await query('INSERT INTO schools(name) VALUES ($1) RETURNING id, name', [name]);
+        return { school };
+      } catch (e) {
+        if (e.code === '23505') fail(409, 'A school with this name already exists');
+        throw e;
+      }
+    },
+  },
+
+  'school-update': {
+    method: 'POST',
+    auth: 'admin',
+    async run({ body }) {
+      const name = schoolName(body.name);
+      try {
+        const { rowCount } = await query('UPDATE schools SET name=$2 WHERE id=$1', [int(body.id), name]);
+        if (!rowCount) fail(404, 'School not found');
+      } catch (e) {
+        if (e.code === '23505') fail(409, 'A school with this name already exists');
+        throw e;
+      }
+      return {};
+    },
+  },
+
+  'school-delete': {
+    method: 'POST',
+    auth: 'admin',
+    async run({ body }) {
+      const id = int(body.id);
+      await schoolExists(id);
+      const { rows: [{ n }] } = await query('SELECT count(*)::int AS n FROM teachers WHERE school_id=$1', [id]);
+      if (n) fail(409, 'This school still has teachers. Move or delete them first.');
+      await query('DELETE FROM schools WHERE id=$1', [id]);
+      return {};
+    },
+  },
+
+  'teacher-create': {
+    method: 'POST',
+    auth: 'admin',
+    async run({ body }) {
+      const schoolId = int(body.school_id);
+      await schoolExists(schoolId);
+      const name = clean(body.name, 60);
+      if (name.length < 2) fail(400, "Enter the teacher's name");
+      const login = checkLogin(body.login);
+      const password = checkPassword(body.password);
+      try {
+        const { rows: [t] } = await query(
+          'INSERT INTO teachers(login, name, password_hash, school_id) VALUES ($1,$2,$3,$4) RETURNING id, name, login',
+          [login, name, hashSecret(password), schoolId]);
+        return { teacher: t };
+      } catch (e) {
+        if (e.code === '23505') fail(409, 'This username is already taken');
+        throw e;
+      }
+    },
+  },
+
+  'teacher-update': {
+    method: 'POST',
+    auth: 'admin',
+    async run({ body }) {
+      const params = [int(body.id)];
+      const sets = [];
+      const add = (col, val) => { params.push(val); sets.push(`${col}=$${params.length}`); };
+      if (body.name !== undefined) { const n = clean(body.name, 60); if (n.length < 2) fail(400, "Enter the teacher's name"); add('name', n); }
+      if (body.login !== undefined && String(body.login).trim() !== '') add('login', checkLogin(body.login));
+      if (body.school_id !== undefined && body.school_id !== null && body.school_id !== '') { const sid = int(body.school_id); await schoolExists(sid); add('school_id', sid); }
+      if (body.password) { add('password_hash', hashSecret(checkPassword(body.password))); sets.push('fail_count=0', 'locked_until=NULL'); }
+      if (!sets.length) fail(400, 'Nothing to update');
+      try {
+        const { rowCount } = await query(`UPDATE teachers SET ${sets.join(', ')} WHERE id=$1`, params);
+        if (!rowCount) fail(404, 'Teacher not found');
+      } catch (e) {
+        if (e.code === '23505') fail(409, 'This username is already taken');
+        throw e;
+      }
+      return {};
+    },
+  },
+
+  // Deleting a teacher also deletes their groups, students, lessons and homework (database cascade).
+  'teacher-delete': {
+    method: 'POST',
+    auth: 'admin',
+    async run({ body }) {
+      const { rowCount } = await query('DELETE FROM teachers WHERE id=$1', [int(body.id)]);
+      if (!rowCount) fail(404, 'Teacher not found');
+      return {};
+    },
+  },
+});

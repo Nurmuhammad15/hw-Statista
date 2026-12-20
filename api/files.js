@@ -9,6 +9,23 @@ import { defineApi, fail, clean } from './_lib/http.js';
 import { randomId } from './_lib/auth-core.js';
 
 const MAX = 2.5 * 1024 * 1024;
+/** The first bytes of the file must match the declared type (a client-declared MIME type alone is not trusted). */
+function looksLike(mime, b) {
+  const m = mime.split(';')[0].toLowerCase();
+  const ascii = (from, to) => b.subarray(from, to).toString('latin1');
+  if (m === 'image/png') return b[0] === 0x89 && ascii(1, 4) === 'PNG';
+  if (m === 'image/jpeg') return b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+  if (m === 'image/gif') return ascii(0, 4) === 'GIF8';
+  if (m === 'image/webp') return ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WEBP';
+  if (m === 'application/pdf') return ascii(0, 5) === '%PDF-';
+  if (m === 'audio/wav') return ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WAVE';
+  if (m === 'audio/ogg') return ascii(0, 4) === 'OggS';
+  if (m === 'audio/webm') return b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3;
+  if (m === 'audio/mpeg') return ascii(0, 3) === 'ID3' || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0);
+  if (m === 'audio/mp4' || m === 'audio/x-m4a') return ascii(4, 8) === 'ftyp';
+  return false;
+}
+
 const MIME_OK = /^(audio\/(webm|ogg|mpeg|mp4|wav|x-m4a)|image\/(png|jpeg|webp|gif)|application\/pdf)(;.*)?$/i;
 
 export default defineApi({
@@ -16,26 +33,31 @@ export default defineApi({
     method: 'POST',
     auth: 'user',
     async run({ user, body }) {
+      if (user.role === 'admin') fail(403, 'Not allowed');
       const mime = String(body.mime || '');
       if (!MIME_OK.test(mime)) fail(400, 'This file type is not supported (audio, image or PDF)');
       const buf = Buffer.from(String(body.data || ''), 'base64');
       if (!buf.length) fail(400, 'The file is empty');
       if (buf.length > MAX) fail(413, 'File is too large (max 2.5 MB)');
+      if (!looksLike(mime, buf)) fail(400, 'The file content does not match its type');
+      const { rows: [{ n }] } = await query(
+        `SELECT count(*)::int AS n FROM files WHERE owner_kind=$1 AND owner_id=$2 AND created_at > now() - interval '1 hour'`, [user.role, user.id]);
+      if (n >= 40) fail(429, 'Upload limit reached. Please try again later.');
       const id = randomId();
       const groupId = user.role === 'student' ? user.groupId : null;
       await query(
         `INSERT INTO files(id, group_id, owner_kind, owner_id, name, mime, size, data) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
-        [id, groupId, user.role, user.id, clean(body.name, 120) || 'fayl', mime.split(';')[0], buf.length, buf]);
-      return { file: { id, url: `/api/files?action=get&id=${id}`, name: clean(body.name, 120) || 'fayl', size: buf.length } };
+        [id, groupId, user.role, user.id, clean(body.name, 120) || 'file', mime.split(';')[0], buf.length, buf]);
+      return { file: { id, url: `/api/files?action=get&id=${id}`, name: clean(body.name, 120) || 'file', size: buf.length } };
     },
   },
 
   get: {
     method: 'GET',
     async run({ req, res, query: q }) {
-      // <audio>/<a> teglari header yubora olmagani uchun token ?t= orqali ham qabul qilinadi.
+      // The session token is accepted only in the Authorization header (never in the URL, where it would leak into logs).
       const { authenticate } = await import('./_lib/auth.js');
-      const fakeReq = { headers: { authorization: req.headers.authorization || `Bearer ${q.t || ''}` }, query: {} };
+      const fakeReq = { headers: { authorization: req.headers.authorization || '' }, query: {} };
       const who = await authenticate(fakeReq, 'user');
       if (!who) fail(401, 'Sign-in required');
       const { rows: [f] } = await query(
@@ -51,6 +73,7 @@ export default defineApi({
       res.setHeader('Content-Length', f.size);
       res.setHeader('Content-Disposition', `inline; filename*=UTF-8''${encodeURIComponent(f.name)}`);
       res.setHeader('Cache-Control', 'private, max-age=3600');
+      if (f.mime !== 'application/pdf') res.setHeader('Content-Security-Policy', "sandbox; default-src 'none'");
       res.statusCode = 200;
       res.end(f.data);
       return undefined;

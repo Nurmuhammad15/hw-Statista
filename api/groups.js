@@ -4,7 +4,7 @@
  */
 import { query } from './_lib/db.js';
 import { defineApi, fail, clean, int } from './_lib/http.js';
-import { randomCode } from './_lib/auth-core.js';
+import { randomCode, hashSecret } from './_lib/auth-core.js';
 
 async function ownGroup(id, teacherId) {
   const { rows: [g] } = await query('SELECT * FROM groups WHERE id=$1 AND teacher_id=$2', [id, teacherId]);
@@ -21,8 +21,20 @@ async function uniqueCode() {
   fail(500, 'Could not generate a code, please try again');
 }
 
+const LOGIN_RE = /^[A-Za-z0-9._-]{3,30}$/;
+const checkLogin = (v) => {
+  const login = clean(v, 30);
+  if (!LOGIN_RE.test(login)) fail(400, 'Username must be 3–30 characters: letters, numbers, dot, dash or underscore');
+  return login;
+};
+const checkPassword = (v) => {
+  const pw = String(v || '');
+  if (pw.length < 8 || pw.length > 100) fail(400, 'Password must be 8–100 characters');
+  return pw;
+};
+
 const mapGroup = (g) => ({
-  id: g.id, name: g.name, section: g.section, code: g.code,
+  id: g.id, name: g.name, section: g.section,
   label: g.section ? `${g.name} ${g.section}` : g.name,
   studentCount: Number(g.student_count ?? 0), createdAt: g.created_at,
   liveLessonId: g.live_lesson_id || null,
@@ -89,43 +101,43 @@ export default defineApi({
     },
   },
 
-  'regen-code': {
-    method: 'POST',
-    auth: 'teacher',
-    async run({ user, body }) {
-      const g = await ownGroup(int(body.id), user.id);
-      const { rows: [u] } = await query('UPDATE groups SET code=$2 WHERE id=$1 RETURNING *', [g.id, await uniqueCode()]);
-      return { group: mapGroup(u) };
-    },
-  },
-
   students: {
     method: 'GET',
     auth: 'teacher',
     async run({ user, query: q }) {
       const g = await ownGroup(int(q.group_id), user.id);
       const { rows } = await query(
-        `SELECT s.id, s.name, s.target_band, s.last_seen, (s.claim_hash IS NOT NULL) AS claimed,
+        `SELECT s.id, s.name, s.target_band, s.last_seen, s.login, (s.password_hash IS NOT NULL) AS has_password,
                 COALESCE((SELECT sum(points) FROM point_events p WHERE p.student_id=s.id),0)::int AS points,
                 (SELECT count(*) FROM submissions b WHERE b.student_id=s.id AND b.status IN ('submitted','graded'))::int AS submitted
            FROM students s WHERE s.group_id=$1 ORDER BY lower(s.name)`, [g.id]);
       return { group: mapGroup(g), students: rows.map((r) => ({
-        id: r.id, name: r.name, points: r.points, submitted: r.submitted, claimed: r.claimed, lastSeen: r.last_seen,
+        id: r.id, name: r.name, login: r.login, hasPassword: r.has_password, points: r.points, submitted: r.submitted, lastSeen: r.last_seen,
       })) };
     },
   },
 
-  'add-students': {
+  'add-student': {
     method: 'POST',
     auth: 'teacher',
     async run({ user, body }) {
       const g = await ownGroup(int(body.group_id), user.id);
-      const names = [...new Set((Array.isArray(body.names) ? body.names : String(body.names || '').split('\n'))
-        .map((n) => clean(n, 60)).filter((n) => n.length >= 2))].slice(0, 100);
-      if (!names.length) fail(400, 'Enter the names');
-      const { rowCount } = await query(
-        `INSERT INTO students(group_id, name) SELECT $1, unnest($2::text[]) ON CONFLICT DO NOTHING`, [g.id, names]);
-      return { added: rowCount };
+      const name = clean(body.name, 60);
+      if (name.length < 2) fail(400, "Enter the student's name");
+      const login = checkLogin(body.login);
+      const password = checkPassword(body.password);
+      try {
+        const { rows: [st] } = await query(
+          'INSERT INTO students(group_id, name, login, password_hash) VALUES ($1,$2,$3,$4) RETURNING id, name, login',
+          [g.id, name, login, hashSecret(password)]);
+        return { student: st };
+      } catch (e) {
+        if (e.code === '23505') {
+          if (String(e.constraint || '').includes('login')) fail(409, 'This username is already taken');
+          fail(409, 'A student with this name is already in the group');
+        }
+        throw e;
+      }
     },
   },
 
@@ -141,15 +153,25 @@ export default defineApi({
     },
   },
 
-  // Ism boshqa qurilmada band bo'lib qolganda ustoz kirishni tiklaydi.
-  'reset-student': {
+  // Teacher sets a new username and/or password for a student.
+  'set-credentials': {
     method: 'POST',
     auth: 'teacher',
     async run({ user, body }) {
-      const { rowCount } = await query(
-        `UPDATE students s SET claim_hash=NULL FROM groups g
-          WHERE s.id=$1 AND g.id=s.group_id AND g.teacher_id=$2`, [int(body.student_id), user.id]);
-      if (!rowCount) fail(404, 'Student not found');
+      const params = [int(body.student_id), user.id];
+      const sets = [];
+      if (body.login !== undefined && String(body.login).trim() !== '') { params.push(checkLogin(body.login)); sets.push(`login=$${params.length}`); }
+      if (body.password) { params.push(hashSecret(checkPassword(body.password))); sets.push(`password_hash=$${params.length}`); }
+      if (!sets.length) fail(400, 'Nothing to update');
+      try {
+        const { rowCount } = await query(
+          `UPDATE students s SET ${sets.join(', ')}, fail_count=0, locked_until=NULL FROM groups g
+            WHERE s.id=$1 AND g.id=s.group_id AND g.teacher_id=$2`, params);
+        if (!rowCount) fail(404, 'Student not found');
+      } catch (e) {
+        if (e.code === '23505') fail(409, 'This username is already taken');
+        throw e;
+      }
       return {};
     },
   },

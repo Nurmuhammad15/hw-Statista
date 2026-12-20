@@ -42,7 +42,6 @@ export function dueInfo(dueAt) {
 export const bandText = (b) => (b === null || b === undefined ? '—' : Number(b).toFixed(1));
 export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 export const groupLabel = (g) => (g?.section ? `${g.name} ${g.section}` : g?.name || '');
-export const joinUrl = (code) => `${window.location.origin}/join?code=${code}`;
 
 export const HW_TYPE_LABEL = { listening: 'Listening', reading: 'Reading', writing: 'Writing', speaking: 'Speaking', other: 'Other' };
 export const SKILL_LABEL = { listening: 'Listening', reading: 'Reading', writing: 'Writing', speaking: 'Speaking' };

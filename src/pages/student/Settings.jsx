@@ -34,7 +34,7 @@ export default function StudentSettings() {
         <Card title="Appearance and sign out" icon="settings">
           <div className="col">
             <Segmented value={theme} onChange={(t) => { applyTheme(t); setTheme(t); }} options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} />
-            <p className="hint">On this device, your name is protected by a device key. To sign in from another device, ask your teacher to reset your access.</p>
+            <p className="hint">Forgot your password? Ask your teacher to set a new one for you.</p>
             <div><Button variant="soft-danger" onClick={() => { logout(); nav('/'); }}>Log out</Button></div>
           </div>
         </Card>

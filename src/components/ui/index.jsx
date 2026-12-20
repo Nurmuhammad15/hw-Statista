@@ -1,5 +1,4 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import QRCode from 'qrcode';
 import Icon from './Icon';
 import { avatarColor, initials } from '../../lib/format';
 
@@ -110,16 +109,6 @@ export function Dropdown({ trigger, children }) {
       {open && <div className="menu" onClick={() => setOpen(false)}>{children}</div>}
     </div>
   );
-}
-
-export function QrImage({ value, size = 180 }) {
-  const [src, setSrc] = useState('');
-  useEffect(() => {
-    let alive = true;
-    QRCode.toDataURL(value, { width: size * 2, margin: 1, color: { dark: '#0f1b3d', light: '#ffffff' } }).then((u) => alive && setSrc(u));
-    return () => { alive = false; };
-  }, [value, size]);
-  return src ? <img src={src} width={size} height={size} alt="QR code" style={{ borderRadius: 12, background: '#fff' }} /> : <div className="skeleton" style={{ width: size, height: size }} />;
 }
 
 export function Ring({ value, size = 150, label, sub }) {

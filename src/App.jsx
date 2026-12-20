@@ -1,11 +1,13 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import AppShell from './components/layout/AppShell';
+import AdminShell from './components/layout/AdminShell';
 import { RequireRole } from './components/layout/Guards';
 import { PageLoader } from './components/ui';
 import Landing from './pages/public/Landing';
-import JoinPage from './pages/public/JoinPage';
+import StudentLogin from './pages/public/StudentLogin';
 import TeacherLogin from './pages/public/TeacherLogin';
+import AdminLogin from './pages/admin/AdminLogin';
 import NotFound from './pages/public/NotFound';
 import { useAuth } from './context/AuthContext';
 
@@ -27,11 +29,14 @@ const TeacherHomework = lazy(() => import('./pages/teacher/Homework'));
 const TeacherHomeworkDetail = lazy(() => import('./pages/teacher/HomeworkDetail'));
 const TeacherAnalytics = lazy(() => import('./pages/teacher/Analytics'));
 const TeacherSettings = lazy(() => import('./pages/teacher/Settings'));
+const AdminDashboard = lazy(() => import('./pages/admin/Dashboard'));
+const AdminSchoolDetail = lazy(() => import('./pages/admin/SchoolDetail'));
+const AdminSettings = lazy(() => import('./pages/admin/Settings'));
 
 function RequireUser({ children }) {
   const { user, ready } = useAuth();
   if (!ready) return <PageLoader />;
-  return user ? children : <Navigate to="/join" replace />;
+  return user ? children : <Navigate to="/login" replace />;
 }
 
 export default function App() {
@@ -39,8 +44,10 @@ export default function App() {
     <Suspense fallback={<PageLoader />}>
       <Routes>
         <Route path="/" element={<Landing />} />
-        <Route path="/join" element={<JoinPage />} />
+        <Route path="/login" element={<StudentLogin />} />
+        <Route path="/join" element={<Navigate to="/login" replace />} />
         <Route path="/teacher/login" element={<TeacherLogin />} />
+        <Route path="/admin/login" element={<AdminLogin />} />
 
         <Route element={<RequireRole role="student" />}>
           <Route path="/app" element={<AppShell />}>
@@ -65,6 +72,14 @@ export default function App() {
             <Route path="homework/:id" element={<TeacherHomeworkDetail />} />
             <Route path="analytics" element={<TeacherAnalytics />} />
             <Route path="settings" element={<TeacherSettings />} />
+          </Route>
+        </Route>
+
+        <Route element={<RequireRole role="admin" />}>
+          <Route path="/admin" element={<AdminShell />}>
+            <Route index element={<AdminDashboard />} />
+            <Route path="schools/:id" element={<AdminSchoolDetail />} />
+            <Route path="settings" element={<AdminSettings />} />
           </Route>
         </Route>
 

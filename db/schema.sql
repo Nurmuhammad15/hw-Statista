@@ -11,6 +11,35 @@ CREATE TABLE IF NOT EXISTS teachers (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS teachers_login_uq ON teachers (lower(login));
 
+-- The administrator account is NOT stored in the database (server environment variables only).
+DROP TABLE IF EXISTS admins;
+-- Last accepted two-step code of the administrator (a code can only be used once).
+CREATE TABLE IF NOT EXISTS admin_state (
+  id             smallint PRIMARY KEY CHECK (id = 1),
+  totp_last_step bigint NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS schools (
+  id         serial PRIMARY KEY,
+  name       text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS schools_name_uq ON schools (lower(name));
+
+-- A teacher belongs to one school (NULL = not assigned yet, e.g. teachers created before schools existed).
+ALTER TABLE teachers ADD COLUMN IF NOT EXISTS school_id int REFERENCES schools(id) ON DELETE RESTRICT;
+CREATE INDEX IF NOT EXISTS teachers_school_idx ON teachers (school_id);
+
+-- Failed sign-in attempts per IP address (brute-force protection).
+CREATE TABLE IF NOT EXISTS login_attempts (
+  id         bigserial PRIMARY KEY,
+  ip         text NOT NULL,
+  kind       text NOT NULL DEFAULT 'user',
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE login_attempts ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT 'user';
+CREATE INDEX IF NOT EXISTS login_attempts_ip_idx ON login_attempts (ip, created_at);
+
 -- Guruh: nomi bir xil bo'lishi mumkin (Elementary A / Elementary B), lekin har biri alohida qator va alohida id.
 CREATE TABLE IF NOT EXISTS groups (
   id         serial PRIMARY KEY,
@@ -32,6 +61,13 @@ CREATE TABLE IF NOT EXISTS students (
   last_seen   timestamptz
 );
 CREATE UNIQUE INDEX IF NOT EXISTS students_name_uq ON students (group_id, lower(name));
+
+-- Student sign-in: login + password, created by the teacher (idempotent upgrade for existing databases).
+ALTER TABLE students ADD COLUMN IF NOT EXISTS login         text;
+ALTER TABLE students ADD COLUMN IF NOT EXISTS password_hash text;
+ALTER TABLE students ADD COLUMN IF NOT EXISTS fail_count    int NOT NULL DEFAULT 0;
+ALTER TABLE students ADD COLUMN IF NOT EXISTS locked_until  timestamptz;
+CREATE UNIQUE INDEX IF NOT EXISTS students_login_uq ON students (lower(login)) WHERE login IS NOT NULL;
 
 -- Online dars har doim ANIQ bitta guruhga (group_id) bog'langan.
 CREATE TABLE IF NOT EXISTS lessons (

@@ -9,7 +9,7 @@ const realFetch = globalThis.fetch;
 globalThis.fetch = (u, o) => realFetch(typeof u === 'string' && u.startsWith('/') ? BASE + u : u, o);
 
 let up = false;
-try { const r0 = await realFetch(`${BASE}/api/auth?action=group-by-code&code=ZZZZZZ`); up = r0.status === 404; } catch (e) { up = false; }
+try { const r0 = await realFetch(`${BASE}/api/auth?action=me`); up = r0.status === 401; } catch (e) { up = false; }
 
 const reg = new Map(); let seq = 0;
 class FakeDC {
@@ -58,9 +58,16 @@ const waitFor = async (fn, ms = 8000) => { const t = Date.now(); while (Date.now
 describe.skipIf(!up)('RoomEngine (haqiqiy server + fake WebRTC)', () => {
   let t; let g; let lesson; let tEnter; let sEnter; let sSession;
   beforeAll(async () => {
-    t = (await post('/api/auth?action=teacher-login', { login: process.env.TEACHER_LOGIN || 'azizbek', password: process.env.TEACHER_PASSWORD || 'secret123' })).session;
+    const { generateTotp } = await import('../api/_lib/totp.js');
+    const adminTok = (await post('/api/auth?action=admin-login', { login: process.env.ADMIN_LOGIN || 'admin', password: process.env.ADMIN_TEST_PASSWORD || 'secret123456', code: generateTotp(process.env.ADMIN_TOTP_SECRET || 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP', Date.now() + 5 * 30000) })).session;
+    const school = (await post('/api/admin?action=school-create', { name: `Eng School ${Date.now()}` }, adminTok)).school;
+    const tLogin = `eng${Date.now()}`;
+    await post('/api/admin?action=teacher-create', { school_id: school.id, name: 'Eng Teacher', login: tLogin, password: 'Teacher#12345' }, adminTok);
+    t = (await post('/api/auth?action=teacher-login', { login: tLogin, password: 'Teacher#12345' })).session;
     g = (await post('/api/groups?action=create', { name: `Eng-${Date.now()}`, section: 'A' }, t)).group;
-    sSession = (await post('/api/auth?action=student-join', { name: 'Test Student', code: g.code })).session;
+    const login = `stu${Date.now()}`;
+    await post('/api/groups?action=add-student', { group_id: g.id, name: 'Test Student', login, password: 'secret123' }, t);
+    sSession = (await post('/api/auth?action=student-login', { login, password: 'secret123' })).session;
     lesson = (await post('/api/lessons?action=create', { group_id: g.id, title: 'Engine test' }, t)).lesson;
     tEnter = await post('/api/lessons?action=enter', { lesson_id: lesson.id }, t);
     sEnter = await post('/api/lessons?action=enter', { lesson_id: lesson.id }, sSession);
