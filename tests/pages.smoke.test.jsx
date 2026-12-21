@@ -74,10 +74,10 @@ describe("o'quvchi sahifalari", () => {
 });
 
 describe('admin pages', () => {
-  const cases = [['/admin', /Add school/], ['/admin/schools/1', /Add teacher/], ['/admin/settings', /Two-step verification/]];
+  const cases = [['/admin', /Add school/], ['/admin/schools/1', /Add teacher/], ['/admin/settings', /Passkey/]];
   for (const [path, re] of cases) it(path, async () => { await mount(path, admin); expect((await screen.findAllByText(re, {}, { timeout: 3000 })).length).toBeGreaterThan(0); });
   it('shows students per teacher and the school block', async () => { await mount('/admin', admin); expect((await screen.findAllByText('25')).length).toBeGreaterThan(1); expect((await screen.findAllByText('College No. 1')).length).toBeGreaterThan(0); });
-  it('admin login page', async () => { render(<MemoryRouter initialEntries={['/admin/login']}><ToastProvider><AuthProvider><App /></AuthProvider></ToastProvider></MemoryRouter>); expect(await screen.findByText(/Administrators only/)).toBeTruthy(); });
+  it('admin login page', async () => { render(<MemoryRouter initialEntries={['/admin/login']}><ToastProvider><AuthProvider><App /></AuthProvider></ToastProvider></MemoryRouter>); expect(await screen.findByText(/password and passkey/)).toBeTruthy(); expect(await screen.findByLabelText(/One-time setup secret/)).toBeTruthy(); });
   it('a teacher cannot open the admin panel', async () => { await mount('/admin', teacher); await waitFor(() => expect(screen.queryByText(/Add school/)).toBeNull()); });
 });
 

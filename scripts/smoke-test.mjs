@@ -1,13 +1,11 @@
 // Uchidan-uchiga API testi. Server ishlayotgan bo'lishi kerak: `npm run dev:api` (yoki `npm start`).
 // Muhim tekshiruv: boshqa guruh o'quvchisi darsni ko'rmaydi va xonaga kira olmaydi.
 const BASE = process.env.BASE_URL || 'http://localhost:3001';
-const ADMIN = process.env.ADMIN_LOGIN || 'admin';
-const ADMIN_PASS = process.env.ADMIN_TEST_PASSWORD || 'secret123456';
-const ADMIN_SECRET = process.env.ADMIN_TOTP_SECRET || 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
-let adminStep = 0;   // the server runs with ADMIN_TOTP_TEST_MODE=1 (wide window, no replay check)
-const adminCode = () => generateTotp(ADMIN_SECRET, Date.now() + (++adminStep) * 30000);
-const adminLogin = (extra = {}) => call('/api/auth?action=admin-login', { method: 'POST', body: { login: ADMIN, password: ADMIN_PASS, code: adminCode(), ...extra } });
-import { generateTotp } from '../lib/totp.js';
+import { adminConfig } from '../lib/admin-config.js';
+import { signToken } from '../lib/auth-core.js';
+const cfg = adminConfig();
+if (!cfg.configured) throw new Error('Set ADMIN_LOGIN and ADMIN_PASSWORD_HASH in the local environment first');
+const adminToken = signToken({ typ: 'session', role: 'admin', sub: 0, fp: cfg.fp }, 4 * 60 * 60 * 1000);
 let passed = 0;
 
 async function call(path, { method = 'GET', body, token, room } = {}) {
@@ -27,13 +25,8 @@ function check(name, cond, extra = '') {
 
 const suffix = Math.random().toString(36).slice(2, 6);
 // --- Admin creates a school and a teacher
-const A = await adminLogin();
-check('Admin signs in (password + 2-step code)', A.ok && A.session);
-const a = A.session;
-check('Wrong admin password is rejected', (await adminLogin({ password: 'wrong-password' })).status === 401);
-check('Admin sign-in without the 2-step code is rejected', (await adminLogin({ code: '' })).status === 401);
-check('Wrong 2-step code is rejected', (await adminLogin({ code: '000000' })).status === 401);
-check('Wrong admin username is rejected', (await adminLogin({ login: 'nobody-here' })).status === 401);
+const a = adminToken;
+check('Test admin session authenticates', (await call('/api/admin?action=overview', { token: a })).ok);
 check('Admin API needs an admin session', (await call('/api/admin?action=overview', { token: 'garbage' })).status === 401);
 const school = (await call('/api/admin?action=school-create', { method: 'POST', token: a, body: { name: `School ${suffix}` } })).school;
 check('Admin creates a school', !!school?.id);

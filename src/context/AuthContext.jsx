@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { startAuthentication, startRegistration } from '@simplewebauthn/browser';
 import { api, setUnauthorizedHandler } from '../lib/api';
 import { clearSession, getSession, setSession } from '../lib/session';
 
@@ -35,15 +36,33 @@ export function AuthProvider({ children }) {
     return r.user;
   }, []);
 
-  // Admin sign-in: username + password + 6-digit authenticator code, sent together.
-  const loginAdmin = useCallback(async (login, password, code) => {
-    const r = await api.post('auth', 'admin-login', { login, password, code });
+  // Admin sign-in uses a password followed by a registered passkey. The setup secret is only for first enrollment.
+  const loginAdmin = useCallback(async (login, password, setupToken) => {
+    const bootstrap = !!setupToken;
+    const options = await api.post('auth', bootstrap ? 'admin-passkey-bootstrap-options' : 'admin-passkey-login-options', {
+      login,
+      password,
+      ...(bootstrap ? { setupToken } : {}),
+    });
+    const response = bootstrap
+      ? await startRegistration({ optionsJSON: options.options })
+      : await startAuthentication({ optionsJSON: options.options });
+    const r = await api.post('auth', bootstrap ? 'admin-passkey-bootstrap' : 'admin-passkey-login', {
+      flow: options.flow,
+      response,
+    });
     setSession({ token: r.session, user: r.user });
     setUser(r.user);
     return r.user;
   }, []);
 
-  const value = useMemo(() => ({ user, ready, loginTeacher, loginStudent, loginAdmin, logout }), [user, ready, loginTeacher, loginStudent, loginAdmin, logout]);
+  const addAdminPasskey = useCallback(async () => {
+    const options = await api.post('auth', 'admin-passkey-add-options');
+    const response = await startRegistration({ optionsJSON: options.options });
+    await api.post('auth', 'admin-passkey-add', { flow: options.flow, response });
+  }, []);
+
+  const value = useMemo(() => ({ user, ready, loginTeacher, loginStudent, loginAdmin, addAdminPasskey, logout }), [user, ready, loginTeacher, loginStudent, loginAdmin, addAdminPasskey, logout]);
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;
 }
 export const useAuth = () => useContext(AuthCtx);

@@ -3,6 +3,8 @@
 // Talab: `npm run dev:api` ishlayotgan bo'lishi (aks holda test o'tkazib yuboriladi).
 import { describe, it, expect, beforeAll } from 'vitest';
 import { RoomEngine } from '../src/features/room/engine/RoomEngine';
+import { adminConfig } from '../lib/admin-config.js';
+import { signToken } from '../lib/auth-core.js';
 
 const BASE = process.env.API_URL || 'http://localhost:3001';
 const realFetch = globalThis.fetch;
@@ -58,8 +60,8 @@ const waitFor = async (fn, ms = 8000) => { const t = Date.now(); while (Date.now
 describe.skipIf(!up)('RoomEngine (haqiqiy server + fake WebRTC)', () => {
   let t; let g; let lesson; let tEnter; let sEnter; let sSession;
   beforeAll(async () => {
-    const { generateTotp } = await import('../lib/totp.js');
-    const adminTok = (await post('/api/auth?action=admin-login', { login: process.env.ADMIN_LOGIN || 'admin', password: process.env.ADMIN_TEST_PASSWORD || 'secret123456', code: generateTotp(process.env.ADMIN_TOTP_SECRET || 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP', Date.now() + 5 * 30000) })).session;
+    const cfg = adminConfig();
+    const adminTok = signToken({ typ: 'session', role: 'admin', sub: 0, fp: cfg.fp }, 4 * 60 * 60 * 1000);
     const school = (await post('/api/admin?action=school-create', { name: `Eng School ${Date.now()}` }, adminTok)).school;
     const tLogin = `eng${Date.now()}`;
     await post('/api/admin?action=teacher-create', { school_id: school.id, name: 'Eng Teacher', login: tLogin, password: 'Teacher#12345' }, adminTok);

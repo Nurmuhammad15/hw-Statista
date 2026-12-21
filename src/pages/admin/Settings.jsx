@@ -5,9 +5,26 @@ import { useAuth } from '../../context/AuthContext';
 import { applyTheme, getTheme } from '../../lib/theme';
 
 export default function AdminSettings() {
-  const { user, logout } = useAuth();
+  const { user, logout, addAdminPasskey } = useAuth();
   const nav = useNavigate();
   const [theme, setTheme] = useState(getTheme());
+  const [passkeyBusy, setPasskeyBusy] = useState(false);
+  const [passkeyError, setPasskeyError] = useState('');
+  const [passkeySuccess, setPasskeySuccess] = useState(false);
+
+  const addBackupPasskey = async () => {
+    setPasskeyError('');
+    setPasskeySuccess(false);
+    setPasskeyBusy(true);
+    try {
+      await addAdminPasskey();
+      setPasskeySuccess(true);
+    } catch (error) {
+      setPasskeyError(error.message);
+    } finally {
+      setPasskeyBusy(false);
+    }
+  };
 
   return (
     <div className="page">
@@ -16,18 +33,26 @@ export default function AdminSettings() {
         <Card title="Protection" icon="lock">
           <div className="col gap-lg">
             <div className="row between"><span>Password</span><Badge color="green">Stored on the server only</Badge></div>
-            <div className="row between"><span>Two-step verification</span><Badge color="green">Always required</Badge></div>
+            <div className="row between"><span>Passkey</span><Badge color="green">Always required</Badge></div>
             <div className="row between"><span>Failed sign-ins</span><Badge color="green">Locked after 5 attempts</Badge></div>
             <div className="row between"><span>Session length</span><Badge color="blue">4 hours</Badge></div>
-            <p className="muted small">The administrator&apos;s username, password (as a hash) and two-step key exist only in the server&apos;s environment variables. They are not in the database, the code or this website.</p>
+            <p className="muted small">The username and password hash exist only in server environment variables. Passkey public keys are stored in the application database; private keys remain with your device or passkey provider.</p>
           </div>
         </Card>
         <div className="col gap-lg">
-          <Card title="Change the password or the 2-step key" icon="settings">
+          <Card title="Passkeys" icon="lock">
+            <div className="col gap">
+              <p className="muted small">Add a second passkey on another device so you can still sign in if your primary device is unavailable.</p>
+              {passkeyError && <p className="err" role="alert">{passkeyError}</p>}
+              {passkeySuccess && <p className="muted small" role="status">Backup passkey added.</p>}
+              <div><Button variant="primary" loading={passkeyBusy} onClick={addBackupPasskey}>Add backup passkey</Button></div>
+            </div>
+          </Card>
+          <Card title="Change the admin password" icon="settings">
             <ol className="muted small" style={{ paddingLeft: 18, lineHeight: 1.7 }}>
               <li>On your computer run <code>npm run admin:setup</code>.</li>
-              <li>Copy the new <code>ADMIN_PASSWORD_HASH</code> and <code>ADMIN_TOTP_SECRET</code> into Vercel → Settings → Environment Variables.</li>
-              <li>Redeploy. All admin sessions end automatically.</li>
+              <li>Copy <code>ADMIN_LOGIN</code> and <code>ADMIN_PASSWORD_HASH</code> into Vercel → Settings → Environment Variables. Do not replace the setup secret after passkeys are enrolled.</li>
+              <li>Redeploy. All existing admin sessions end automatically; registered passkeys remain available.</li>
             </ol>
             <p className="muted small">To allow the panel only from certain networks, set <code>ADMIN_ALLOWED_IPS</code> (comma-separated IP addresses).</p>
           </Card>

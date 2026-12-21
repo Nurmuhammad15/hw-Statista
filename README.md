@@ -6,7 +6,7 @@ React 18 · Vite · Vercel Serverless (`/api`) · PostgreSQL (Neon) · WebRTC ·
 
 | Role | Page | How the account is created |
 |---|---|---|
-| **Administrator** | `/admin/login` (not linked on the public site) | Only in server environment variables. Generate with `npm run admin:setup` |
+| **Administrator** | `/admin/login` (not linked on the public site) | Password in server environment variables; passkeys enrolled in the admin panel |
 | **Teacher** | `/teacher/login` | The admin adds the teacher to a school in the Admin panel |
 | **Student** | `/login` | The teacher adds the student to a group (username + password) |
 
@@ -15,10 +15,11 @@ React 18 · Vite · Vercel Serverless (`/api`) · PostgreSQL (Neon) · WebRTC ·
 ## Setup
 
 1. **Database (Neon):** create a free project at https://neon.tech and copy the connection string (with `?sslmode=require`).
-2. **Administrator credentials:** on your own computer run `npm install` and `npm run admin:setup`. It prints `ADMIN_LOGIN`, `ADMIN_PASSWORD_HASH`, `ADMIN_TOTP_SECRET`, your password (shown once) and a QR code for your authenticator app.
-3. **Vercel → Project → Settings → Environment Variables** (Production): `DATABASE_URL`, `SESSION_SECRET` (32+ random characters), and the three `ADMIN_*` values from step 2. Optional: `ADMIN_ALLOWED_IPS`.
+2. **Administrator credentials:** on your own computer run `npm install` and `npm run admin:setup`. It prints `ADMIN_LOGIN`, `ADMIN_PASSWORD_HASH`, a one-time `ADMIN_PASSKEY_SETUP_TOKEN`, and your password (shown once).
+3. **Vercel → Project → Settings → Environment Variables** (Production): set `DATABASE_URL`, `SESSION_SECRET` (32+ random characters), and the three admin values from step 2. Optional: `ADMIN_ALLOWED_IPS`.
 4. Push to `main` and let Vercel deploy (or press **Redeploy**). Tables are created / upgraded automatically on the first request. No separate server is needed: the `api/` folder runs as Vercel serverless functions.
-5. Open `/admin/login`, sign in with username + password + the 6-digit code, then add a school and its teachers.
+5. On the first visit to `/admin/login`, enter the username, password and setup secret, then follow the browser prompt to register your first passkey. After registration, remove `ADMIN_PASSKEY_SETUP_TOKEN` from Vercel and redeploy. Keep a second passkey registered on another device as a backup.
+6. For later sign-ins, enter the username and password and approve the passkey prompt. Passkeys require HTTPS; localhost is supported for local development.
 
 ### Reusing an existing Supabase database without touching its current tables
 
@@ -28,13 +29,13 @@ To copy the older app's groups, students, attendance and submissions into this a
 
 ## Security
 
-- **Admin account lives only on the server** (environment variables): no password in the database, the code or the browser; only a hash is stored. Two-step verification (authenticator app) is mandatory; each code works once. 5 failed sign-ins per IP (20 overall) lock admin sign-in for 15 minutes. Optional IP allow-list. Admin sessions last 4 hours and end automatically when the password hash or 2-step key is rotated.
+- **Admin password is never stored in plaintext**: only its hash and username are kept in server environment variables. A phishing-resistant passkey is required after the password; public credential keys are stored in the application database, while private keys stay with the device or passkey provider. The one-time setup secret is only for initial enrollment; WebAuthn challenges expire after five minutes and cannot be reused. 5 failed sign-ins per IP (20 overall) lock admin sign-in for 15 minutes. Optional IP allow-list. Admin sessions last 4 hours and end automatically when the username or password hash changes.
 - Teachers and students: passwords hashed with scrypt, account lockout, per-IP limit of failed sign-ins; changing a password signs the user out everywhere.
 - HTTPS only (HSTS), strict Content-Security-Policy, clickjacking / MIME-sniffing protection, role checks on every API action, all input validated on the server.
 - Uploads must match their declared type (magic bytes), are size- and rate-limited and served sandboxed; tokens are never put in URLs.
 - No secrets in the repository (`.env` is git-ignored); generic error messages, no debug output.
 
-To rotate the admin password or 2-step key: run `npm run admin:setup` again, replace the values in Vercel and redeploy.
+To change the admin password, run `npm run admin:setup` again, update `ADMIN_LOGIN` and `ADMIN_PASSWORD_HASH` in Vercel, and redeploy. Existing passkeys remain registered; the newly printed setup secret is not needed unless passkey enrollment has not yet been completed.
 
 ## Run locally
 

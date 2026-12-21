@@ -12,11 +12,40 @@ CREATE TABLE IF NOT EXISTS teachers (
 CREATE UNIQUE INDEX IF NOT EXISTS teachers_login_uq ON teachers (lower(login));
 
 -- The administrator account is NOT stored in the database (server environment variables only).
--- Last accepted two-step code of the administrator (a code can only be used once).
+-- Retained for existing installations; administrator authentication now uses WebAuthn passkeys.
 CREATE TABLE IF NOT EXISTS admin_state (
   id             smallint PRIMARY KEY CHECK (id = 1),
   totp_last_step bigint NOT NULL DEFAULT 0
 );
+
+CREATE TABLE IF NOT EXISTS admin_passkey_state (
+  id                     smallint PRIMARY KEY CHECK (id = 1),
+  bootstrap_completed_at timestamptz
+);
+INSERT INTO admin_passkey_state(id) VALUES (1) ON CONFLICT (id) DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS admin_passkeys (
+  credential_id text PRIMARY KEY,
+  public_key    bytea NOT NULL,
+  counter       bigint NOT NULL DEFAULT 0,
+  transports    text[] NOT NULL DEFAULT ARRAY[]::text[],
+  device_type   text NOT NULL CHECK (device_type IN ('singleDevice','multiDevice')),
+  backed_up     boolean NOT NULL DEFAULT false,
+  created_at    timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS admin_passkey_challenges (
+  id         text PRIMARY KEY,
+  challenge  text NOT NULL,
+  kind       text NOT NULL CHECK (kind IN ('bootstrap','login','add')),
+  ip         text NOT NULL,
+  origin     text NOT NULL,
+  rp_id      text NOT NULL,
+  expires_at timestamptz NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  used_at    timestamptz
+);
+CREATE INDEX IF NOT EXISTS admin_passkey_challenges_expiry_idx ON admin_passkey_challenges (expires_at);
 
 CREATE TABLE IF NOT EXISTS schools (
   id         serial PRIMARY KEY,
@@ -239,7 +268,7 @@ CREATE INDEX IF NOT EXISTS legacy_submissions_group_idx ON legacy_submissions (g
 DO $$
 DECLARE t text;
 BEGIN
-  FOREACH t IN ARRAY ARRAY['teachers', 'admin_state', 'schools', 'login_attempts', 'groups', 'students', 'lessons', 'room_participants', 'lesson_kicks', 'attendance', 'signals', 'homework', 'submissions', 'test_results', 'point_events', 'notifications', 'files', 'legacy_attendance', 'legacy_submissions'] LOOP
+  FOREACH t IN ARRAY ARRAY['teachers', 'admin_state', 'admin_passkey_state', 'admin_passkeys', 'admin_passkey_challenges', 'schools', 'login_attempts', 'groups', 'students', 'lessons', 'room_participants', 'lesson_kicks', 'attendance', 'signals', 'homework', 'submissions', 'test_results', 'point_events', 'notifications', 'files', 'legacy_attendance', 'legacy_submissions'] LOOP
     BEGIN
       EXECUTE format('ALTER TABLE %I.%I ENABLE ROW LEVEL SECURITY', current_schema(), t);
     EXCEPTION WHEN insufficient_privilege OR undefined_table THEN NULL;
