@@ -14,6 +14,7 @@ export default function TeacherGroupDetail() {
   const nav = useNavigate();
   const toast = useToast();
   const { data, error, loading, reload } = useAsync(() => api.get('groups', 'students', { group_id: id }), [id]);
+  const history = useAsync(() => api.get('legacy', 'group', { group_id: id }), [id]);
   const all = useGroups();
   const [form, setForm] = useState({ name: '', login: '', password: '' });
   const [created, setCreated] = useState(null);
@@ -80,6 +81,43 @@ export default function TeacherGroupDetail() {
           </form>
         </Card>
       </div>
+
+      <Card title="Imported history (read-only)" icon="clock">
+        <p className="muted small">Records from the previous system are preserved here. They are not counted as current lesson attendance or grades.</p>
+        {history.loading && !history.data ? <PageLoader /> : history.error && !history.data ? (
+          <ErrorBox error={history.error} onRetry={history.reload} />
+        ) : (
+          <div className="col gap-lg mt">
+            <section>
+              <h3>Previous attendance</h3>
+              {!history.data?.attendance.length ? <p className="muted">No imported attendance records.</p> : (
+                <div className="col gap-sm">
+                  {history.data.attendance.map((row, i) => (
+                    <details key={`${row.day}-${i}`} className="callout">
+                      <summary>{row.day}</summary>
+                      <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxHeight: 320, overflow: 'auto' }}>{JSON.stringify(row.records, null, 2)}</pre>
+                    </details>
+                  ))}
+                </div>
+              )}
+            </section>
+            <section>
+              <h3>Previous submissions</h3>
+              {!history.data?.submissions.length ? <p className="muted">No imported submissions.</p> : (
+                <div className="col gap-sm">
+                  {history.data.submissions.map((row, i) => (
+                    <details key={`${row.student_name}-${row.legacy_ts}-${i}`} className="callout">
+                      <summary>{row.student_name} · {row.hw || 'Untitled'}{row.legacy_ts ? ` · ${row.legacy_ts}` : ''}</summary>
+                      <p className="muted small">Stage: {row.stage || '—'} · Lesson: {row.lesson || '—'}</p>
+                      <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxHeight: 320, overflow: 'auto' }}>{JSON.stringify(row.data, null, 2)}</pre>
+                    </details>
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
+        )}
+      </Card>
 
       <Card className="flat"><div className="row between wrap"><span className="muted small">Deleting a group also deletes all its students, lessons and homework.</span>
         <Button variant="soft-danger" size="sm" icon="trash" onClick={() => window.confirm(`Delete the group "${group.label}"? This cannot be undone.`) && run(async () => { await api.post('groups', 'delete', { id: group.id }); nav('/teacher/groups'); })}>Delete group</Button></div></Card>

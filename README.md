@@ -20,6 +20,12 @@ React 18 · Vite · Vercel Serverless (`/api`) · PostgreSQL (Neon) · WebRTC ·
 4. Push to `main` and let Vercel deploy (or press **Redeploy**). Tables are created / upgraded automatically on the first request. No separate server is needed: the `api/` folder runs as Vercel serverless functions.
 5. Open `/admin/login`, sign in with username + password + the 6-digit code, then add a school and its teachers.
 
+### Reusing an existing Supabase database without touching its current tables
+
+If the database already has tables from an older app, set `DB_SCHEMA=statista` in Vercel. Keep the same Supabase project and database, but use its **Session pooler** connection string (port `5432`) in `DATABASE_URL`. Redeploy; this app will create its tables in the new `statista` schema, leaving the existing `public` tables unchanged. Create the teacher account in the Admin panel first.
+
+To copy the older app's groups, students, attendance and submissions into this app, put the same database URL and `DB_SCHEMA=statista` in your local `.env`, set `LEGACY_TEACHER_LOGIN` to the teacher login created above, then run `npm run db:import-legacy`. The import is repeatable: it adds missing groups/students and copies history into read-only archive tables. It never updates or deletes source rows in `public`. Old daily attendance and submissions are shown as imported history and do not count as new lesson attendance or grades.
+
 ## Security
 
 - **Admin account lives only on the server** (environment variables): no password in the database, the code or the browser; only a hash is stored. Two-step verification (authenticator app) is mandatory; each code works once. 5 failed sign-ins per IP (20 overall) lock admin sign-in for 15 minutes. Optional IP allow-list. Admin sessions last 4 hours and end automatically when the password hash or 2-step key is rotated.

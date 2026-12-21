@@ -31,6 +31,17 @@ const routes = {
   'admin/overview': () => ({ totals: { schools: 1, teachers: 1, students: 25, groups: 2 }, schools: [{ id: 1, name: 'College No. 1', teachers: 1, students: 25 }], teachers: [adminTeacher] }),
   'admin/school': () => ({ school: { id: 1, name: 'College No. 1', teachers: 1, students: 25 }, teachers: [adminTeacher] }),
   'groups/list': () => ({ groups: [group] }), 'groups/students': () => ({ group, students: [{ id: 1, name: 'Ali Valiyev', points: 10, submitted: 1, login: 'ali.valiyev', hasPassword: true, lastSeen: null }] }),
+  'legacy/group': () => ({
+    attendance: [{ day: '2024-01-01', records: { 'Student Example': 'present' } }],
+    submissions: [{ student_name: 'Student Example', stage: 'Writing', lesson: 'Lesson 1', hw: 'Essay', data: { files: [] }, legacy_ts: '1704067200000' }],
+  }),
+};
+const storage = new Map();
+const localStorageMock = {
+  clear: () => storage.clear(),
+  getItem: (key) => storage.has(key) ? storage.get(key) : null,
+  setItem: (key, value) => storage.set(key, String(value)),
+  removeItem: (key) => storage.delete(key),
 };
 
 function mockFetch() {
@@ -49,7 +60,7 @@ async function mount(path, user) {
   return render(<MemoryRouter initialEntries={[path]}><ToastProvider><AuthProvider><App /></AuthProvider></ToastProvider></MemoryRouter>);
 }
 
-beforeEach(() => { cleanup(); localStorage.clear(); mockFetch(); globalThis.ResizeObserver = class { observe() {} disconnect() {} }; });
+beforeEach(() => { cleanup(); vi.stubGlobal('localStorage', localStorageMock); localStorage.clear(); mockFetch(); globalThis.ResizeObserver = class { observe() {} disconnect() {} }; });
 
 describe('ommaviy sahifalar', () => {
   it('Landing', async () => { render(<MemoryRouter><ToastProvider><AuthProvider><App /></AuthProvider></ToastProvider></MemoryRouter>); expect(await screen.findByText(/I'm a student/)).toBeTruthy(); });
@@ -73,5 +84,11 @@ describe('admin pages', () => {
 describe('ustoz sahifalari', () => {
   const cases = [['/teacher', /Create live lesson/], ['/teacher/groups', /My groups/], ['/teacher/groups/1', /Add a student/], ['/teacher/lessons', /Live lessons/], ['/teacher/homework', /Homework/], ['/teacher/homework/5', /Answers/], ['/teacher/analytics', /Analytics/], ['/teacher/settings', /Settings/]];
   for (const [path, re] of cases) it(path, async () => { await mount(path, teacher); expect((await screen.findAllByText(re, {}, { timeout: 3000 })).length).toBeGreaterThan(0); });
+  it('shows imported legacy records as read-only history', async () => {
+    await mount('/teacher/groups/1', teacher);
+    expect(await screen.findByText('Imported history (read-only)')).toBeTruthy();
+    expect(await screen.findByText('2024-01-01')).toBeTruthy();
+    expect(await screen.findByText(/Student Example · Essay/)).toBeTruthy();
+  });
   it("o'quvchi ustoz sahifasiga kira olmaydi", async () => { await mount('/teacher', student); await waitFor(() => expect(screen.queryByText(/Create live lesson/)).toBeNull()); });
 });

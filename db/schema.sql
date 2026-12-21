@@ -203,13 +203,43 @@ CREATE TABLE IF NOT EXISTS files (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
+-- Read-only copies of data from the previous schema. The source tables in public are never modified.
+CREATE TABLE IF NOT EXISTS legacy_attendance (
+  id           bigserial PRIMARY KEY,
+  teacher_id   int NOT NULL REFERENCES teachers(id) ON DELETE CASCADE,
+  group_id     int REFERENCES groups(id) ON DELETE SET NULL,
+  group_name   text NOT NULL,
+  day          text NOT NULL,
+  records      jsonb NOT NULL,
+  source_hash  text NOT NULL UNIQUE,
+  imported_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS legacy_attendance_group_idx ON legacy_attendance (group_id, day DESC);
+
+CREATE TABLE IF NOT EXISTS legacy_submissions (
+  id            bigserial PRIMARY KEY,
+  teacher_id    int NOT NULL REFERENCES teachers(id) ON DELETE CASCADE,
+  group_id      int REFERENCES groups(id) ON DELETE SET NULL,
+  student_id    int REFERENCES students(id) ON DELETE SET NULL,
+  group_name    text NOT NULL,
+  student_name  text NOT NULL,
+  stage         text NOT NULL DEFAULT '',
+  lesson        text NOT NULL DEFAULT '',
+  hw            text NOT NULL DEFAULT '',
+  data          jsonb NOT NULL,
+  legacy_ts     bigint,
+  source_hash   text NOT NULL UNIQUE,
+  imported_at   timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS legacy_submissions_group_idx ON legacy_submissions (group_id, legacy_ts DESC);
+
 -- Defence in depth (Supabase and similar): switch on row level security for THIS application's tables and add no
 -- policies, so the public REST/Data API (anon / authenticated roles) can never read or change them. The application
 -- connects as the table owner, which is not affected by RLS. Tables of other applications are never touched.
 DO $$
 DECLARE t text;
 BEGIN
-  FOREACH t IN ARRAY ARRAY['teachers', 'admin_state', 'schools', 'login_attempts', 'groups', 'students', 'lessons', 'room_participants', 'lesson_kicks', 'attendance', 'signals', 'homework', 'submissions', 'test_results', 'point_events', 'notifications', 'files'] LOOP
+  FOREACH t IN ARRAY ARRAY['teachers', 'admin_state', 'schools', 'login_attempts', 'groups', 'students', 'lessons', 'room_participants', 'lesson_kicks', 'attendance', 'signals', 'homework', 'submissions', 'test_results', 'point_events', 'notifications', 'files', 'legacy_attendance', 'legacy_submissions'] LOOP
     BEGIN
       EXECUTE format('ALTER TABLE %I.%I ENABLE ROW LEVEL SECURITY', current_schema(), t);
     EXCEPTION WHEN insufficient_privilege OR undefined_table THEN NULL;

@@ -12,6 +12,7 @@
     "preview": "vite preview",
     "start": "node server/index.js",
     "db:migrate": "node --env-file-if-exists=.env scripts/migrate.mjs",
+    "db:import-legacy": "node --env-file-if-exists=.env scripts/import-legacy.mjs",
     "test:api": "node --env-file-if-exists=.env scripts/smoke-test.mjs",
     "lint": "eslint src api lib server",
     "test": "vitest run",
