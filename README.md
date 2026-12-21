@@ -1,0 +1,57 @@
+# Statista — IELTS homework tracker + live classroom
+
+React 18 · Vite · Vercel Serverless (`/api`) · PostgreSQL (Neon) · WebRTC · pdf.js
+
+## Roles and sign-in
+
+| Role | Page | How the account is created |
+|---|---|---|
+| **Administrator** | `/admin/login` (not linked on the public site) | Only in server environment variables. Generate with `npm run admin:setup` |
+| **Teacher** | `/teacher/login` | The admin adds the teacher to a school in the Admin panel |
+| **Student** | `/login` | The teacher adds the student to a group (username + password) |
+
+**Admin panel:** totals (schools, teachers, students, groups); **Add school**; click a school to see its teachers, add teachers, change a teacher's username / password / school, or delete them; every teacher shows how many students they have.
+
+## Setup
+
+1. **Database (Neon):** create a free project at https://neon.tech and copy the connection string (with `?sslmode=require`).
+2. **Administrator credentials:** on your own computer run `npm install` and `npm run admin:setup`. It prints `ADMIN_LOGIN`, `ADMIN_PASSWORD_HASH`, `ADMIN_TOTP_SECRET`, your password (shown once) and a QR code for your authenticator app.
+3. **Vercel → Project → Settings → Environment Variables** (Production): `DATABASE_URL`, `SESSION_SECRET` (32+ random characters), and the three `ADMIN_*` values from step 2. Optional: `ADMIN_ALLOWED_IPS`.
+4. Push to `main` and let Vercel deploy (or press **Redeploy**). Tables are created / upgraded automatically on the first request. No separate server is needed: the `api/` folder runs as Vercel serverless functions.
+5. Open `/admin/login`, sign in with username + password + the 6-digit code, then add a school and its teachers.
+
+## Security
+
+- **Admin account lives only on the server** (environment variables): no password in the database, the code or the browser; only a hash is stored. Two-step verification (authenticator app) is mandatory; each code works once. 5 failed sign-ins per IP (20 overall) lock admin sign-in for 15 minutes. Optional IP allow-list. Admin sessions last 4 hours and end automatically when the password hash or 2-step key is rotated.
+- Teachers and students: passwords hashed with scrypt, account lockout, per-IP limit of failed sign-ins; changing a password signs the user out everywhere.
+- HTTPS only (HSTS), strict Content-Security-Policy, clickjacking / MIME-sniffing protection, role checks on every API action, all input validated on the server.
+- Uploads must match their declared type (magic bytes), are size- and rate-limited and served sandboxed; tokens are never put in URLs.
+- No secrets in the repository (`.env` is git-ignored); generic error messages, no debug output.
+
+To rotate the admin password or 2-step key: run `npm run admin:setup` again, replace the values in Vercel and redeploy.
+
+## Run locally
+
+```bash
+npm install
+cp .env.example .env     # fill in DATABASE_URL, SESSION_SECRET and the ADMIN_* values from `npm run admin:setup`
+npm run db:migrate       # optional: the API also creates tables automatically
+npm run dev              # API :3001 + Vite :5173
+```
+
+Checks: `npm run lint` · `npm test` · `npm run test:api` (needs the API running).
+
+## Structure
+
+```
+api/index.js     the ONLY Vercel function (Hobby plan allows at most 12): dispatches /api/<name> to lib/handlers/<name>.js
+lib/            all server code: handlers/ (auth, admin, groups, lessons, room, signal, ice, homework, progress, files) and shared helpers — kept OUTSIDE api/ so it is never counted as a function
+db/schema.sql   single idempotent schema (also upgrades existing databases)
+src/            React app (pages/public · student · teacher, features/room, components, styles)
+server/         optional local/VPS server (not used on Vercel)
+scripts/        migrate, create-teacher, smoke-test
+```
+
+## Points
+
+Homework submitted +10 (late +5) · teacher grade +0…100 · attending a live lesson +10 · test result +percent. Everything is stored in `point_events`; the leaderboard is calculated from it.
