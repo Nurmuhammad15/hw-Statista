@@ -33,10 +33,11 @@ export default function AdminSettings() {
         <Card title="Protection" icon="lock">
           <div className="col gap-lg">
             <div className="row between"><span>Password</span><Badge color="green">Stored on the server only</Badge></div>
-            <div className="row between"><span>Passkey</span><Badge color="green">Always required</Badge></div>
+            <div className="row between"><span>Passkey verification</span><Badge color="green">Every 7 days per browser</Badge></div>
+            <div className="row between"><span>Trusted browser</span><Badge color="blue">Password required</Badge></div>
             <div className="row between"><span>Failed sign-ins</span><Badge color="green">Locked after 5 attempts</Badge></div>
             <div className="row between"><span>Session length</span><Badge color="blue">4 hours</Badge></div>
-            <p className="muted small">The username and password hash exist only in server environment variables. Passkey public keys are stored in the application database; private keys remain with your device or passkey provider.</p>
+            <p className="muted small">After passkey verification, this browser receives a protected 7-day trust cookie. During that period, each sign-in still requires your username and password. A different browser or an expired cookie requires passkey verification again. Public passkey keys are stored in the application database; private keys remain with your device or passkey provider.</p>
           </div>
         </Card>
         <div className="col gap-lg">

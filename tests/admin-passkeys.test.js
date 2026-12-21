@@ -26,8 +26,11 @@ vi.mock('@simplewebauthn/server', () => ({
 
 import { hashSecret, verifyToken } from '../lib/auth-core.js';
 import {
+  beginAdminPasswordLogin,
+  beginAdminPasskeyAdd,
   beginAdminPasskeyBootstrap,
   beginAdminPasskeyLogin,
+  finishAdminPasskeyAddAuthorization,
   finishAdminPasskeyLogin,
   finishAdminPasskeyRegistration,
 } from '../lib/admin-passkeys.js';
@@ -50,6 +53,7 @@ describe('admin passkey bootstrap', () => {
     counter: '2',
     transports: ['internal'],
   };
+  const res = { setHeader: vi.fn() };
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -88,6 +92,12 @@ describe('admin passkey bootstrap', () => {
       if (sql.includes('FROM admin_passkey_state')) return { rows: [{ bootstrap_completed_at: null, has_credentials: false }] };
       if (sql.includes('FROM admin_passkeys ORDER BY')) return { rows: [storedCredential] };
       if (sql.includes('FROM admin_passkeys WHERE credential_id')) return { rows: [storedCredential] };
+      if (sql.includes('UPDATE admin_trusted_devices')) {
+        return { rows: [{ expires_at: new Date(Date.now() + 6 * 24 * 60 * 60 * 1000) }] };
+      }
+      if (sql.includes('INSERT INTO admin_trusted_devices')) {
+        return { rows: [{ expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) }] };
+      }
       if (sql.startsWith('INSERT INTO admin_passkey_challenges')) {
         activeChallenge = {
           id: params[0],
@@ -113,6 +123,28 @@ describe('admin passkey bootstrap', () => {
     }));
   });
 
+  it('requires passkey verification without a trusted browser and rotates valid trust cookies', async () => {
+    const emptyReq = { headers: { origin: 'http://localhost:5173', 'x-forwarded-for': '127.0.0.1' } };
+    await expect(beginAdminPasswordLogin(emptyReq, res, { login: 'admin', password }))
+      .rejects.toMatchObject({ status: 428, extra: { requiresPasskey: true } });
+
+    const req = {
+      headers: {
+        origin: 'http://localhost:5173',
+        'x-forwarded-for': '127.0.0.1',
+        cookie: `statista_admin_trust=${'A'.repeat(43)}`,
+      },
+    };
+    const result = await beginAdminPasswordLogin(req, res, { login: 'admin', password });
+    expect(result.user).toMatchObject({ role: 'admin', login: 'admin' });
+    expect(query).toHaveBeenCalledWith(
+      expect.stringContaining('UPDATE admin_trusted_devices'),
+      expect.arrayContaining([expect.any(String), expect.any(String)]),
+    );
+    expect(res.setHeader).toHaveBeenCalledWith('Set-Cookie', expect.stringContaining('HttpOnly'));
+    expect(res.setHeader).toHaveBeenCalledWith('Set-Cookie', expect.stringContaining('SameSite=Strict'));
+  });
+
   it('requires the password and verifies a single-use passkey assertion', async () => {
     const req = { headers: { origin: 'http://localhost:5173', 'x-forwarded-for': '127.0.0.1' } };
     const started = await beginAdminPasskeyLogin(req, { login: 'admin', password });
@@ -123,7 +155,7 @@ describe('admin passkey bootstrap', () => {
       userVerification: 'required',
     }));
 
-    const result = await finishAdminPasskeyLogin(req, {
+    const result = await finishAdminPasskeyLogin(req, res, {
       flow: started.flow,
       response: { id: 'credential-id' },
     });
@@ -136,6 +168,29 @@ describe('admin passkey bootstrap', () => {
       requireUserVerification: true,
     }));
     expect(query).toHaveBeenCalledWith(expect.stringContaining('UPDATE admin_passkeys SET counter'), [3, true, 'credential-id']);
+    expect(res.setHeader).toHaveBeenCalledWith('Set-Cookie', expect.stringContaining('Max-Age=604800'));
+  });
+
+  it('requires a current passkey before enrolling another passkey', async () => {
+    const req = { headers: { origin: 'http://localhost:5173', 'x-forwarded-for': '127.0.0.1' } };
+    const started = await beginAdminPasskeyAdd(req);
+    expect(generateAuthenticationOptions).toHaveBeenCalledWith(expect.objectContaining({
+      allowCredentials: [{ id: 'credential-id', transports: ['internal'] }],
+      userVerification: 'required',
+    }));
+
+    const registration = await finishAdminPasskeyAddAuthorization(req, {
+      flow: started.flow,
+      response: { id: 'credential-id' },
+    });
+    expect(registration.options.challenge).toBe(challengeRow.challenge);
+    expect(generateRegistrationOptions).toHaveBeenCalledWith(expect.objectContaining({
+      authenticatorSelection: { residentKey: 'required', userVerification: 'required' },
+    }));
+    expect(verifyAuthenticationResponse).toHaveBeenCalledWith(expect.objectContaining({
+      expectedChallenge: 'login-challenge',
+      requireUserVerification: true,
+    }));
   });
 
   it('registers the first passkey and rejects reuse of its one-time challenge', async () => {
@@ -162,12 +217,13 @@ describe('admin passkey bootstrap', () => {
       authenticatorSelection: { residentKey: 'required', userVerification: 'required' },
     }));
 
-    const result = await finishAdminPasskeyRegistration(req, {
+    const result = await finishAdminPasskeyRegistration(req, res, {
       flow: started.flow,
       response: { id: 'credential-id' },
     }, 'bootstrap');
     expect(result.user).toMatchObject({ role: 'admin', login: 'admin' });
     expect(verifyToken(result.session, 'session')).toMatchObject({ role: 'admin', fp: expect.any(String) });
+    expect(res.setHeader).toHaveBeenCalledWith('Set-Cookie', expect.stringContaining('Max-Age=604800'));
     expect(verifyRegistrationResponse).toHaveBeenCalledWith(expect.objectContaining({
       expectedChallenge: challengeRow.challenge,
       expectedOrigin: challengeRow.origin,
@@ -175,7 +231,7 @@ describe('admin passkey bootstrap', () => {
       requireUserVerification: true,
     }));
 
-    await expect(finishAdminPasskeyRegistration(req, {
+    await expect(finishAdminPasskeyRegistration(req, res, {
       flow: started.flow,
       response: { id: 'credential-id' },
     }, 'bootstrap')).rejects.toMatchObject({ status: 401 });

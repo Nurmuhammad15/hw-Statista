@@ -36,21 +36,24 @@ export function AuthProvider({ children }) {
     return r.user;
   }, []);
 
-  // Admin sign-in uses a password followed by a registered passkey. The setup secret is only for first enrollment.
+  // A passkey verifies a browser once per week; that browser can use its HttpOnly trust cookie with the password.
   const loginAdmin = useCallback(async (login, password, setupToken) => {
     const bootstrap = !!setupToken;
-    const options = await api.post('auth', bootstrap ? 'admin-passkey-bootstrap-options' : 'admin-passkey-login-options', {
-      login,
-      password,
-      ...(bootstrap ? { setupToken } : {}),
-    });
-    const response = bootstrap
-      ? await startRegistration({ optionsJSON: options.options })
-      : await startAuthentication({ optionsJSON: options.options });
-    const r = await api.post('auth', bootstrap ? 'admin-passkey-bootstrap' : 'admin-passkey-login', {
-      flow: options.flow,
-      response,
-    });
+    let r;
+    if (bootstrap) {
+      const options = await api.post('auth', 'admin-passkey-bootstrap-options', { login, password, setupToken });
+      const response = await startRegistration({ optionsJSON: options.options });
+      r = await api.post('auth', 'admin-passkey-bootstrap', { flow: options.flow, response });
+    } else {
+      try {
+        r = await api.post('auth', 'admin-password-login', { login, password });
+      } catch (error) {
+        if (error.status !== 428 || !error.data?.requiresPasskey) throw error;
+        const options = await api.post('auth', 'admin-passkey-login-options', { login, password });
+        const response = await startAuthentication({ optionsJSON: options.options });
+        r = await api.post('auth', 'admin-passkey-login', { flow: options.flow, response });
+      }
+    }
     setSession({ token: r.session, user: r.user });
     setUser(r.user);
     return r.user;
@@ -58,8 +61,10 @@ export function AuthProvider({ children }) {
 
   const addAdminPasskey = useCallback(async () => {
     const options = await api.post('auth', 'admin-passkey-add-options');
-    const response = await startRegistration({ optionsJSON: options.options });
-    await api.post('auth', 'admin-passkey-add', { flow: options.flow, response });
+    const assertion = await startAuthentication({ optionsJSON: options.options });
+    const registration = await api.post('auth', 'admin-passkey-add-verify', { flow: options.flow, response: assertion });
+    const response = await startRegistration({ optionsJSON: registration.options });
+    await api.post('auth', 'admin-passkey-add', { flow: registration.flow, response });
   }, []);
 
   const value = useMemo(() => ({ user, ready, loginTeacher, loginStudent, loginAdmin, addAdminPasskey, logout }), [user, ready, loginTeacher, loginStudent, loginAdmin, addAdminPasskey, logout]);

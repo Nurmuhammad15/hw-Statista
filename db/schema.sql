@@ -34,6 +34,14 @@ CREATE TABLE IF NOT EXISTS admin_passkeys (
   created_at    timestamptz NOT NULL DEFAULT now()
 );
 
+CREATE TABLE IF NOT EXISTS admin_trusted_devices (
+  token_hash   text PRIMARY KEY,
+  expires_at   timestamptz NOT NULL,
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  last_used_at timestamptz
+);
+CREATE INDEX IF NOT EXISTS admin_trusted_devices_expiry_idx ON admin_trusted_devices (expires_at);
+
 CREATE TABLE IF NOT EXISTS admin_passkey_challenges (
   id         text PRIMARY KEY,
   challenge  text NOT NULL,
@@ -268,7 +276,7 @@ CREATE INDEX IF NOT EXISTS legacy_submissions_group_idx ON legacy_submissions (g
 DO $$
 DECLARE t text;
 BEGIN
-  FOREACH t IN ARRAY ARRAY['teachers', 'admin_state', 'admin_passkey_state', 'admin_passkeys', 'admin_passkey_challenges', 'schools', 'login_attempts', 'groups', 'students', 'lessons', 'room_participants', 'lesson_kicks', 'attendance', 'signals', 'homework', 'submissions', 'test_results', 'point_events', 'notifications', 'files', 'legacy_attendance', 'legacy_submissions'] LOOP
+  FOREACH t IN ARRAY ARRAY['teachers', 'admin_state', 'admin_passkey_state', 'admin_passkeys', 'admin_trusted_devices', 'admin_passkey_challenges', 'schools', 'login_attempts', 'groups', 'students', 'lessons', 'room_participants', 'lesson_kicks', 'attendance', 'signals', 'homework', 'submissions', 'test_results', 'point_events', 'notifications', 'files', 'legacy_attendance', 'legacy_submissions'] LOOP
     BEGIN
       EXECUTE format('ALTER TABLE %I.%I ENABLE ROW LEVEL SECURITY', current_schema(), t);
     EXCEPTION WHEN insufficient_privilege OR undefined_table THEN NULL;

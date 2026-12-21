@@ -19,7 +19,7 @@ React 18 · Vite · Vercel Serverless (`/api`) · PostgreSQL (Neon) · WebRTC ·
 3. **Vercel → Project → Settings → Environment Variables** (Production): set `DATABASE_URL`, `SESSION_SECRET` (32+ random characters), and the three admin values from step 2. Optional: `ADMIN_ALLOWED_IPS`.
 4. Push to `main` and let Vercel deploy (or press **Redeploy**). Tables are created / upgraded automatically on the first request. No separate server is needed: the `api/` folder runs as Vercel serverless functions.
 5. On the first visit to `/admin/login`, enter the username, password and setup secret, then follow the browser prompt to register your first passkey. After registration, remove `ADMIN_PASSKEY_SETUP_TOKEN` from Vercel and redeploy. Keep a second passkey registered on another device as a backup.
-6. For later sign-ins, enter the username and password and approve the passkey prompt. Passkeys require HTTPS; localhost is supported for local development.
+6. On a new browser and once every 7 days, sign in with username + password and approve the passkey prompt. The same browser can use username + password alone until its 7-day trust expires. Passkeys require HTTPS; localhost is supported for local development.
 
 ### Reusing an existing Supabase database without touching its current tables
 
@@ -29,7 +29,7 @@ To copy the older app's groups, students, attendance and submissions into this a
 
 ## Security
 
-- **Admin password is never stored in plaintext**: only its hash and username are kept in server environment variables. A phishing-resistant passkey is required after the password; public credential keys are stored in the application database, while private keys stay with the device or passkey provider. The one-time setup secret is only for initial enrollment; WebAuthn challenges expire after five minutes and cannot be reused. 5 failed sign-ins per IP (20 overall) lock admin sign-in for 15 minutes. Optional IP allow-list. Admin sessions last 4 hours and end automatically when the username or password hash changes.
+- **Admin password is never stored in plaintext**: only its hash and username are kept in server environment variables. A phishing-resistant passkey is required for each new browser and weekly renewal. After verification, the browser receives a random, rotating, HttpOnly/Secure/SameSite cookie valid for 7 days; the server stores only its hash. Every sign-in still requires the password, and the trust is limited to that browser. Public passkey keys are stored in the application database, while private keys stay with the device or passkey provider. The one-time setup secret is only for initial enrollment; WebAuthn challenges expire after five minutes and cannot be reused. 5 failed sign-ins per IP (20 overall) lock admin sign-in for 15 minutes. Optional IP allow-list. Admin sessions last 4 hours and end automatically when the username or password hash changes.
 - Teachers and students: passwords hashed with scrypt, account lockout, per-IP limit of failed sign-ins; changing a password signs the user out everywhere.
 - HTTPS only (HSTS), strict Content-Security-Policy, clickjacking / MIME-sniffing protection, role checks on every API action, all input validated on the server.
 - Uploads must match their declared type (magic bytes), are size- and rate-limited and served sandboxed; tokens are never put in URLs.
