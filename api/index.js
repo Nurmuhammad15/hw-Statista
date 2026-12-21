@@ -6,6 +6,7 @@ import admin from '../lib/handlers/admin.js';
 import auth from '../lib/handlers/auth.js';
 import files from '../lib/handlers/files.js';
 import groups from '../lib/handlers/groups.js';
+import health from '../lib/handlers/health.js';
 import homework from '../lib/handlers/homework.js';
 import ice from '../lib/handlers/ice.js';
 import lessons from '../lib/handlers/lessons.js';
@@ -13,7 +14,7 @@ import progress from '../lib/handlers/progress.js';
 import room from '../lib/handlers/room.js';
 import signal from '../lib/handlers/signal.js';
 
-const routes = { admin, auth, files, groups, homework, ice, lessons, progress, room, signal };
+const routes = { admin, auth, files, groups, health, homework, ice, lessons, progress, room, signal };
 
 export default function handler(req, res) {
   const name = String(req.query?.route || '');

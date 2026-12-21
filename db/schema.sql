@@ -12,7 +12,6 @@ CREATE TABLE IF NOT EXISTS teachers (
 CREATE UNIQUE INDEX IF NOT EXISTS teachers_login_uq ON teachers (lower(login));
 
 -- The administrator account is NOT stored in the database (server environment variables only).
-DROP TABLE IF EXISTS admins;
 -- Last accepted two-step code of the administrator (a code can only be used once).
 CREATE TABLE IF NOT EXISTS admin_state (
   id             smallint PRIMARY KEY CHECK (id = 1),
@@ -203,3 +202,17 @@ CREATE TABLE IF NOT EXISTS files (
   data       bytea NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- Defence in depth (Supabase and similar): switch on row level security for THIS application's tables and add no
+-- policies, so the public REST/Data API (anon / authenticated roles) can never read or change them. The application
+-- connects as the table owner, which is not affected by RLS. Tables of other applications are never touched.
+DO $$
+DECLARE t text;
+BEGIN
+  FOREACH t IN ARRAY ARRAY['teachers', 'admin_state', 'schools', 'login_attempts', 'groups', 'students', 'lessons', 'room_participants', 'lesson_kicks', 'attendance', 'signals', 'homework', 'submissions', 'test_results', 'point_events', 'notifications', 'files'] LOOP
+    BEGIN
+      EXECUTE format('ALTER TABLE %I.%I ENABLE ROW LEVEL SECURITY', current_schema(), t);
+    EXCEPTION WHEN insufficient_privilege OR undefined_table THEN NULL;
+    END;
+  END LOOP;
+END $$;
