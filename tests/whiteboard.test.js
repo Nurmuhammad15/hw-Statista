@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest';
-import { WhiteboardEngine, BOARD_W, BOARD_H } from '../src/features/room/engine/whiteboard';
+import { WhiteboardEngine, BOARD_W, BOARD_H, BOARD_SCALE } from '../src/features/room/engine/whiteboard';
 
 const make = () => {
   const ops = []; let hist = {};
@@ -10,7 +10,8 @@ const make = () => {
   e.attach(c, o);
   return { e, ops, hist: () => hist, c };
 };
-const px = (c, x, y) => Array.from(c.getContext('2d').getImageData(x, y, 1, 1).data).slice(0, 3).join(',');
+// Positions are in board units (1280x720); the canvas stores BOARD_SCALE times as many pixels.
+const px = (c, x, y) => Array.from(c.getContext('2d').getImageData(x * BOARD_SCALE, y * BOARD_SCALE, 1, 1).data).slice(0, 3).join(',');
 
 describe('doska dvigateli', () => {
   it('chizadi va masofaviy doskaga uzatadi', async () => {

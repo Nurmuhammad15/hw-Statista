@@ -81,16 +81,73 @@ function useElapsed(since) {
   return h ? `${h}:${m}:${sec}` : `${m}:${sec}`;
 }
 
+function useMediaQuery(query) {
+  const [match, setMatch] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const h = () => setMatch(mq.matches);
+    mq.addEventListener('change', h);
+    return () => mq.removeEventListener('change', h);
+  }, [query]);
+  return match;
+}
+
+/** Header of a room panel: minimize (–) and full screen (F11-style) buttons. A minimized panel becomes a slim rail. */
+function PanelBar({ title, icon, min, full, onMin, onFull }) {
+  return (
+    <div className="panel-bar">
+      {!min && <span className="panel-title"><Icon name={icon} size={18} />{title}</span>}
+      <div className="panel-actions">
+        {!min && <button type="button" className="pbtn" onClick={onFull} title={full ? 'Exit full screen' : 'Full screen'} aria-label={full ? `Exit full screen: ${title}` : `Full screen: ${title}`}><Icon name={full ? 'compress' : 'expand'} size={20} /></button>}
+        <button type="button" className="pbtn" onClick={onMin} title={min ? `Show ${title}` : `Minimize ${title}`} aria-label={min ? `Show ${title}` : `Minimize ${title}`}><Icon name={min ? 'plus' : 'minus'} size={20} /></button>
+      </div>
+      {min && <span className="rail-title">{title}</span>}
+    </div>
+  );
+}
+
 function RoomView({ engine, info, onExit }) {
   const snap = useSyncExternalStore(engine.subscribe, engine.getSnapshot);
   const toast = useToast();
   const isTeacher = info.role === 'teacher';
   const board = useRef(null);
+  const pdfRef = useRef(null);
+  const stageRef = useRef(null);
+  const sideRef = useRef(null);
   const [view, setView] = useState('board'); // board | gallery
   const viewRef = useRef('board');
   const [sheet, setSheet] = useState(null);  // mobil: 'people' | 'chat' | 'pdf'
   const [menu, setMenu] = useState(false);
+  const [min, setMin] = useState({ pdf: false, stage: false, side: false });
+  const [fsKey, setFsKey] = useState(null);  // which panel is full screen: 'pdf' | 'stage' | 'side' | 'room' | null
+  const narrow = useMediaQuery('(max-width: 860px)');
   const elapsed = useElapsed(info.lesson.startedAt ? new Date(info.lesson.startedAt).getTime() : Date.now());
+
+  const toggleMin = (key) => setMin((m) => ({ ...m, [key]: !m[key] }));
+  const toggleFullPanel = (ref) => {
+    if (document.fullscreenElement === ref.current) document.exitFullscreen?.();
+    else ref.current?.requestFullscreen?.().catch(() => {});
+  };
+  const toggleRoomFullscreen = useCallback(() => {
+    if (document.fullscreenElement) document.exitFullscreen?.();
+    else document.documentElement.requestFullscreen?.().catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    const onChange = () => {
+      const el = document.fullscreenElement;
+      if (!el) setFsKey(null);
+      else if (el === pdfRef.current) setFsKey('pdf');
+      else if (el === stageRef.current) setFsKey('stage');
+      else if (el === sideRef.current) setFsKey('side');
+      else setFsKey('room');
+    };
+    // F11 switches the whole lesson to full screen (and back) instead of the browser's own full screen.
+    const onKey = (e) => { if (e.key === 'F11') { e.preventDefault(); toggleRoomFullscreen(); } };
+    document.addEventListener('fullscreenchange', onChange);
+    window.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('fullscreenchange', onChange); window.removeEventListener('keydown', onKey); };
+  }, [toggleRoomFullscreen]);
 
   useEffect(() => { engine.start(); }, [engine]);
   useEffect(() => {
@@ -135,6 +192,17 @@ function RoomView({ engine, info, onExit }) {
 
   const canShare = typeof navigator.mediaDevices?.getDisplayMedia === 'function';
 
+  const RAIL = '48px';
+  const flexCol = 'minmax(0, 1fr)';
+  // A minimized panel shrinks to a rail; if the board itself is minimized, the other open panels share its space.
+  const cols = [
+    isTeacher && (min.pdf ? RAIL : min.stage ? flexCol : 'clamp(200px, 18vw, 250px)'),
+    min.stage ? RAIL : flexCol,
+    min.side ? RAIL : min.stage ? flexCol : 'clamp(270px, 24vw, 340px)',
+  ].filter(Boolean).join(' ');
+
+  const strip = <div className={`strip-wrap ${view === 'gallery' ? 'gone' : ''}`}><TileStrip tiles={tiles} /></div>;
+
   return (
     <div className="room" data-sheet={sheet || ''}>
       <header className="room-top">
@@ -150,21 +218,33 @@ function RoomView({ engine, info, onExit }) {
 
       {snap.local.mediaIssue && <div className="room-warn"><Icon name="info" size={16} />{snap.local.mediaIssue}</div>}
 
-      <div className={`strip-wrap ${view === 'gallery' ? 'gone' : ''}`}><TileStrip tiles={tiles} /></div>
+      {narrow && strip}
 
-      <main className="room-main">
-        {isTeacher && <aside className="room-left"><PdfPanel onPlace={(c) => { board.current?.addImage(c); changeView('board'); }} /></aside>}
+      <main className="room-main" style={{ '--cols': cols }}>
+        {isTeacher && (
+          <aside ref={pdfRef} className={`room-left panel ${min.pdf ? 'min' : ''}`}>
+            <PanelBar title="PDF textbook" icon="book" min={min.pdf} full={fsKey === 'pdf'} onMin={() => toggleMin('pdf')} onFull={() => toggleFullPanel(pdfRef)} />
+            <div className="panel-body"><PdfPanel onPlace={(c) => { board.current?.addImage(c); changeView('board'); }} /></div>
+          </aside>
+        )}
 
-        <section className="room-stage">
-          <Whiteboard ref={board} room={engine} canDraw={canDraw} hidden={!!sharer || view === 'gallery'} />
-          {sharer && <ScreenStage stream={sharer.stream} name={sharer.name} local={sharer.local} />}
-          {!sharer && view === 'gallery' && <Gallery tiles={tiles} />}
+        <section ref={stageRef} className={`room-stage panel ${min.stage ? 'min' : ''}`}>
+          <PanelBar title={view === 'gallery' && !sharer ? 'Video' : 'Board'} icon={view === 'gallery' && !sharer ? 'users' : 'pen'} min={min.stage} full={fsKey === 'stage'} onMin={() => toggleMin('stage')} onFull={() => toggleFullPanel(stageRef)} />
+          <div className="panel-body">
+            <Whiteboard ref={board} room={engine} canDraw={canDraw} hidden={!!sharer || view === 'gallery'} />
+            {sharer && <ScreenStage stream={sharer.stream} name={sharer.name} local={sharer.local} />}
+            {!sharer && view === 'gallery' && <Gallery tiles={tiles} />}
+          </div>
         </section>
 
-        <aside className="room-side">
-          <div className="side-tab-people"><ParticipantsPanel role={info.role} tiles={peopleTiles}
-            onKick={(id) => teacherApi('kick', { peer_id: id })} onPresenter={(id, on) => teacherApi('presenter', { peer_id: id, on })} /></div>
-          <div className="side-tab-chat"><ChatPanel chat={snap.chat} onSend={(t) => engine.sendChat(t)} onClose={() => setSheet(null)} /></div>
+        <aside ref={sideRef} className={`room-side panel ${min.side ? 'min' : ''}`}>
+          <PanelBar title="People & chat" icon="users" min={min.side} full={fsKey === 'side'} onMin={() => toggleMin('side')} onFull={() => toggleFullPanel(sideRef)} />
+          <div className="panel-body">
+            {!narrow && strip}
+            <div className="side-tab-people"><ParticipantsPanel role={info.role} tiles={peopleTiles}
+              onKick={(id) => teacherApi('kick', { peer_id: id })} onPresenter={(id, on) => teacherApi('presenter', { peer_id: id, on })} /></div>
+            <div className="side-tab-chat"><ChatPanel chat={snap.chat} onSend={(t) => engine.sendChat(t)} onClose={() => setSheet(null)} /></div>
+          </div>
         </aside>
       </main>
 
@@ -183,7 +263,7 @@ function RoomView({ engine, info, onExit }) {
             <button type="button" className="ctrl" onClick={() => setMenu((m) => !m)}><Icon name="more" size={22} /><span>More</span></button>
             {menu && (
               <div className="room-menu" onClick={() => setMenu(false)}>
-                <button type="button" onClick={() => document.documentElement.requestFullscreen?.().catch(() => {})}><Icon name="expand" size={18} />Fullscreen</button>
+                <button type="button" onClick={toggleRoomFullscreen}><Icon name="expand" size={18} />Fullscreen (F11)</button>
                 {canDraw && <button type="button" onClick={() => { const a = document.createElement('a'); a.href = board.current.exportPng(); a.download = `board-${Date.now()}.png`; a.click(); }}><Icon name="download" size={18} />Save board</button>}
               </div>
             )}

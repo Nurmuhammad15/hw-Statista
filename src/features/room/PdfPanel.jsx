@@ -52,7 +52,6 @@ export default function PdfPanel({ onPlace }) {
 
   return (
     <div className="pdf-panel">
-      <div className="pdf-head"><Icon name="book" size={18} /><b>PDF textbook</b></div>
       <input ref={input} type="file" accept="application/pdf" hidden onChange={open} />
       {!meta.total ? (
         <div className="pdf-empty"><Icon name="file" size={36} /><p className="small">Open a PDF book and put its pages on the board</p>

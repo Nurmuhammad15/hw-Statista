@@ -62,6 +62,7 @@ const P = {
   record: <circle cx="12" cy="12" r="6" />,
   image: <><rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="9" cy="10" r="1.8" /><path d="M21 16l-5-5-8 8" /></>,
   expand: <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />,
+  compress: <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />,
   userX: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c0-3.6 2.9-6 6.5-6M16 9l5 5M21 9l-5 5" /></>,
   refresh: <path d="M20 12a8 8 0 10-2.3 5.7M20 5v5h-5" />,
   grad: <><path d="M12 3L2 8l10 5 10-5z" /><path d="M6 10.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.5M22 8v6" /></>,

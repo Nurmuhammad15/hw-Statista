@@ -6,6 +6,8 @@
  */
 export const BOARD_W = 1280;
 export const BOARD_H = 720;
+// The board is drawn in 1280x720 units but stored at twice the pixels, so lines and text stay sharp on large and high-density screens.
+export const BOARD_SCALE = 2;
 const uid = () => Math.random().toString(36).slice(2, 10);
 
 function drawAction(ctx, a, bg) {
@@ -70,6 +72,10 @@ export class WhiteboardEngine {
   attach(canvas, overlay) {
     this.canvas = canvas; this.ctx = canvas.getContext('2d');
     this.overlay = overlay; this.octx = overlay.getContext('2d');
+    for (const [c, x] of [[canvas, this.ctx], [overlay, this.octx]]) {
+      c.width = BOARD_W * BOARD_SCALE; c.height = BOARD_H * BOARD_SCALE;
+      x.setTransform(BOARD_SCALE, 0, 0, BOARD_SCALE, 0, 0);
+    }
     this.redraw();
   }
 
@@ -80,7 +86,7 @@ export class WhiteboardEngine {
   redraw() {
     if (!this.ctx) return;
     const { ctx } = this;
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.save(); ctx.setTransform(BOARD_SCALE, 0, 0, BOARD_SCALE, 0, 0);
     ctx.fillStyle = this.bg; ctx.fillRect(0, 0, BOARD_W, BOARD_H);
     let start = 0;
     for (let i = this.actions.length - 1; i >= 0; i--) if (this.actions[i].type === 'clear') { start = i + 1; break; }
@@ -156,11 +162,12 @@ export class WhiteboardEngine {
   }
 
   async addImage(source) { // source: canvas yoki <img>
-    const c = document.createElement('canvas'); c.width = BOARD_W; c.height = BOARD_H;
-    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, BOARD_W, BOARD_H);
+    const W = 1920; const H = 1080; // sharper than the 1280x720 board units; shown at full board size
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
     const sw = source.width || source.naturalWidth; const sh = source.height || source.naturalHeight;
-    const r = Math.min(BOARD_W / sw, BOARD_H / sh); // sig'diradi (contain)
-    x.drawImage(source, (BOARD_W - sw * r) / 2, (BOARD_H - sh * r) / 2, sw * r, sh * r);
+    const r = Math.min(W / sw, H / sh); // sig'diradi (contain)
+    x.drawImage(source, (W - sw * r) / 2, (H - sh * r) / 2, sw * r, sh * r);
     const data = c.toDataURL('image/jpeg', 0.82);
     const a = { type: 'image', id: uid(), img: c };
     this.commit(a, { op: { k: 'image', id: a.id, data } });
@@ -189,7 +196,11 @@ export class WhiteboardEngine {
   }
 
   /* ---------- snapshot ---------- */
-  snapshot() { return this.canvas.toDataURL('image/jpeg', 0.75); }
+  snapshot() { // sent to other participants at board size to keep the message small
+    const c = document.createElement('canvas'); c.width = BOARD_W; c.height = BOARD_H;
+    c.getContext('2d').drawImage(this.canvas, 0, 0, BOARD_W, BOARD_H);
+    return c.toDataURL('image/jpeg', 0.75);
+  }
   syncSnapshot() { this.onOp({ k: 'snap', data: this.snapshot(), bg: this.bg }); }
 
   async applySnapshot(data, bg) {
