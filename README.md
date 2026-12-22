@@ -25,7 +25,7 @@ React 18 · Vite · Vercel Serverless (`/api`) · PostgreSQL (Neon) · WebRTC ·
 
 If the database already has tables from an older app, set `DB_SCHEMA=statista` in Vercel. Keep the same Supabase project and database, but use its **Session pooler** connection string (port `5432`) in `DATABASE_URL`. Redeploy; this app will create its tables in the new `statista` schema, leaving the existing `public` tables unchanged. Create the teacher account in the Admin panel first.
 
-To copy the older app's groups, students, attendance and submissions into this app, put the same database URL and `DB_SCHEMA=statista` in your local `.env`, set `LEGACY_TEACHER_LOGIN` to the teacher login created above, then run `npm run db:import-legacy`. The import is repeatable: it adds missing groups/students and copies history into read-only archive tables. It never updates or deletes source rows in `public`. Old daily attendance and submissions are shown as imported history and do not count as new lesson attendance or grades.
+To copy the older app's groups, students, attendance and submissions into this app, sign in to the admin panel, open **Security → Import old data**, enter the school, teacher name, username and password, and press **Create teacher and import**. (Alternatively, put the same database URL and `DB_SCHEMA=statista` in your local `.env`, set `LEGACY_TEACHER_LOGIN` to an existing teacher's login, and run `npm run db:import-legacy`.) The import is repeatable: it adds missing groups/students and copies history into read-only archive tables. It never updates or deletes source rows in `public`. Old daily attendance and submissions are shown as imported history and do not count as new lesson attendance or grades.
 
 ## Security
 

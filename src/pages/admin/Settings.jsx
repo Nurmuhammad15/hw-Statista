@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Badge, Button, Card, Segmented } from '../../components/ui';
+import { Badge, Button, Card, Field, Segmented } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
+import { api } from '../../lib/api';
 import { applyTheme, getTheme } from '../../lib/theme';
 
 export default function AdminSettings() {
@@ -11,6 +12,23 @@ export default function AdminSettings() {
   const [passkeyBusy, setPasskeyBusy] = useState(false);
   const [passkeyError, setPasskeyError] = useState('');
   const [passkeySuccess, setPasskeySuccess] = useState(false);
+  const [imp, setImp] = useState({ school: 'Result School', name: 'Mr.Abbos', login: 'Teacher1', password: '' });
+  const [impBusy, setImpBusy] = useState(false);
+  const [impError, setImpError] = useState('');
+  const [impResult, setImpResult] = useState(null);
+
+  const runImport = async (e) => {
+    e.preventDefault();
+    setImpError(''); setImpResult(null); setImpBusy(true);
+    try {
+      setImpResult(await api.post('admin', 'legacy-import', imp));
+      setImp((v) => ({ ...v, password: '' }));
+    } catch (error) {
+      setImpError(error.message);
+    } finally {
+      setImpBusy(false);
+    }
+  };
 
   const addBackupPasskey = async () => {
     setPasskeyError('');
@@ -48,6 +66,18 @@ export default function AdminSettings() {
               {passkeySuccess && <p className="muted small" role="status">Backup passkey added.</p>}
               <div><Button variant="primary" loading={passkeyBusy} onClick={addBackupPasskey}>Add backup passkey</Button></div>
             </div>
+          </Card>
+          <Card title="Import old data" icon="settings">
+            <form onSubmit={runImport} className="col gap" autoComplete="off">
+              <p className="muted small">Creates the school and teacher if they do not exist, then copies all groups, students, attendance and submissions from the previous app under this teacher. Safe to repeat; the old tables are never changed.</p>
+              <Field label="School">{(id) => <input id={id} className="input" value={imp.school} onChange={(e) => setImp({ ...imp, school: e.target.value })} required />}</Field>
+              <Field label="Teacher name">{(id) => <input id={id} className="input" value={imp.name} onChange={(e) => setImp({ ...imp, name: e.target.value })} required />}</Field>
+              <Field label="Teacher username">{(id) => <input id={id} className="input" value={imp.login} onChange={(e) => setImp({ ...imp, login: e.target.value })} autoCapitalize="none" required />}</Field>
+              <Field label="Teacher password (min 8 characters, used only if the teacher is new)">{(id) => <input id={id} className="input" type="password" value={imp.password} onChange={(e) => setImp({ ...imp, password: e.target.value })} autoComplete="new-password" />}</Field>
+              {impError && <p className="err" role="alert">{impError}</p>}
+              {impResult && <p className="muted small" role="status">Done: {impResult.groupsCreated} groups, {impResult.studentsCreated} students, {impResult.attendanceCopied} attendance records and {impResult.submissionsCopied} submissions added.</p>}
+              <div><Button type="submit" variant="primary" loading={impBusy}>Create teacher and import</Button></div>
+            </form>
           </Card>
           <Card title="Change the admin password" icon="settings">
             <ol className="muted small" style={{ paddingLeft: 18, lineHeight: 1.7 }}>
