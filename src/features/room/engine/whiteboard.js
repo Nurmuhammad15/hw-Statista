@@ -162,13 +162,13 @@ export class WhiteboardEngine {
   }
 
   async addImage(source) { // source: canvas yoki <img>
-    const W = 1920; const H = 1080; // sharper than the 1280x720 board units; shown at full board size
+    const W = 2560; const H = 1440; // matches the board's stored resolution, so pages stay sharp at full board size
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
     const sw = source.width || source.naturalWidth; const sh = source.height || source.naturalHeight;
     const r = Math.min(W / sw, H / sh); // sig'diradi (contain)
     x.drawImage(source, (W - sw * r) / 2, (H - sh * r) / 2, sw * r, sh * r);
-    const data = c.toDataURL('image/jpeg', 0.82);
+    const data = c.toDataURL('image/jpeg', 0.88);
     const a = { type: 'image', id: uid(), img: c };
     this.commit(a, { op: { k: 'image', id: a.id, data } });
     this.redraw();

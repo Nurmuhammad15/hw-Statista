@@ -88,7 +88,7 @@ const Whiteboard = forwardRef(function Whiteboard({ room, canDraw, hidden }, ref
       )}
       <div className="board-stage" ref={wrapRef}>
         <canvas ref={canvasRef} width={BOARD_W * BOARD_SCALE} height={BOARD_H * BOARD_SCALE} className="board-canvas" />
-        <canvas ref={overlayRef} width={BOARD_W * BOARD_SCALE} height={BOARD_H * BOARD_SCALE} className={`board-canvas overlay ${canDraw ? (tool === 'text' ? 'text-cursor' : 'draw-cursor') : ''}`}
+        <canvas ref={overlayRef} width={BOARD_W * BOARD_SCALE} height={BOARD_H * BOARD_SCALE} className={`board-canvas board-top ${canDraw ? (tool === 'text' ? 'text-cursor' : 'draw-cursor') : ''}`}
           onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
         {textAt && (
           <textarea className="board-text-input" autoFocus style={{ left: textAt.left, top: textAt.top, color }} placeholder="Text…"

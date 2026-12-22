@@ -79,7 +79,7 @@
 .board-canvas { position: absolute; max-width: 100%; max-height: 100%; aspect-ratio: 16 / 9; width: auto; height: auto; border-radius: 14px; box-shadow: 0 10px 40px rgba(0, 0, 0, .35); touch-action: none; inset: 0; margin: auto; }
 .board-stage { container-type: size; }
 .board-canvas { width: min(100cqw, calc(100cqh * 16 / 9)); height: min(100cqh, calc(100cqw * 9 / 16)); }
-.board-canvas.overlay { background: transparent; box-shadow: none; } .draw-cursor { cursor: crosshair; } .text-cursor { cursor: text; }
+.board-canvas.board-top { background: transparent; box-shadow: none; } .draw-cursor { cursor: crosshair; } .text-cursor { cursor: text; }
 .board-text-input { position: absolute; z-index: 5; min-width: 140px; background: rgba(255, 255, 255, .9); border: 2px dashed var(--accent); border-radius: 8px; padding: 6px 8px; font: 600 18px system-ui; resize: both; transform: translate(calc(50cqw - min(50cqw, 88.8cqh)), 0); }
 .board-badge { position: absolute; top: 10px; left: 10px; z-index: 4; display: inline-flex; gap: 6px; align-items: center; background: rgba(8, 14, 28, .75); color: #fff; padding: 5px 12px; border-radius: 99px; font-size: 12px; font-weight: 600; }
 
