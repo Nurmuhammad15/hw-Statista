@@ -19,7 +19,8 @@
 .btn.sm { padding: 6px 14px; font-size: 13px; }
 .btn.lg { padding: 14px 28px; font-size: 16px; }
 .btn.block { width: 100%; }
-.btn.icon { padding: 9px; border-radius: 12px; }
+.btn.icon { padding: 10px; border-radius: 12px; }
+.btn.icon.sm { padding: 9px; min-width: 42px; min-height: 42px; }
 
 /* ---------- Cards ---------- */
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 20px; min-width: 0; }

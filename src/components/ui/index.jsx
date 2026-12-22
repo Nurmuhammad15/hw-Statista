@@ -8,7 +8,7 @@ export function Button({ variant = '', size = '', block, icon, loading, children
   const cls = ['btn', variant, size, block && 'block', !children && icon && 'icon', className].filter(Boolean).join(' ');
   return (
     <button type={type} className={cls} disabled={loading || rest.disabled} {...rest}>
-      {loading ? <span className="spinner" style={{ width: 16, height: 16, borderWidth: 2 }} /> : icon ? <Icon name={icon} size={18} /> : null}
+      {loading ? <span className="spinner" style={{ width: 16, height: 16, borderWidth: 2 }} /> : icon ? <Icon name={icon} size={children ? 18 : size === 'sm' ? 22 : 24} /> : null}
       {children}
     </button>
   );

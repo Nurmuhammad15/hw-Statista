@@ -1,7 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { startAuthentication, startRegistration } from '@simplewebauthn/browser';
-import { api, setUnauthorizedHandler } from '../lib/api';
+import { api, request, setUnauthorizedHandler } from '../lib/api';
 import { clearSession, getSession, setSession } from '../lib/session';
+
+// Sign-in requests never carry another role's token, and a wrong password there must not sign anyone out.
+const signIn = (action, body) => request('auth', action, { method: 'POST', body, auth: false });
 
 const AuthCtx = createContext(null);
 
@@ -23,14 +26,14 @@ export function AuthProvider({ children }) {
   }, []);
 
   const loginTeacher = useCallback(async (login, password) => {
-    const r = await api.post('auth', 'teacher-login', { login, password });
+    const r = await signIn('teacher-login', { login, password });
     setSession({ token: r.session, user: r.user });
     setUser(r.user);
     return r.user;
   }, []);
 
   const loginStudent = useCallback(async (login, password) => {
-    const r = await api.post('auth', 'student-login', { login, password });
+    const r = await signIn('student-login', { login, password });
     setSession({ token: r.session, user: r.user });
     setUser(r.user);
     return r.user;
@@ -41,17 +44,17 @@ export function AuthProvider({ children }) {
     const bootstrap = !!setupToken;
     let r;
     if (bootstrap) {
-      const options = await api.post('auth', 'admin-passkey-bootstrap-options', { login, password, setupToken });
+      const options = await signIn('admin-passkey-bootstrap-options', { login, password, setupToken });
       const response = await startRegistration({ optionsJSON: options.options });
-      r = await api.post('auth', 'admin-passkey-bootstrap', { flow: options.flow, response });
+      r = await signIn('admin-passkey-bootstrap', { flow: options.flow, response });
     } else {
       try {
-        r = await api.post('auth', 'admin-password-login', { login, password });
+        r = await signIn('admin-password-login', { login, password });
       } catch (error) {
         if (error.status !== 428 || !error.data?.requiresPasskey) throw error;
-        const options = await api.post('auth', 'admin-passkey-login-options', { login, password });
+        const options = await signIn('admin-passkey-login-options', { login, password });
         const response = await startAuthentication({ optionsJSON: options.options });
-        r = await api.post('auth', 'admin-passkey-login', { flow: options.flow, response });
+        r = await signIn('admin-passkey-login', { flow: options.flow, response });
       }
     }
     setSession({ token: r.session, user: r.user });
