@@ -4,13 +4,12 @@
  *  - Signalizatsiya: serverless /api/signal (short polling), ishtirokchilar: /api/room
  *  - Har bir juftlik uchun bitta RTCPeerConnection: audio + video transceiver'lari DOIM yaratiladi,
  *    shuning uchun kamera/mikrofon/ekran yoqilib-o'chganda qayta kelishuv (renegotiation) kerak emas — faqat replaceTrack.
- *  - Ma'lumotlar (chat, doska, holat) — RTCDataChannel orqali; katta xabarlar bo'laklanadi.
+ *  - Ma'lumotlar (chat, doska, holat) — server orqali (/api/signal), shuning uchun P2P bo'lmasa ham ishlaydi.
  *  - Initiator: peerId leksikografik jihatdan kichik tomon (glare bo'lmaydi).
  */
 import { request } from '../../../lib/api';
 
 const STUN = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
-const CHUNK = 12000;
 const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
 const rid = () => Math.random().toString(36).slice(2, 10);
 const roleOfId = (id) => (id.startsWith('tr-') ? 'teacher' : 'student');
@@ -33,12 +32,12 @@ export class RoomEngine {
     this.chat = [];
     this.participants = [];
     this.iceServers = STUN;
-    this.since = 0;
     this.stopped = false;
     this.timers = new Set();
     this.subs = new Set();
     this.handlers = new Set();
-    this.chunks = new Map();
+    this.queue = [];
+    this.sending = false;
 
     this.micTrack = null; this.camTrack = null; this.screenTrack = null;
     this.micOn = false; this.camOn = false; this.screenOn = false;
@@ -65,7 +64,7 @@ export class RoomEngine {
       },
       peers: [...this.peers.values()].map((p) => ({
         id: p.id, name: p.name, role: p.role, presenter: p.presenter, stream: p.stream, micOn: p.micOn, camOn: p.camOn,
-        screenOn: p.screenOn, speaking: !!this.speaking[p.id], state: p.state, dataOpen: p.dc?.readyState === 'open',
+        screenOn: p.screenOn, speaking: !!this.speaking[p.id], state: p.state, stuck: p.tries > 0 && p.state !== 'connected',
       })),
       chat: this.chat.map((m) => (m.fromId && this.peers.get(m.fromId) ? { ...m, from: this.peers.get(m.fromId).name, role: this.peers.get(m.fromId).role } : m)),
       participants: this.participants,
@@ -83,8 +82,44 @@ export class RoomEngine {
     }
   }
 
+  /** Barcha xabarlar bitta navbatdan ketadi: tartib saqlanadi (offer candidate'dan oldin). */
   signal(to, type, data = '') {
-    request('signal', 'send', { method: 'POST', body: { from: this.peerId, to, type, data }, headers: this.headers, auth: false }).catch(() => {});
+    this.queue.push({ to, type, data });
+    this.pump();
+  }
+
+  send(msg, toId = null) {
+    this.signal(toId || '*', 'data', msg);
+  }
+
+  async pump() {
+    if (this.sending) return;
+    this.sending = true;
+    while (this.queue.length) {
+      const item = this.queue.shift();
+      let { data } = item;
+      if (item.type === 'data') {
+        const batch = [data];
+        let size = JSON.stringify(data).length;
+        while (this.queue[0]?.type === 'data' && this.queue[0].to === item.to) {
+          const next = JSON.stringify(this.queue[0].data).length;
+          if (size + next > 2_500_000) break;
+          size += next; batch.push(this.queue.shift().data);
+        }
+        data = JSON.stringify(batch);
+      }
+      for (let i = 0; i < 3; i++) {
+        try {
+          await request('signal', 'send', { method: 'POST', body: { from: this.peerId, to: item.to, type: item.type, data }, headers: this.headers, auth: false });
+          break;
+        } catch (e) {
+          if (e.status >= 400 && e.status < 500) break;
+          await sleep(500 * (i + 1));
+        }
+      }
+      if (item.type === 'data') await sleep(120); // chizish nuqtalari to'planib ketadi
+    }
+    this.sending = false;
   }
 
   terminal(status) {
@@ -122,6 +157,13 @@ export class RoomEngine {
       await this.api('heartbeat', { peer_id: this.peerId });
       const { participants } = await this.api('participants', null, 'GET');
       this.syncParticipants(participants);
+      // Ulanmay qolgan bo'lsa (yo'qolgan offer/answer) — initiator qayta urinadi.
+      for (const p of this.peers.values()) {
+        if (p.state === 'connected' || Date.now() - p.triedAt < 15000) continue;
+        p.tries++; p.triedAt = Date.now();
+        if (p.initiator) { try { p.pc.close(); } catch { /* yopiq */ } this.buildPC(p); this.makeOffer(p); }
+      }
+      this.emit();
     } catch { /* keyingi urinish */ }
   }
 
@@ -129,18 +171,16 @@ export class RoomEngine {
     let errors = 0;
     while (!this.stopped) {
       try {
-        const r = await request('signal', 'poll', { query: { peer_id: this.peerId, since: this.since }, headers: this.headers, auth: false });
+        const r = await request('signal', 'poll', { query: { peer_id: this.peerId }, headers: this.headers, auth: false });
         errors = 0;
         for (const m of r.messages) {
-          this.since = Math.max(this.since, m.id);
           await this.onSignal(m).catch((e) => console.warn('signal', e));
         }
       } catch (e) {
         errors++;
         if (e.status === 403 || e.status === 404) this.heartbeat();
       }
-      const busy = [...this.peers.values()].some((p) => p.state !== 'connected');
-      await sleep(errors ? Math.min(6000, 1000 * errors) : busy ? 700 : 2500);
+      await sleep(errors ? Math.min(6000, 1000 * errors) : 1000);
     }
   }
 
@@ -155,7 +195,9 @@ export class RoomEngine {
       if (!peer) {
         peer = this.createPeer(p.peerId, p);
         if (this.peerId < p.peerId) this.makeOffer(peer);
+        this.greet(peer);
       } else {
+        if (!peer.greeted) this.greet(peer);
         Object.assign(peer, { name: p.name, role: p.role, presenter: p.presenter });
       }
     }
@@ -165,10 +207,17 @@ export class RoomEngine {
     this.emit();
   }
 
+  /** Yangi ishtirokchiga o'z holatimiz, ko'rinish va doskani yuboramiz. */
+  greet(peer) {
+    peer.greeted = true;
+    this.send({ t: 'state', micOn: this.micOn, camOn: this.camOn, screenOn: this.screenOn }, peer.id);
+    this.handlers.forEach((h) => h(peer, { t: 'peer-open' }));
+  }
+
   createPeer(id, info = {}) {
     const peer = {
       id, name: info.name || '…', role: info.role || roleOfId(id), presenter: !!info.presenter,
-      initiator: this.peerId < id, stream: new MediaStream(), dc: null, pc: null, pending: [],
+      initiator: this.peerId < id, stream: new MediaStream(), greeted: false, tries: 0, triedAt: Date.now(), pc: null, pending: [],
       micOn: false, camOn: false, screenOn: false, state: 'new', createdAt: Date.now(),
     };
     this.peers.set(id, peer);
@@ -193,7 +242,6 @@ export class RoomEngine {
     peer.stream = new MediaStream();
     pc.onicecandidate = (e) => { if (e.candidate) this.signal(peer.id, 'candidate', JSON.stringify(e.candidate)); };
     pc.ontrack = (e) => { if (!peer.stream.getTracks().includes(e.track)) peer.stream.addTrack(e.track); this.emit(); };
-    pc.ondatachannel = (e) => this.attachDC(peer, e.channel);
     pc.onconnectionstatechange = () => {
       const s = pc.connectionState;
       peer.state = s === 'connected' ? 'connected' : s === 'failed' || s === 'closed' ? 'failed' : 'connecting';
@@ -203,7 +251,6 @@ export class RoomEngine {
     if (peer.initiator) {
       pc.addTransceiver('audio', { direction: 'sendrecv' });
       pc.addTransceiver('video', { direction: 'sendrecv' });
-      this.attachDC(peer, pc.createDataChannel('data'));
       this.applyTracks(peer);
     }
   }
@@ -230,7 +277,6 @@ export class RoomEngine {
   closePeer(id) {
     const peer = this.peers.get(id);
     if (!peer) return;
-    try { peer.dc?.close(); } catch { /* yopiq */ }
     try { peer.pc.close(); } catch { /* yopiq */ }
     this.analysers.delete(id);
     this.peers.delete(id);
@@ -241,6 +287,14 @@ export class RoomEngine {
   async onSignal({ from, type, data }) {
     if (type === 'bye') { this.closePeer(from); return; }
     let peer = this.peers.get(from);
+    if (type === 'data') {
+      if (!peer) {
+        try { this.syncParticipants((await this.api('participants', null, 'GET')).participants); } catch { return; }
+        peer = this.peers.get(from);
+      }
+      if (peer) JSON.parse(data).forEach((msg) => this.onMessage(peer, msg));
+      return;
+    }
 
     if (type === 'offer') {
       if (peer?.pc.currentRemoteDescription) { try { peer.pc.close(); } catch { /* yopiq */ } this.buildPC(peer); } // qayta ulanish
@@ -267,29 +321,8 @@ export class RoomEngine {
     for (const c of list) await peer.pc.addIceCandidate(c).catch(() => {});
   }
 
-  /* ---------------- data channel ---------------- */
-  attachDC(peer, dc) {
-    peer.dc = dc;
-    dc.onopen = () => {
-      dc.send(JSON.stringify({ t: 'state', micOn: this.micOn, camOn: this.camOn, screenOn: this.screenOn }));
-      this.handlers.forEach((h) => h(peer, { t: 'peer-open' }));
-      this.emit();
-    };
-    dc.onclose = () => this.emit();
-    dc.onmessage = (e) => this.onRaw(peer, e.data);
-  }
-
-  onRaw(peer, raw) {
-    let msg;
-    try { msg = JSON.parse(raw); } catch { return; }
-    if (msg.t === 'chunk') {
-      const key = `${peer.id}:${msg.id}`;
-      const entry = this.chunks.get(key) || { parts: [], n: msg.n, got: 0 };
-      if (!entry.parts[msg.i]) { entry.parts[msg.i] = msg.d; entry.got++; }
-      this.chunks.set(key, entry);
-      if (entry.got === entry.n) { this.chunks.delete(key); this.onRaw(peer, entry.parts.join('')); }
-      return;
-    }
+  /* ---------------- kelgan xabarlar ---------------- */
+  onMessage(peer, msg) {
     if (msg.t === 'state') {
       Object.assign(peer, { micOn: !!msg.micOn, camOn: !!msg.camOn, screenOn: !!msg.screenOn });
       this.emit();
@@ -298,23 +331,6 @@ export class RoomEngine {
       if (text) { this.chat = [...this.chat.slice(-199), { id: `${peer.id}:${msg.id}`, fromId: peer.id, from: peer.name, role: peer.role, text, ts: Date.now(), me: false }]; this.emit(); }
     } else {
       this.handlers.forEach((h) => h(peer, msg));
-    }
-  }
-
-  /** msg'ni hamma ochiq kanallarga (yoki bitta peer'ga) yuboradi; katta xabarlar bo'laklanadi. */
-  async send(msg, toId = null) {
-    const targets = [...this.peers.values()].filter((p) => p.dc?.readyState === 'open' && (!toId || p.id === toId));
-    if (!targets.length) return;
-    const str = JSON.stringify(msg);
-    if (str.length <= CHUNK) { targets.forEach((p) => { try { p.dc.send(str); } catch { /* yopilgan */ } }); return; }
-    const id = rid(); const n = Math.ceil(str.length / CHUNK);
-    for (let i = 0; i < n; i++) {
-      const piece = JSON.stringify({ t: 'chunk', id, i, n, d: str.slice(i * CHUNK, (i + 1) * CHUNK) });
-      for (const p of targets) {
-        if (p.dc.readyState !== 'open') continue;
-        while (p.dc.bufferedAmount > 512 * 1024) await sleep(40);
-        try { p.dc.send(piece); } catch { /* yopilgan */ }
-      }
     }
   }
 
@@ -459,7 +475,7 @@ export class RoomEngine {
     if (leave) this.leaveBeacon();
     this.timers.forEach(clearInterval); this.timers.clear();
     clearTimeout(this.refreshTimer);
-    this.peers.forEach((p) => { this.signal(p.id, 'bye'); try { p.dc?.close(); p.pc.close(); } catch { /* yopiq */ } });
+    this.peers.forEach((p) => { this.signal(p.id, 'bye'); try { p.pc.close(); } catch { /* yopiq */ } });
     this.peers.clear();
     [this.micTrack, this.camTrack, this.screenTrack].forEach((t) => t?.stop());
     this.audioCtx?.close().catch(() => {});

@@ -2,7 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Avatar, Icon } from '../../components/ui';
 
 function useStream(ref, stream) {
-  useEffect(() => { if (ref.current && ref.current.srcObject !== stream) ref.current.srcObject = stream || null; }, [ref, stream]);
+  useEffect(() => { if (ref.current && ref.current.srcObject !== stream) {
+    ref.current.srcObject = stream || null;
+    // Telefon ovozli videoni bosishsiz ijro etmasligi mumkin — birinchi bosishda qayta urinamiz.
+    const el = ref.current;
+    el.play?.()?.catch(() => document.addEventListener('pointerdown', () => el.play().catch(() => {}), { once: true }));
+  } }, [ref, stream]);
 }
 
 /** Bitta ishtirokchi plitkasi. <video> har doim DOM'da — kamera o'chiq bo'lsa ham audio eshitiladi. */

@@ -31,13 +31,15 @@ const Whiteboard = forwardRef(function Whiteboard({ room, canDraw, hidden, tools
   useEffect(() => { eng.tool = tool; eng.color = color; eng.size = size; }, [eng, tool, color, size]);
 
   // Masofaviy amallar: faqat ustoz yoki ustoz ruxsat bergan o'quvchidan qabul qilinadi.
+  const queue = useRef(Promise.resolve());
   useEffect(() => room.onData((peer, msg) => {
     if (msg.t === 'peer-open') {
       if (canDrawRef.current && (!eng.isEmpty() || eng.bg !== '#ffffff')) room.send({ t: 'wb', op: { k: 'snap', data: eng.snapshot(), bg: eng.bg } }, peer.id);
       return;
     }
     if (msg.t === 'wb' && (peer.role === 'teacher' || peer.presenter)) {
-      eng.applyRemote(msg.op).then(() => { if (msg.op.k === 'bg' || msg.op.k === 'snap') setBg(eng.bg); });
+      // Navbat bilan: rasm yuklanmaguncha keyingi chiziqlar kutadi.
+      queue.current = queue.current.then(() => eng.applyRemote(msg.op)).then(() => { if (msg.op.k === 'bg' || msg.op.k === 'snap') setBg(eng.bg); }).catch(() => {});
     }
   }), [room, eng]);
 

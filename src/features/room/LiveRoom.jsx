@@ -163,6 +163,12 @@ function RoomView({ engine, info, onExit }) {
 
   const changeView = (v) => { viewRef.current = v; setView(v); engine.send({ t: 'view', view: v }); };
 
+  // Yangi chat xabari ekranda bildirishnoma bo'lib chiqadi.
+  const last = snap.chat[snap.chat.length - 1];
+  useEffect(() => {
+    if (last && !last.me) toast.success(`${last.from}: ${last.text.slice(0, 80)}`);
+  }, [last?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const meInfo = snap.participants.find((p) => p.peerId === snap.peerId);
   const canDraw = isTeacher || !!meInfo?.presenter;
 
@@ -207,6 +213,7 @@ function RoomView({ engine, info, onExit }) {
         <span className="brand-mini"><Icon name="grad" size={26} />Statista</span>
         <Badge color="live">LIVE</Badge>
         <div className="grow" />
+        {snap.peers.some((p) => p.stuck) && <span className="chip-dark" role="status">Video can’t connect on this network</span>}
         {snap.status === 'connecting' && <span className="chip-dark">Connecting…</span>}
         <b className="truncate room-title">{info.lesson.title}</b>
         <span className="chip-dark"><Icon name="clock" size={15} />{elapsed}</span>

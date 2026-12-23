@@ -14,16 +14,10 @@ let up = false;
 try { const r0 = await realFetch(`${BASE}/api/auth?action=me`); up = r0.status === 401; } catch (e) { up = false; }
 
 const reg = new Map(); let seq = 0;
-class FakeDC {
-  constructor() { this.readyState = 'connecting'; this.bufferedAmount = 0; }
-  send(d) { setTimeout(() => this.peer?.onmessage?.({ data: d }), 0); }
-  close() { this.readyState = 'closed'; }
-}
 class FakePC {
   constructor() { this.id = ++seq; this.ts = []; this.signalingState = 'stable'; this.connectionState = 'new'; reg.set(this.id, this); }
   addTransceiver(kind) { const t = { receiver: { track: { kind } }, sender: { replaceTrack: async () => {} }, direction: 'sendrecv' }; this.ts.push(t); return t; }
   getTransceivers() { return this.ts; }
-  createDataChannel() { this.localDC = new FakeDC(); return this.localDC; }
   async createOffer() { return { type: 'offer', sdp: `fake:${this.id}` }; }
   async createAnswer() { return { type: 'answer', sdp: `fake:${this.id}` }; }
   async setLocalDescription(d) { this.localDescription = d; if (d.type === 'offer') this.signalingState = 'have-local-offer'; }
@@ -32,10 +26,7 @@ class FakePC {
     if (d.type === 'offer') {
       this.ts = ['audio', 'video'].map((kind) => ({ receiver: { track: { kind } }, sender: { replaceTrack: async () => {} }, direction: 'recvonly' }));
       const remote = reg.get(Number(d.sdp.split(':')[1]));
-      const mine = new FakeDC(); mine.peer = remote.localDC; remote.localDC.peer = mine;
       setTimeout(() => {
-        this.ondatachannel?.({ channel: mine });
-        [mine, remote.localDC].forEach((x) => { x.readyState = 'open'; x.onopen?.(); });
         this.connectionState = 'connected'; remote.connectionState = 'connected';
         this.onconnectionstatechange?.(); remote.onconnectionstatechange?.();
       }, 0);
@@ -84,7 +75,7 @@ describe.skipIf(!up)('RoomEngine (haqiqiy server + fake WebRTC)', () => {
     expect(teacher.getSnapshot().local.micOn).toBe(true);
     expect(student.getSnapshot().local.micOn).toBe(false);
 
-    const connected = await waitFor(() => teacher.getSnapshot().peers[0]?.dataOpen && student.getSnapshot().peers[0]?.dataOpen);
+    const connected = await waitFor(() => teacher.getSnapshot().peers[0]?.state === 'connected' && student.getSnapshot().peers[0]?.state === 'connected');
     expect(connected).toBe(true);
     expect(student.getSnapshot().peers[0].role).toBe('teacher');
 
@@ -95,10 +86,10 @@ describe.skipIf(!up)('RoomEngine (haqiqiy server + fake WebRTC)', () => {
     student.toggleMic();
     expect(await waitFor(() => teacher.getSnapshot().peers[0].micOn === true)).toBe(true);
 
-    // katta xabar bo'laklanib yetib boradi
+    // katta xabar server orqali yetib boradi
     const big = 'x'.repeat(50000); let got = '';
-    student.onData((_p, m) => { if (m.t === 'big') got = m.d; });
-    await teacher.send({ t: 'big', d: big });
+    student.onData((_p, m) => { if (m.t === 'view') got = m.d; });
+    await teacher.send({ t: 'view', d: big });
     expect(await waitFor(() => got.length === 50000)).toBe(true);
 
     // ustoz o'quvchini chiqaradi
