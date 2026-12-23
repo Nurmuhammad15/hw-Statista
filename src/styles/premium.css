@@ -77,3 +77,25 @@ h1 { font-size: clamp(25px, 3vw, 34px); line-height: 1.15; letter-spacing: -.03e
   .ctrl-end { width: 44px; height: 44px; }
   .room .room-side { bottom: 49px; }
 }
+
+/* --- Teginish: brauzerning ko'k to'rtburchagi o'rniga o'z effektimiz --- */
+html { -webkit-tap-highlight-color: transparent; }
+a, button, .list-item.clickable { -webkit-touch-callout: none; user-select: none; touch-action: manipulation; }
+.btn, .nav-link, .userbtn, .chip, .group-option, .tb, .ctrl, .ctrl-end, .list-item.clickable { transition: transform .12s, opacity .12s, background-color .15s; }
+.btn:active:not([disabled]), .nav-link:active, .userbtn:active, .chip:active, .group-option:active, .tb:active, .ctrl:active, .ctrl-end:active { transform: scale(.96); opacity: .85; }
+.list-item.clickable:active { opacity: .6; }
+/* Telefonda bosilgandan keyin hover rangi "yopishib" qolmasin. */
+@media (hover: none) {
+  .btn.ghost:hover, .nav-link:not(.active):hover { background: transparent; }
+}
+
+.page > * { animation: fade .25s ease-out; }
+.nav-link.active { box-shadow: inset 4px 0 0 var(--accent); }
+
+@media (max-width: 920px) {
+  .topbar { border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+  .sidebar { border-radius: 0 24px 24px 0; padding-top: calc(20px + env(safe-area-inset-top)); }
+  .sidebar .brand { margin-right: 48px; font-size: 22px; }
+  .drawer-close { position: absolute; right: 10px; top: calc(18px + env(safe-area-inset-top)); width: 44px; }
+  .scrim.show { backdrop-filter: blur(3px); animation: fade .2s; }
+}
