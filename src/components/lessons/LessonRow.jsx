@@ -14,12 +14,14 @@ export default function LessonRow({ lesson, role, onCancel, onEnd }) {
   const go = () => nav(`/room/${lesson.id}`);
 
   return (
-    <div className="list-item">
+    <div className={`list-item lesson-row ${lesson.status}`}>
       <span className={`thumb ${live ? 'ico red' : 'ico blue'}`}><Icon name={live ? 'video' : 'calendar'} size={20} /></span>
       <div className="grow">
         <div className="row gap-sm wrap">
           <b className="truncate">{lesson.title}</b>
-          {live && <Badge color="live">LIVE</Badge>}
+          {live ? <Badge color="live">Live</Badge>
+            : ended ? <Badge color="gray"><Icon name="check" size={13} />Ended</Badge>
+              : <Badge color="upcoming"><Icon name="clock" size={13} />Upcoming</Badge>}
           {lesson.hasPassword && <Icon name="lock" size={14} className="muted" />}
         </div>
         <div className="muted small row gap-sm wrap">
@@ -29,7 +31,7 @@ export default function LessonRow({ lesson, role, onCancel, onEnd }) {
       </div>
       {!ended && role === 'student' && (
         live ? <Button variant="primary" size="sm" onClick={go}>Join <Icon name="arrowRight" size={15} /></Button>
-          : <Badge color="gray">Starts when teacher begins</Badge>
+          : <span className="muted small">Opens when your teacher starts</span>
       )}
       {!ended && role === 'teacher' && (
         <div className="row gap-sm">
@@ -38,7 +40,6 @@ export default function LessonRow({ lesson, role, onCancel, onEnd }) {
           {!live && onCancel && <Button size="sm" variant="ghost" icon="trash" onClick={() => onCancel(lesson)} aria-label="Cancel" />}
         </div>
       )}
-      {ended && <Badge color="gray">Ended</Badge>}
     </div>
   );
 }

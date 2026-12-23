@@ -10,7 +10,7 @@ const TOOLS = [['pen', 'pen', 'Pen'], ['eraser', 'eraser', 'Eraser'], ['line', '
  * Doska. canDraw=false bo'lsa faqat ko'rish rejimi (o'quvchi).
  * Tashqariga: addImage(canvas|img), exportPng(), isEmpty(), sendSnapshotTo(peerId).
  */
-const Whiteboard = forwardRef(function Whiteboard({ room, canDraw, hidden }, ref) {
+const Whiteboard = forwardRef(function Whiteboard({ room, canDraw, hidden, tools }, ref) {
   const canvasRef = useRef(null);
   const overlayRef = useRef(null);
   const wrapRef = useRef(null);
@@ -84,6 +84,7 @@ const Whiteboard = forwardRef(function Whiteboard({ room, canDraw, hidden }, ref
           <button type="button" className="tb" disabled={!hist.canRedo} onClick={() => eng.redo()} title="Redo" aria-label="Redo"><Icon name="redo" size={22} /></button>
           <button type="button" className="tb" onClick={() => window.confirm('Clear the board?') && eng.clear()} title="Clear" aria-label="Clear"><Icon name="trash" size={22} /></button>
           <button type="button" className="tb primary" onClick={() => { const a = document.createElement('a'); a.href = eng.exportPng(); a.download = `board-${Date.now()}.png`; a.click(); }} title="Save (PNG)"><Icon name="save" size={18} /><span>Save</span></button>
+          {tools}
         </div>
       )}
       <div className="board-stage" ref={wrapRef}>

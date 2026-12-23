@@ -11,6 +11,7 @@ import './styles/components.css';
 import './styles/layout.css';
 import './styles/pages.css';
 import './styles/room.css';
+import './styles/premium.css';
 
 applyTheme();
 

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { useNavigate, useParams } from 'react-router-dom';
 import { Badge, Button, Field, Icon, PageLoader } from '../../components/ui';
 import Whiteboard from './Whiteboard';
-import PdfPanel from './PdfPanel';
+import PdfTools from './PdfTools';
 import { Gallery, ScreenStage, TileStrip } from './VideoGrid';
 import { ChatPanel, ParticipantsPanel } from './Panels';
 import { RoomEngine } from './engine/RoomEngine';
@@ -17,7 +17,7 @@ export default function LiveRoom() {
   const { lessonId } = useParams();
   const { user } = useAuth();
   const nav = useNavigate();
-  const [phase, setPhase] = useState('entering'); // entering | password | waiting | ready | error
+  const [phase, setPhase] = useState('entering'); // entering | password | waiting | ready | ended | error
   const [info, setInfo] = useState(null);
   const [error, setError] = useState('');
   const [password, setPassword] = useState('');
@@ -32,7 +32,7 @@ export default function LiveRoom() {
     } catch (e) {
       if (e.data?.needPassword) { setError(e.status === 401 && pw ? e.message : ''); setPhase('password'); return; }
       if (e.status === 409) { setPhase('waiting'); retry.current = setTimeout(() => enter(pw), 5000); return; }
-      setError(e instanceof ApiError ? e.message : 'Error'); setPhase('error');
+      setError(e instanceof ApiError ? e.message : 'Error'); setPhase(e.status === 410 ? 'ended' : 'error');
     }
   }, [lessonId]);
 
@@ -57,6 +57,7 @@ export default function LiveRoom() {
             <Button type="submit" variant="primary" block>Continue</Button><Button type="button" block onClick={back}>Back</Button>
           </form>
         )}
+        {phase === 'ended' && (<><span className="join-ico"><Icon name="check" size={32} /></span><h2>This lesson has ended</h2><p className="muted">You can't join it anymore. New lessons will appear on your lessons page.</p><Button variant="primary" block onClick={back}>Back to lessons</Button></>)}
         {phase === 'error' && (<><span className="join-ico" style={{ background: 'var(--danger-bg)', color: 'var(--danger)' }}><Icon name="x" size={32} /></span><h2>Could not join the lesson</h2><p className="muted">{error}</p><Button variant="primary" onClick={back}>Back</Button></>)}
         {phase === 'ready' && (
           <>
@@ -111,15 +112,14 @@ function RoomView({ engine, info, onExit }) {
   const toast = useToast();
   const isTeacher = info.role === 'teacher';
   const board = useRef(null);
-  const pdfRef = useRef(null);
   const stageRef = useRef(null);
   const sideRef = useRef(null);
   const [view, setView] = useState('board'); // board | gallery
   const viewRef = useRef('board');
-  const [sheet, setSheet] = useState(null);  // mobil: 'people' | 'chat' | 'pdf'
+  const [sheet, setSheet] = useState(null);  // mobil: 'people' | 'chat'
   const [menu, setMenu] = useState(false);
-  const [min, setMin] = useState({ pdf: false, stage: false, side: false });
-  const [fsKey, setFsKey] = useState(null);  // which panel is full screen: 'pdf' | 'stage' | 'side' | 'room' | null
+  const [min, setMin] = useState({ stage: false, side: false });
+  const [fsKey, setFsKey] = useState(null);  // which panel is full screen: 'stage' | 'side' | 'room' | null
   const narrow = useMediaQuery('(max-width: 860px)');
   const elapsed = useElapsed(info.lesson.startedAt ? new Date(info.lesson.startedAt).getTime() : Date.now());
 
@@ -137,7 +137,6 @@ function RoomView({ engine, info, onExit }) {
     const onChange = () => {
       const el = document.fullscreenElement;
       if (!el) setFsKey(null);
-      else if (el === pdfRef.current) setFsKey('pdf');
       else if (el === stageRef.current) setFsKey('stage');
       else if (el === sideRef.current) setFsKey('side');
       else setFsKey('room');
@@ -196,10 +195,9 @@ function RoomView({ engine, info, onExit }) {
   const flexCol = 'minmax(0, 1fr)';
   // A minimized panel shrinks to a rail; if the board itself is minimized, the other open panels share its space.
   const cols = [
-    isTeacher && (min.pdf ? RAIL : min.stage ? flexCol : 'clamp(200px, 18vw, 250px)'),
     min.stage ? RAIL : flexCol,
     min.side ? RAIL : min.stage ? flexCol : 'clamp(270px, 24vw, 340px)',
-  ].filter(Boolean).join(' ');
+  ].join(' ');
 
   const strip = <div className={`strip-wrap ${view === 'gallery' ? 'gone' : ''}`}><TileStrip tiles={tiles} /></div>;
 
@@ -208,12 +206,11 @@ function RoomView({ engine, info, onExit }) {
       <header className="room-top">
         <span className="brand-mini"><Icon name="grad" size={26} />Statista</span>
         <Badge color="live">LIVE</Badge>
+        <div className="grow" />
+        {snap.status === 'connecting' && <span className="chip-dark">Connecting…</span>}
         <b className="truncate room-title">{info.lesson.title}</b>
         <span className="chip-dark"><Icon name="clock" size={15} />{elapsed}</span>
         <span className="chip-dark hide-sm"><Icon name="users" size={15} />{info.lesson.groupLabel}</span>
-        <div className="grow" />
-        {snap.status === 'connecting' && <span className="chip-dark">Connecting…</span>}
-        {isTeacher ? <Button variant="danger" size="sm" icon="stop" onClick={end}>End lesson</Button> : <Button variant="danger" size="sm" icon="logout" onClick={leave}>Leave</Button>}
       </header>
 
       {snap.local.mediaIssue && <div className="room-warn"><Icon name="info" size={16} />{snap.local.mediaIssue}</div>}
@@ -221,17 +218,11 @@ function RoomView({ engine, info, onExit }) {
       {narrow && strip}
 
       <main className="room-main" style={{ '--cols': cols }}>
-        {isTeacher && (
-          <aside ref={pdfRef} className={`room-left panel ${min.pdf ? 'min' : ''}`}>
-            <PanelBar title="PDF textbook" icon="book" min={min.pdf} full={fsKey === 'pdf'} onMin={() => toggleMin('pdf')} onFull={() => toggleFullPanel(pdfRef)} />
-            <div className="panel-body"><PdfPanel onPlace={(c) => { board.current?.addImage(c); changeView('board'); }} /></div>
-          </aside>
-        )}
-
         <section ref={stageRef} className={`room-stage panel ${min.stage ? 'min' : ''}`}>
           <PanelBar title={view === 'gallery' && !sharer ? 'Video' : 'Board'} icon={view === 'gallery' && !sharer ? 'users' : 'pen'} min={min.stage} full={fsKey === 'stage'} onMin={() => toggleMin('stage')} onFull={() => toggleFullPanel(stageRef)} />
           <div className="panel-body">
-            <Whiteboard ref={board} room={engine} canDraw={canDraw} hidden={!!sharer || view === 'gallery'} />
+            <Whiteboard ref={board} room={engine} canDraw={canDraw} hidden={!!sharer || view === 'gallery'}
+              tools={isTeacher && <PdfTools onPlace={(c) => { board.current?.addImage(c); changeView('board'); }} />} />
             {sharer && <ScreenStage stream={sharer.stream} name={sharer.name} local={sharer.local} />}
             {!sharer && view === 'gallery' && <Gallery tiles={tiles} />}
           </div>
@@ -258,16 +249,16 @@ function RoomView({ engine, info, onExit }) {
           {isTeacher && <button type="button" className={`ctrl ${view === 'board' ? 'active' : ''}`} onClick={() => changeView(view === 'board' ? 'gallery' : 'board')}><Icon name={view === 'board' ? 'pen' : 'users'} size={22} /><span>{view === 'board' ? 'Board' : 'Video'}</span></button>}
           <button type="button" className={`ctrl mobile-only ${sheet === 'people' ? 'active' : ''}`} onClick={() => setSheet(sheet === 'people' ? null : 'people')}><Icon name="users" size={22} /><span>People</span></button>
           <button type="button" className={`ctrl mobile-only ${sheet === 'chat' ? 'active' : ''}`} onClick={() => setSheet(sheet === 'chat' ? null : 'chat')}><Icon name="message" size={22} /><span>Chat</span></button>
-          {isTeacher && <button type="button" className={`ctrl mobile-only ${sheet === 'pdf' ? 'active' : ''}`} onClick={() => setSheet(sheet === 'pdf' ? null : 'pdf')}><Icon name="book" size={22} /><span>PDF</span></button>}
-          <div style={{ position: 'relative' }}>
-            <button type="button" className="ctrl" onClick={() => setMenu((m) => !m)}><Icon name="more" size={22} /><span>More</span></button>
-            {menu && (
-              <div className="room-menu" onClick={() => setMenu(false)}>
-                <button type="button" onClick={toggleRoomFullscreen}><Icon name="expand" size={18} />Fullscreen (F11)</button>
-                {canDraw && <button type="button" onClick={() => { const a = document.createElement('a'); a.href = board.current.exportPng(); a.download = `board-${Date.now()}.png`; a.click(); }}><Icon name="download" size={18} />Save board</button>}
-              </div>
-            )}
-          </div>
+          <button type="button" className="ctrl-end" onClick={isTeacher ? end : leave} title={isTeacher ? 'End lesson' : 'Leave'} aria-label={isTeacher ? 'End lesson' : 'Leave'}><Icon name={isTeacher ? 'stop' : 'logout'} size={24} /></button>
+        </div>
+        <div className="ctrl-more">
+          <button type="button" className="ctrl" onClick={() => setMenu((m) => !m)}><Icon name="more" size={22} /><span>More</span></button>
+          {menu && (
+            <div className="room-menu" onClick={() => setMenu(false)}>
+              <button type="button" onClick={toggleRoomFullscreen}><Icon name="expand" size={18} />Fullscreen (F11)</button>
+              {canDraw && <button type="button" onClick={() => { const a = document.createElement('a'); a.href = board.current.exportPng(); a.download = `board-${Date.now()}.png`; a.click(); }}><Icon name="download" size={18} />Save board</button>}
+            </div>
+          )}
         </div>
       </footer>
     </div>

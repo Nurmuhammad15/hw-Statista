@@ -37,7 +37,7 @@ export async function request(file, action, { method = 'GET', query, body, heade
   let data = {};
   try { data = await res.json(); } catch { /* bo'sh javob */ }
   if (!res.ok || data.ok === false) {
-    if (res.status === 401 && token && auth) onUnauthorized();
+    if (res.status === 401 && token && auth && !data.needPassword) onUnauthorized();
     throw new ApiError(res.status, data.msg || 'Something went wrong', data);
   }
   return data;

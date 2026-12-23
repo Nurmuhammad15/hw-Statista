@@ -39,6 +39,14 @@ export default function AppShell() {
   const unread = notif.data?.unread || 0;
 
   useEffect(() => { setOpen(false); }, [loc.pathname]);
+  // Mobil menyu ochiq bo'lsa: Escape yopadi, orqa fon aylanmaydi.
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+  }, [open]);
 
   return (
     <div className="shell">
@@ -47,6 +55,7 @@ export default function AppShell() {
           <Icon name="grad" size={34} />
           <span>Statista<small>{isTeacher ? 'IELTS Teaching Platform' : 'IELTS Learning Platform'}</small></span>
         </Link>
+        <Button variant="ghost" icon="x" className="drawer-close" onClick={() => setOpen(false)} aria-label="Close menu" />
         {items.map((it) => (
           <NavLink key={it.to} to={it.to} end={it.end} className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
             <Icon name={it.icon} size={21} />{it.label}
@@ -63,7 +72,7 @@ export default function AppShell() {
 
       <div className="main">
         <header className="topbar">
-          <Button variant="ghost" icon="menu" className="hamburger" onClick={() => setOpen(true)} aria-label="Menu" />
+          <Button variant="ghost" icon="menu" className="hamburger" onClick={() => setOpen(true)} aria-label="Menu" aria-expanded={open} />
           <div className="search input-icon">
             <Icon name="search" size={18} />
             <input className="input" placeholder={isTeacher ? 'Search groups, students...' : 'Search lessons, homework...'} aria-label="Search" />

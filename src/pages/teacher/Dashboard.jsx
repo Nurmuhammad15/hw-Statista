@@ -32,7 +32,7 @@ export default function TeacherDashboard() {
         <Button variant="primary" size="lg" onClick={() => setCreate(true)}><Icon name="video" size={20} />Create live lesson <Icon name="arrowRight" size={18} /></Button>
       </div>
 
-      <div className="grid stats">
+      <div className="grid stats teacher-stats">
         {[
           ['users', 'blue', s?.groups, 'My groups'], ['play', 'purple', s?.lessons, 'Lessons held'],
           ['check', 'green', s ? `${s.attendancePct}%` : undefined, 'Average attendance (30 days)'], ['star', 'orange', s?.totalPoints, 'Total student points'],

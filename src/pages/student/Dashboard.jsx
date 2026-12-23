@@ -28,10 +28,10 @@ export default function StudentDashboard() {
           <h1>Welcome, {user.name.split(' ')[0]}! <span aria-hidden>👋</span></h1>
           <p>{groupLabel({ name: user.groupName, section: user.groupSection })} group · Keep learning!</p>
         </div>
-        <div className="grid stats" style={{ gridTemplateColumns: 'repeat(3, minmax(130px, 1fr))', gap: 12 }}>
-          <div className="card stat" style={{ padding: 14 }}><span className="ico orange"><Icon name="star" size={24} /></span><div><b>{m?.points ?? '—'}</b><span className="muted xs">Your points {m?.weekPoints ? <span style={{ color: 'var(--success)' }}>↑{m.weekPoints}</span> : null}</span></div></div>
-          <div className="card stat" style={{ padding: 14 }}><span className="ico blue"><Icon name="trophy" size={24} /></span><div><b>{m?.rank ? `#${m.rank}` : '—'}</b><span className="muted xs">Rank in group</span></div></div>
-          <div className="card stat" style={{ padding: 14 }}><span className="ico red"><Icon name="flame" size={24} /></span><div><b>{m ? `${m.streak} days` : '—'}</b><span className="muted xs">Day streak</span></div></div>
+        <div className="grid stats student-stats">
+          <div className="card stat"><span className="ico orange"><Icon name="star" size={24} /></span><div><b>{m?.points ?? '—'}</b><span className="muted xs">Your points {m?.weekPoints ? <span style={{ color: 'var(--success)' }}>↑{m.weekPoints}</span> : null}</span></div></div>
+          <div className="card stat"><span className="ico blue"><Icon name="trophy" size={24} /></span><div><b>{m?.rank ? `#${m.rank}` : '—'}</b><span className="muted xs">Rank in group</span></div></div>
+          <div className="card stat"><span className="ico red"><Icon name="flame" size={24} /></span><div><b>{m ? `${m.streak} days` : '—'}</b><span className="muted xs">Day streak</span></div></div>
         </div>
       </div>
 
