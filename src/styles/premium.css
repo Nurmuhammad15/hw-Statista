@@ -99,3 +99,17 @@ a, button, .list-item.clickable { -webkit-touch-callout: none; user-select: none
   .drawer-close { position: absolute; right: 10px; top: calc(18px + env(safe-area-inset-top)); width: 44px; }
   .scrim.show { backdrop-filter: blur(3px); animation: fade .2s; }
 }
+
+/* --- Telefonda sahifa ekrandan chiqib ketmasin: uzun matn/fayl nomi kartani kengaytirmaydi --- */
+.grid { grid-template-columns: minmax(0, 1fr); }
+.grid > *, .col > *, .card, .page, .podium > * { min-width: 0; }
+.page, .card { overflow-wrap: anywhere; }
+.table-wrap { max-width: 100%; overflow-x: auto; }
+.table-wrap th, .table-wrap td { overflow-wrap: normal; }
+@media (max-width: 920px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .grid.two, .grid.three, .grid.dash, .grid.dash-s { grid-template-columns: minmax(0, 1fr); }
+  .podium { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.row.wrap { min-width: 0; max-width: 100%; }
+@media (max-width: 920px) { .row.wrap > .select, .row.wrap > .input { min-width: 0; max-width: 100%; flex: 1 1 140px; } }
