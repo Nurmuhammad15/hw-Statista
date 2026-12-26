@@ -63,6 +63,19 @@ export function Field({ label, icon, hint, error, children }) {
   );
 }
 
+/** Parol maydoni: "ko'z" tugmasi bilan ko'rsatish/yashirish. */
+export function PasswordInput({ className = 'input', ...rest }) {
+  const [show, setShow] = useState(false);
+  return (
+    <span className="pw">
+      <input {...rest} className={className} type={show ? 'text' : 'password'} autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+      <button type="button" className="pw-eye" onClick={() => setShow((v) => !v)} onMouseDown={(e) => e.preventDefault()} aria-label={show ? 'Hide password' : 'Show password'} aria-pressed={show}>
+        <Icon name={show ? 'eyeOff' : 'eye'} size={20} />
+      </button>
+    </span>
+  );
+}
+
 export function Segmented({ value, onChange, options }) {
   return (
     <div className="seg" role="tablist">

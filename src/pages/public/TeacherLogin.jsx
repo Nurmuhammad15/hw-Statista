@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { Button, Field, Icon } from '../../components/ui';
+import { Button, Field, Icon, PasswordInput } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
 
 export default function TeacherLogin() {
@@ -32,7 +32,7 @@ export default function TeacherLogin() {
         <p className="muted center">Manage your groups, lessons and homework</p>
         <form onSubmit={submit} className="col gap-lg mt">
           <Field label="Username" icon="user">{(id) => <input id={id} className="input" value={login} onChange={(e) => setLogin(e.target.value)} autoComplete="username" required />}</Field>
-          <Field label="Password" icon="lock">{(id) => <input id={id} className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />}</Field>
+          <Field label="Password" icon="lock">{(id) => <PasswordInput id={id} className="input" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />}</Field>
           {error && <p className="err" role="alert">{error}</p>}
           <Button type="submit" variant="primary" size="lg" block loading={busy}>Sign in</Button>
         </form>

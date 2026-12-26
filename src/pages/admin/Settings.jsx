@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Badge, Button, Card, Field, Segmented } from '../../components/ui';
+import { Badge, Button, Card, Field, Segmented, PasswordInput } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../lib/api';
 import { applyTheme, getTheme } from '../../lib/theme';
@@ -73,7 +73,7 @@ export default function AdminSettings() {
               <Field label="School">{(id) => <input id={id} className="input" value={imp.school} onChange={(e) => setImp({ ...imp, school: e.target.value })} required />}</Field>
               <Field label="Teacher name">{(id) => <input id={id} className="input" value={imp.name} onChange={(e) => setImp({ ...imp, name: e.target.value })} required />}</Field>
               <Field label="Teacher username">{(id) => <input id={id} className="input" value={imp.login} onChange={(e) => setImp({ ...imp, login: e.target.value })} autoCapitalize="none" required />}</Field>
-              <Field label="Teacher password (min 8 characters, used only if the teacher is new)">{(id) => <input id={id} className="input" type="password" value={imp.password} onChange={(e) => setImp({ ...imp, password: e.target.value })} autoComplete="new-password" />}</Field>
+              <Field label="Teacher password (min 8 characters, used only if the teacher is new)">{(id) => <PasswordInput id={id} className="input" value={imp.password} onChange={(e) => setImp({ ...imp, password: e.target.value })} autoComplete="new-password" />}</Field>
               {impError && <p className="err" role="alert">{impError}</p>}
               {impResult && <p className="muted small" role="status">Done: {impResult.groupsCreated} groups, {impResult.studentsCreated} students, {impResult.attendanceCopied} attendance records and {impResult.submissionsCopied} submissions added.</p>}
               <div><Button type="submit" variant="primary" loading={impBusy}>Create teacher and import</Button></div>

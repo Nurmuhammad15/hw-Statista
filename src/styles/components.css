@@ -49,7 +49,7 @@
 .textarea { min-height: 120px; resize: vertical; line-height: 1.5; }
 .input-icon { position: relative; }
 .input-icon > svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
-.input-icon > .input { padding-left: 44px; }
+.input-icon .input { padding-left: 44px; }
 .err { color: var(--danger); font-size: 13px; font-weight: 600; }
 .hint { color: var(--muted); font-size: 13px; }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -125,3 +125,10 @@ table.table { width: 100%; border-collapse: collapse; min-width: 520px; }
 
 .attach { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); color: var(--text); text-decoration: none; min-width: 0; }
 a.attach:hover { background: var(--accent-50); }
+
+.pw { position: relative; display: block; width: 100%; }
+.pw > .input { width: 100%; padding-right: 52px; }
+.pw > .input::-ms-reveal { display: none; }
+.pw-eye { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: var(--muted); border-radius: 12px; }
+.pw-eye:focus-visible { outline: 3px solid var(--accent); }
+.input-icon > svg { z-index: 1; }

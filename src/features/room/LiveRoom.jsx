@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Badge, Button, Field, Icon, PageLoader } from '../../components/ui';
+import { Badge, Button, Field, Icon, PageLoader, PasswordInput } from '../../components/ui';
 import Whiteboard from './Whiteboard';
 import PdfTools from './PdfTools';
 import { Gallery, ScreenStage, TileStrip } from './VideoGrid';
@@ -53,7 +53,7 @@ export default function LiveRoom() {
           <form className="col gap-lg" onSubmit={(e) => { e.preventDefault(); enter(password); }}>
             <span className="join-ico" style={{ alignSelf: 'center' }}><Icon name="lock" size={30} /></span>
             <h2 className="center">Lesson password</h2>
-            <Field label="Password" error={error}>{(id) => <input id={id} className="input" type="password" autoFocus value={password} onChange={(e) => setPassword(e.target.value)} />}</Field>
+            <Field label="Password" error={error}>{(id) => <PasswordInput id={id} className="input" autoFocus value={password} onChange={(e) => setPassword(e.target.value)} />}</Field>
             <Button type="submit" variant="primary" block>Continue</Button><Button type="button" block onClick={back}>Back</Button>
           </form>
         )}

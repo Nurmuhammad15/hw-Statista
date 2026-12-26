@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Button, Field, Icon } from '../../components/ui';
+import { Button, Field, Icon, PasswordInput } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
 
 /** Student sign-in: username + password created by the teacher. */
@@ -36,7 +36,7 @@ export default function StudentLogin() {
             {(id) => <div className="input-icon"><Icon name="user" size={18} /><input id={id} className="input" value={login} onChange={(e) => setLogin(e.target.value)} placeholder="Your username" autoComplete="username" autoCapitalize="none" maxLength={60} required /></div>}
           </Field>
           <Field label="Password" icon="lock">
-            {(id) => <div className="input-icon"><Icon name="lock" size={18} /><input id={id} className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Your password" autoComplete="current-password" maxLength={200} required /></div>}
+            {(id) => <div className="input-icon"><Icon name="lock" size={18} /><PasswordInput id={id} className="input" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Your password" autoComplete="current-password" maxLength={200} required /></div>}
           </Field>
           {error && <p className="err" role="alert">{error}</p>}
           <Button type="submit" variant="primary" size="lg" block loading={busy}><Icon name="arrowRight" size={18} />Sign in</Button>
