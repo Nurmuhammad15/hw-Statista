@@ -6,7 +6,7 @@ import { useAsync } from '../../hooks/useAsync';
 import { useGroups } from '../../hooks/useGroups';
 import { useToast } from '../../context/ToastContext';
 import { api } from '../../lib/api';
-import { fmtDateTime } from '../../lib/format';
+import { fmtDateTime, plural } from '../../lib/format';
 import { genPassword } from '../../lib/password';
 
 export default function TeacherGroupDetail() {
@@ -45,7 +45,7 @@ export default function TeacherGroupDetail() {
     <div className="page">
       <Link to="/teacher/groups" className="link"><Icon name="arrowLeft" size={15} />Back to groups</Link>
       <div className="page-head">
-        <div><h1>{group.label}</h1><p>{students.length} students</p></div>
+        <div><h1>{group.label}</h1><p>{plural(students.length, 'student', 'students')}</p></div>
         <div className="row wrap">
           <Button icon="edit" onClick={() => setEdit({ name: group.name, section: group.section })}>Edit</Button>
           <Button variant="primary" icon="video" onClick={() => setLesson(true)}>Create lesson for this group</Button>

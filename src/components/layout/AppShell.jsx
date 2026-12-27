@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Avatar, Button, Dropdown, Icon } from '../ui';
+import HeaderSearch from './HeaderSearch';
 import { useAuth } from '../../context/AuthContext';
 import { useAsync } from '../../hooks/useAsync';
 import { api } from '../../lib/api';
@@ -73,10 +74,7 @@ export default function AppShell() {
       <div className="main">
         <header className="topbar">
           <Button variant="ghost" icon="menu" className="hamburger" onClick={() => setOpen(true)} aria-label="Menu" aria-expanded={open} />
-          <div className="search input-icon">
-            <Icon name="search" size={18} />
-            <input className="input" placeholder={isTeacher ? 'Search groups, students...' : 'Search lessons, homework...'} aria-label="Search" />
-          </div>
+          <HeaderSearch teacher={isTeacher} />
           <div className="grow" />
           <Button variant="ghost" icon={theme === 'dark' ? 'sun' : 'moon'} onClick={() => setTheme(toggleTheme())} aria-label="Toggle theme" />
           {!isTeacher && (

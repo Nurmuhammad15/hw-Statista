@@ -21,7 +21,7 @@ export default function Notifications() {
             return (
               <div key={n.id} className="list-item" style={!n.read ? { background: 'var(--accent-50)', borderRadius: 12, padding: '12px 10px' } : undefined}>
                 <span className={`thumb ico ${color}`}><Icon name={icon} size={20} /></span>
-                <div className="grow"><b>{n.title}</b><div className="muted small">{n.body}</div></div>
+                <div className="grow"><b>{n.title}</b><div className="muted small">{n.body?.replace(/(\d\d)\/(\d\d)\/(\d{4}), (\d\d:\d\d)(:\d\d)?/, (_, d, m, y, t) => fmtDateTime(`${y}-${m}-${d}T${t}:00+05:00`))}</div></div>
                 <span className="muted xs">{fmtDateTime(n.createdAt)}</span>
               </div>);
           })}</div>

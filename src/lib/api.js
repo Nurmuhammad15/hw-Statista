@@ -1,5 +1,8 @@
 import { getToken } from './session';
 
+/** 'Mr.Abbos' -> 'Mr. Abbos' (faqat ism maydonlarida). */
+const tidyName = (k, v) => (/^(name|from|teacherName)$/.test(k) && typeof v === 'string' ? v.replace(/^(Mr|Mrs|Ms|Dr)\.(?=\S)/, '$1. ') : v);
+
 export class ApiError extends Error {
   constructor(status, message, data = {}) {
     super(message);
@@ -35,7 +38,7 @@ export async function request(file, action, { method = 'GET', query, body, heade
     throw new ApiError(0, 'No internet connection. Please try again.');
   }
   let data = {};
-  try { data = await res.json(); } catch { /* bo'sh javob */ }
+  try { data = JSON.parse(JSON.stringify(await res.json()), tidyName); } catch { /* bo'sh javob */ }
   if (!res.ok || data.ok === false) {
     if (res.status === 401 && token && auth && !data.needPassword) onUnauthorized();
     throw new ApiError(res.status, data.msg || 'Something went wrong', data);

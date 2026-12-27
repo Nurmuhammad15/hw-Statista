@@ -21,7 +21,7 @@ const readRole = (role) => {
   const legacy = read(LEGACY_KEY);
   return legacy?.user?.role === role ? legacy : null;
 };
-const rememberRole = (role) => { try { sessionStorage.setItem(ACTIVE_KEY, role); } catch { /* storage unavailable */ } };
+const rememberRole = (role) => { try { sessionStorage.setItem(ACTIVE_KEY, role); if (readRole(role)) localStorage.setItem(ACTIVE_KEY, role); } catch { /* storage unavailable */ } };
 
 /** Role used by the current tab. */
 export function currentRole() {
@@ -29,6 +29,9 @@ export function currentRole() {
   if (fromPath) { rememberRole(fromPath); return fromPath; }
   let active = null;
   try { active = sessionStorage.getItem(ACTIVE_KEY); } catch { /* storage unavailable */ }
+  if (active && readRole(active)) return active;
+  // Ilova yopilib qayta ochilganda: oxirgi ishlatilgan profil.
+  try { active ||= localStorage.getItem(ACTIVE_KEY); } catch { /* storage unavailable */ }
   if (active && readRole(active)) return active;
   return ROLES.find((role) => readRole(role)) || active || 'student';
 }

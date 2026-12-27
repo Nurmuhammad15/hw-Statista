@@ -4,7 +4,7 @@ import AppShell from './components/layout/AppShell';
 import AdminShell from './components/layout/AdminShell';
 import { RequireRole } from './components/layout/Guards';
 import { PageLoader } from './components/ui';
-import Landing from './pages/public/Landing';
+import Landing, { Features } from './pages/public/Landing';
 import StudentLogin from './pages/public/StudentLogin';
 import TeacherLogin from './pages/public/TeacherLogin';
 import AdminLogin from './pages/admin/AdminLogin';
@@ -44,6 +44,7 @@ export default function App() {
     <Suspense fallback={<PageLoader />}>
       <Routes>
         <Route path="/" element={<Landing />} />
+        <Route path="/features" element={<Features />} />
         <Route path="/login" element={<StudentLogin />} />
         <Route path="/join" element={<Navigate to="/login" replace />} />
         <Route path="/teacher/login" element={<TeacherLogin />} />

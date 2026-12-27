@@ -4,7 +4,7 @@ import LessonRow from '../../components/lessons/LessonRow';
 import { useAuth } from '../../context/AuthContext';
 import { useAsync } from '../../hooks/useAsync';
 import { api } from '../../lib/api';
-import { bandText, dueInfo, groupLabel, HW_TYPE_LABEL, SKILL_LABEL } from '../../lib/format';
+import { bandText, dueInfo, groupLabel, HW_TYPE_LABEL, SKILL_LABEL, plural } from '../../lib/format';
 import { HwStatusBadge, hwTypeIcon } from './Homework';
 
 export default function StudentDashboard() {
@@ -31,7 +31,7 @@ export default function StudentDashboard() {
         <div className="grid stats student-stats">
           <div className="card stat"><span className="ico orange"><Icon name="star" size={24} /></span><div><b>{m?.points ?? '—'}</b><span className="muted xs">Your points {m?.weekPoints ? <span style={{ color: 'var(--success)' }}>↑{m.weekPoints}</span> : null}</span></div></div>
           <div className="card stat"><span className="ico blue"><Icon name="trophy" size={24} /></span><div><b>{m?.rank ? `#${m.rank}` : '—'}</b><span className="muted xs">Rank in group</span></div></div>
-          <div className="card stat"><span className="ico red"><Icon name="flame" size={24} /></span><div><b>{m ? `${m.streak} days` : '—'}</b><span className="muted xs">Day streak</span></div></div>
+          <div className="card stat"><span className="ico red"><Icon name="flame" size={24} /></span><div><b>{m ? plural(m.streak, 'day', 'days') : <i className="skel inline" />}</b><span className="muted xs">Day streak</span></div></div>
         </div>
       </div>
 

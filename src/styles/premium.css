@@ -113,3 +113,13 @@ a, button, .list-item.clickable { -webkit-touch-callout: none; user-select: none
 }
 .row.wrap { min-width: 0; max-width: 100%; }
 @media (max-width: 920px) { .row.wrap > .select, .row.wrap > .input { min-width: 0; max-width: 100%; flex: 1 1 140px; } }
+
+/* Qidiruv natijalari va skeleton */
+.search-list { position: absolute; top: calc(100% + 6px); left: 0; right: 0; min-width: 240px; z-index: 40; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-lg); padding: 4px; }
+.search-list p { padding: 10px 12px; }
+.search-list button { display: flex; flex-direction: column; width: 100%; padding: 9px 12px; border: 0; border-radius: 8px; background: none; text-align: left; }
+.search-list button[aria-selected='true'], .search-list button:hover { background: var(--accent-50); }
+.skel-box { display: grid; gap: 12px; padding: 8px 0; }
+.skel { display: block; height: 52px; border-radius: 10px; background: var(--border); animation: skel 1s ease-in-out infinite alternate; }
+.skel.inline { display: inline-block; width: 64px; height: 22px; }
+@keyframes skel { to { opacity: .45; } }

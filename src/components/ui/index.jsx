@@ -39,7 +39,7 @@ export function ProgressBar({ value, color = '' }) {
 }
 
 export const Spinner = () => <div className="spinner" role="status" aria-label="Loading" />;
-export const PageLoader = () => <div className="center-box"><Spinner /></div>;
+export const PageLoader = () => <div className="skel-box" role="status" aria-label="Loading"><i className="skel" /><i className="skel" /><i className="skel" /></div>;
 
 export function ErrorBox({ error, onRetry }) {
   return (

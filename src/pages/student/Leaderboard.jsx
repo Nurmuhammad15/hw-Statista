@@ -1,3 +1,4 @@
+import { plural } from '../../lib/format';
 import { useState } from 'react';
 import { Card, Empty, Icon, PageLoader, Segmented } from '../../components/ui';
 import { Avatar } from '../../components/ui';
@@ -69,7 +70,7 @@ function GroupsList({ groups }) {
       <div key={g.id} className="list-item" style={g.me ? { background: 'var(--accent-50)', borderRadius: 12, padding: '10px 8px' } : undefined}>
         <span className={`rank r${g.rank}`}>{g.rank}</span>
         <div className="grow"><b>{g.label}{g.me && ' (yours)'}</b><div className="pbar" style={{ marginTop: 6 }}><i style={{ width: `${(g.points / max) * 100}%` }} /></div></div>
-        <div style={{ textAlign: 'right' }}><b>{g.points}</b><div className="muted xs">{g.students} students</div></div>
+        <div style={{ textAlign: 'right' }}><b>{g.points}</b><div className="muted xs">{plural(g.students, 'student', 'students')}</div></div>
       </div>))}</div>
   ) : <Empty title="No groups" />;
 }

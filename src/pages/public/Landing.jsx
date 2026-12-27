@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { Button, Icon } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
 import { homeFor } from '../../components/layout/Guards';
@@ -17,15 +17,18 @@ export default function Landing() {
   const nav = useNavigate();
   const [theme, setTheme] = useState(getTheme());
 
+  // Kirgan foydalanuvchi (Log out qilmagan) to'g'ridan-to'g'ri o'z kabinetiga o'tadi.
+  if (user) return <Navigate to={homeFor(user)} replace />;
+
   return (
     <div className="landing">
       <header className="land-nav">
         <Link to="/" className="brand" style={{ margin: 0 }}><Icon name="grad" size={38} /><span>Statista</span></Link>
         <nav className="land-links" aria-label="Main">
           <a href="#top" className="active">Home</a>
-          <a href="#features">Features</a>
         </nav>
         <div className="row">
+          <Button variant="outline" onClick={() => nav('/features')}>Features</Button>
           <Button variant="ghost" icon={theme === 'dark' ? 'sun' : 'moon'} onClick={() => setTheme(toggleTheme())} aria-label="Theme" />
           {user && <Button variant="primary" onClick={() => nav(homeFor(user))}>Go to dashboard</Button>}
         </div>
@@ -50,6 +53,17 @@ export default function Landing() {
         </div>
       </main>
 
+    </div>
+  );
+}
+
+export function Features() {
+  return (
+    <div className="landing">
+      <header className="land-nav">
+        <Link to="/" className="brand" style={{ margin: 0 }}><Icon name="grad" size={38} /><span>Statista</span></Link>
+        <Link to="/">← Home</Link>
+      </header>
       <section id="features" className="features-section">
         <h2>Features</h2>
         <p className="muted">Everything you need to prepare for IELTS, in one place.</p>

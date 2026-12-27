@@ -1,3 +1,4 @@
+import { clearCache } from '../hooks/useAsync';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { startAuthentication, startRegistration } from '@simplewebauthn/browser';
 import { api, request, setUnauthorizedHandler } from '../lib/api';
@@ -12,7 +13,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => getSession()?.user || null);
   const [ready, setReady] = useState(!getSession());
 
-  const logout = useCallback(() => { clearSession(); setUser(null); }, []);
+  const logout = useCallback(() => { clearSession(); clearCache(); setUser(null); }, []);
 
   useEffect(() => { setUnauthorizedHandler(logout); }, [logout]);
 
@@ -20,20 +21,25 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (!getSession()) return;
     api.get('auth', 'me')
-      .then(({ user: u }) => { setSession({ ...getSession(), user: u }); setUser(u); })
+      .then(({ user: u, session }) => {
+        const cur = getSession();
+        if (cur?.user?.role !== u.role) return; // shu orada Log out qilingan
+        setSession({ ...cur, user: u, token: session || cur.token });
+        setUser(u);
+      })
       .catch(() => {})
       .finally(() => setReady(true));
   }, []);
 
   const loginTeacher = useCallback(async (login, password) => {
-    const r = await signIn('teacher-login', { login, password });
+    const r = (clearCache(), await signIn('teacher-login', { login, password }));
     setSession({ token: r.session, user: r.user });
     setUser(r.user);
     return r.user;
   }, []);
 
   const loginStudent = useCallback(async (login, password) => {
-    const r = await signIn('student-login', { login, password });
+    const r = (clearCache(), await signIn('student-login', { login, password }));
     setSession({ token: r.session, user: r.user });
     setUser(r.user);
     return r.user;

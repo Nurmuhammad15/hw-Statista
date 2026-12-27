@@ -8,7 +8,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useAsync } from '../../hooks/useAsync';
 import { useGroups } from '../../hooks/useGroups';
 import { api } from '../../lib/api';
-import { dueInfo } from '../../lib/format';
+import { dueInfo, plural } from '../../lib/format';
 import { hwTypeIcon } from '../student/Homework';
 
 export default function TeacherDashboard() {
@@ -49,7 +49,7 @@ export default function TeacherDashboard() {
             <div className="list">{groups.data.groups.slice(0, 5).map((g) => (
               <div key={g.id} className="list-item clickable" onClick={() => nav(`/teacher/groups/${g.id}`)}>
                 <span className="thumb ico blue"><b>{g.name.slice(0, 2).toUpperCase()}</b></span>
-                <div className="grow"><b>{g.label}</b><div className="muted small">{g.studentCount} students</div></div>
+                <div className="grow"><b>{g.label}</b><div className="muted small">{plural(g.studentCount, 'student', 'students')}</div></div>
                 {g.liveLessonId ? <Badge color="live">LIVE</Badge> : <Badge color="green">Active</Badge>}
               </div>))}</div>
           )}

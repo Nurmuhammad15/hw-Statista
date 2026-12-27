@@ -1,3 +1,4 @@
+import { plural } from '../../lib/format';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Badge, Button, Card, Empty, ErrorBox, Field, Icon, Modal, PageLoader } from '../../components/ui';
@@ -38,7 +39,7 @@ export default function TeacherGroups() {
             <Card key={g.id} className="clickable-card" onClick={() => nav(`/teacher/groups/${g.id}`)} style={{ cursor: 'pointer' }}>
               <div className="row between"><span className="thumb ico blue"><Icon name="users" size={20} /></span>{g.liveLessonId ? <Badge color="live">LIVE</Badge> : <Badge color="green">Active</Badge>}</div>
               <h3 style={{ marginTop: 14 }}>{g.label}</h3>
-              <p className="muted small">{g.studentCount} students</p>
+              <p className="muted small">{plural(g.studentCount, 'student', 'students')}</p>
             </Card>
           ))}
         </div>

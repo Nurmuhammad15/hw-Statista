@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, Field, Icon, Modal } from '../ui';
 import { api } from '../../lib/api';
-import { fmtWhen, toLocalInput } from '../../lib/format';
+import { fmtWhen, toLocalInput, plural } from '../../lib/format';
 
 /** Online dars yaratish (faqat ustoz). Har bir karta — bitta aniq guruh (name + section). */
 export default function CreateLessonModal({ groups, defaultGroupId, onClose, onCreated }) {
@@ -61,7 +61,7 @@ export default function CreateLessonModal({ groups, defaultGroupId, onClose, onC
           <div className="group-picker" role="radiogroup" aria-label="Group">
             {groups.map((g) => (
               <button type="button" key={g.id} role="radio" aria-checked={groupId === g.id} className="group-option" onClick={() => setGroupId(g.id)}>
-                <b>{g.label}</b><span>{g.studentCount} students</span>
+                <b>{g.label}</b><span>{plural(g.studentCount, 'student', 'students')}</span>
               </button>
             ))}
           </div>

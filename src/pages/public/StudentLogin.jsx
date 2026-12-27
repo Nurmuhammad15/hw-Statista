@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { Button, Field, Icon, PasswordInput } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
 
 /** Student sign-in: username + password created by the teacher. */
 export default function StudentLogin() {
-  const { loginStudent } = useAuth();
+  const { user, loginStudent } = useAuth();
   const nav = useNavigate();
   const [login, setLogin] = useState('');
   const [password, setPassword] = useState('');
@@ -20,6 +20,8 @@ export default function StudentLogin() {
       nav('/app', { replace: true });
     } catch (err) { setError(err.message); } finally { setBusy(false); }
   };
+
+  if (user?.role === 'student') return <Navigate to="/app" replace />;
 
   return (
     <div className="join-page">

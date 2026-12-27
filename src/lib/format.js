@@ -2,11 +2,11 @@ const TZ = 'Asia/Tashkent';
 const f = (opts) => new Intl.DateTimeFormat('en-GB', { timeZone: TZ, ...opts });
 const dFmt = f({ day: '2-digit', month: 'short' });
 const tFmt = f({ hour: '2-digit', minute: '2-digit', hour12: false });
-const dtFmt = f({ day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
+const dayFmt = f({ day: '2-digit', month: 'short', year: 'numeric' });
 
 export const fmtDate = (d) => (d ? dFmt.format(new Date(d)) : '—');
 export const fmtTime = (d) => (d ? tFmt.format(new Date(d)) : '—');
-export const fmtDateTime = (d) => (d ? dtFmt.format(new Date(d)) : '—');
+export const fmtDateTime = (d) => (d ? `${dayFmt.format(new Date(d))}, ${tFmt.format(new Date(d))}` : '—');
 
 export function fmtWhen(d) {
   const date = new Date(d);
