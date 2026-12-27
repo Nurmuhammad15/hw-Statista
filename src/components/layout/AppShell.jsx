@@ -15,6 +15,7 @@ const STUDENT_NAV = [
   { to: '/app/progress', label: 'Progress', icon: 'chart' },
   { to: '/app/leaderboard', label: 'Leaderboard', icon: 'trophy' },
   { to: '/app/notifications', label: 'Notifications', icon: 'bell', badge: true },
+  { to: '/app/messages', label: 'Messages', icon: 'message' },
   { to: '/app/settings', label: 'Settings', icon: 'settings' },
 ];
 const TEACHER_NAV = [
@@ -23,6 +24,7 @@ const TEACHER_NAV = [
   { to: '/teacher/lessons', label: 'Live lessons', icon: 'video' },
   { to: '/teacher/homework', label: 'Homework', icon: 'clipboard' },
   { to: '/teacher/analytics', label: 'Analytics', icon: 'chart' },
+  { to: '/teacher/messages', label: 'Messages', icon: 'message' },
   { to: '/teacher/settings', label: 'Settings', icon: 'settings' },
 ];
 
@@ -76,15 +78,17 @@ export default function AppShell() {
           <Button variant="ghost" icon="menu" className="hamburger" onClick={() => setOpen(true)} aria-label="Menu" aria-expanded={open} />
           <HeaderSearch teacher={isTeacher} />
           <div className="grow" />
+          <div className="top-actions">
           <Button variant="ghost" icon={theme === 'dark' ? 'sun' : 'moon'} onClick={() => setTheme(toggleTheme())} aria-label="Toggle theme" />
           {!isTeacher && (
             <Button variant="ghost" className="bell" onClick={() => nav('/app/notifications')} aria-label="Notifications">
               <Icon name="bell" size={22} />{unread > 0 && <i>{unread}</i>}
             </Button>
           )}
+          </div>
           <Dropdown trigger={
             <button type="button" className="userbtn">
-              <Avatar name={user.name} size="sm" /><span className="nm">{user.name}</span><Icon name="chevronDown" size={16} />
+              <Avatar name={user.name} size="sm" /><span className="nm">{user.name}</span>
             </button>}>
             <div className="small muted" style={{ padding: '8px 12px' }}>
               {isTeacher ? 'Teacher' : groupLabel({ name: user.groupName, section: user.groupSection })}

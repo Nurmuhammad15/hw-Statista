@@ -283,3 +283,17 @@ BEGIN
     END;
   END LOOP;
 END $$;
+
+CREATE TABLE IF NOT EXISTS chat_messages (
+  id          serial PRIMARY KEY,
+  group_id    int  NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+  student_id  int  REFERENCES students(id) ON DELETE CASCADE,
+  sender_role text NOT NULL,
+  sender_id   int  NOT NULL,
+  body        text NOT NULL DEFAULT '',
+  attachments jsonb NOT NULL DEFAULT '[]'::jsonb,
+  file_ids    text[] NOT NULL DEFAULT ARRAY[]::text[],
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS chat_messages_thread_idx ON chat_messages (group_id, student_id, id DESC);
+ALTER TABLE chat_messages ENABLE ROW LEVEL SECURITY;

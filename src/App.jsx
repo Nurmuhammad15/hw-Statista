@@ -20,6 +20,7 @@ const StudentHomeworkDetail = lazy(() => import('./pages/student/HomeworkDetail'
 const StudentProgress = lazy(() => import('./pages/student/Progress'));
 const Leaderboard = lazy(() => import('./pages/student/Leaderboard'));
 const Notifications = lazy(() => import('./pages/student/Notifications'));
+const Messages = lazy(() => import('./pages/Messages'));
 const StudentSettings = lazy(() => import('./pages/student/Settings'));
 const TeacherDashboard = lazy(() => import('./pages/teacher/Dashboard'));
 const TeacherGroups = lazy(() => import('./pages/teacher/Groups'));
@@ -59,6 +60,7 @@ export default function App() {
             <Route path="progress" element={<StudentProgress />} />
             <Route path="leaderboard" element={<Leaderboard />} />
             <Route path="notifications" element={<Notifications />} />
+            <Route path="messages" element={<Messages />} />
             <Route path="settings" element={<StudentSettings />} />
           </Route>
         </Route>
@@ -72,6 +74,7 @@ export default function App() {
             <Route path="homework" element={<TeacherHomework />} />
             <Route path="homework/:id" element={<TeacherHomeworkDetail />} />
             <Route path="analytics" element={<TeacherAnalytics />} />
+            <Route path="messages" element={<Messages />} />
             <Route path="settings" element={<TeacherSettings />} />
           </Route>
         </Route>

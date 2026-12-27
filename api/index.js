@@ -4,6 +4,7 @@
 // To add an endpoint: create lib/handlers/<name>.js and register it below. Do not add more files to api/.
 import admin from '../lib/handlers/admin.js';
 import auth from '../lib/handlers/auth.js';
+import chat from '../lib/handlers/chat.js';
 import files from '../lib/handlers/files.js';
 import groups from '../lib/handlers/groups.js';
 import health from '../lib/handlers/health.js';
@@ -15,7 +16,7 @@ import progress from '../lib/handlers/progress.js';
 import room from '../lib/handlers/room.js';
 import signal from '../lib/handlers/signal.js';
 
-const routes = { admin, auth, files, groups, health, homework, ice, legacy, lessons, progress, room, signal };
+const routes = { admin, auth, chat, files, groups, health, homework, ice, legacy, lessons, progress, room, signal };
 
 export default function handler(req, res) {
   const name = String(req.query?.route || '');
