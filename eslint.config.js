@@ -5,6 +5,7 @@ import hooks from 'eslint-plugin-react-hooks';
 
 export default [
   { ignores: ['dist', 'node_modules'] },
+  { files: ['middleware.js'], languageOptions: { globals: globals.node } },
   js.configs.recommended,
   {
     files: ['src/**/*.{js,jsx}'],

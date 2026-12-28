@@ -34,7 +34,8 @@ function useAuthedBlob(url, enabled) {
   return src;
 }
 
-const isInternal = (url) => url.startsWith('/api/');
+const isInternal = (url) => typeof url === 'string' && url.startsWith('/api/files?');
+const safeHref = (url) => (isInternal(url) || /^https:\/\//i.test(String(url || '')) ? url : '#');
 
 export function AttachmentList({ items = [] }) {
   if (!items.length) return null;
@@ -72,7 +73,7 @@ function FileItem({ item }) {
     } catch { toast.error('Could not open the file'); } finally { setBusy(false); }
   };
   return (
-    <a className="attach" href={item.url} target="_blank" rel="noopener noreferrer" onClick={open}>
+    <a className="attach" href={safeHref(item.url)} target="_blank" rel="noopener noreferrer" onClick={open}>
       <Icon name={item.kind === 'link' ? 'link' : 'file'} size={18} /><span className="grow truncate">{item.name}</span>
       {busy ? <span className="spinner" style={{ width: 16, height: 16, borderWidth: 2 }} /> : <Icon name="download" size={16} />}
     </a>
@@ -102,8 +103,8 @@ export function AttachmentPicker({ value, onChange, allowAudio = false, max = 5 
   const addLink = () => {
     const url = window.prompt('Enter the link (https://…)');
     if (!url) return;
-    if (!/^https?:\/\//i.test(url)) { toast.error('The link must start with https://'); return; }
-    add({ name: url.replace(/^https?:\/\//i, '').slice(0, 60), url, kind: 'link' });
+    if (!/^https:\/\//i.test(url)) { toast.error('The link must start with https://'); return; }
+    add({ name: url.replace(/^https:\/\//i, '').slice(0, 60), url, kind: 'link' });
   };
 
   const startRec = async () => {
