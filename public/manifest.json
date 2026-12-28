@@ -1,0 +1,19 @@
+{
+  "name": "Statista — IELTS Learning Platform",
+  "short_name": "Statista",
+  "description": "IELTS homework, live lessons, band scores and class leaderboards.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f8ff",
+  "theme_color": "#4f8ef7",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

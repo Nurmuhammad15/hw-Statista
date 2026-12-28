@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /app
+Disallow: /teacher
+Disallow: /room
+Disallow: /api
+Sitemap: https://hw-statista.vercel.app/sitemap.xml
